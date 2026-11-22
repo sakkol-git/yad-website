@@ -1,38 +1,34 @@
 import { NextResponse } from "next/server";
-import { createAdminClient } from "@/shared/lib/supabase/server";
-import { stripe } from "@/lib/stripe";
+import { createAdminClient } from "@/shared/lib/supabase/admin";
 
-export async function GET() {
+export const dynamic = "force-dynamic";
+
+/**
+ * Public liveness/readiness probe. Deliberately cheap and opaque: one DB ping, no
+ * third-party API calls, no internal error text. Pass `Authorization: Bearer $HEALTH_CHECK_TOKEN`
+ * (when set) for the per-service breakdown.
+ */
+export async function GET(req: Request) {
+  let dbOk = false;
   try {
-    // Check Supabase DB
-    const supabase = createAdminClient();
-    const { error: dbError } = await supabase.from("donations").select("id").limit(1);
+    const { error } = await createAdminClient().from("programs").select("id").limit(1);
+    dbOk = !error;
+  } catch {
+    dbOk = false;
+  }
 
-    // Check Stripe
-    await stripe.paymentIntents.list({ limit: 1 });
+  const token = process.env.HEALTH_CHECK_TOKEN;
+  const detailed = !!token && req.headers.get("authorization") === `Bearer ${token}`;
 
-    return NextResponse.json(
-      {
-        status: "ok",
-        services: {
-          database: dbError ? "error" : "ok",
-          stripe: "ok",
-        },
+  return NextResponse.json(
+    {
+      status: dbOk ? "ok" : "error",
+      ...(detailed && {
+        services: { database: dbOk ? "ok" : "error" },
         timestamp: new Date().toISOString(),
         uptime: process.uptime(),
-        version: process.env.npm_package_version || "1.0.0",
-      },
-      { status: dbError ? 503 : 200 },
-    );
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (error: any) {
-    return NextResponse.json(
-      {
-        status: "error",
-        message: error.message,
-        timestamp: new Date().toISOString(),
-      },
-      { status: 503 },
-    );
-  }
+      }),
+    },
+    { status: dbOk ? 200 : 503, headers: { "Cache-Control": "no-store" } },
+  );
 }

@@ -9,25 +9,29 @@ export class PermissionsError extends Error {
 }
 
 export const requireAuth = async (supabase: SupabaseClient<Database>) => {
+  // getUser() revalidates the JWT with Supabase Auth; getSession() trusts the cookie.
   const {
-    data: { session },
+    data: { user },
     error,
-  } = await supabase.auth.getSession();
-  if (error || !session?.user) {
+  } = await supabase.auth.getUser();
+  if (error || !user) {
     throw new PermissionsError("Unauthorized: You must be logged in");
   }
-  return session.user;
+  return user;
 };
 
 export const requireRole = async (supabase: SupabaseClient<Database>, allowedRoles: string[]) => {
   const user = await requireAuth(supabase);
 
   let role = "user";
-  const { data } = await supabase.from("user_roles").select("role").eq("user_id", user.id).single();
+  const { data } = await supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", user.id)
+    .maybeSingle();
 
-  if (data) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    role = (data as any).role;
+  if (data?.role) {
+    role = data.role as string;
   }
 
   if (!allowedRoles.includes(role)) {

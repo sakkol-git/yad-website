@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { z } from "zod";
-import { rateLimitByIP } from "@/lib/rateLimit";
+import { getClientIp, rateLimitByIP } from "@/lib/rateLimit";
 import { createClient } from "@supabase/supabase-js";
 import { Database } from "@/shared/types/supabase";
 import { sendEmail } from "@/lib/email/send";
@@ -21,7 +21,7 @@ export async function POST(req: Request) {
   try {
     // Rate limit: max 3 per IP per hour
     const headersList = await headers();
-    const ip = headersList.get("x-forwarded-for")?.split(",")[0]?.trim() || "anonymous";
+    const ip = getClientIp(headersList);
     const { success: rateLimitOk } = await rateLimitByIP(`newsletter:${ip}`, 3, "1h");
 
     if (!rateLimitOk) {

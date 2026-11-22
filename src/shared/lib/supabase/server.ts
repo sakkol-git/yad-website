@@ -38,10 +38,5 @@ export function createStaticClient() {
   );
 }
 
-// Admin client using service role key (Bypasses RLS)
-export function createAdminClient() {
-  return createSupabaseClient<Database>(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-  );
-}
+// Single source of truth for the service-role client lives in ./admin
+export { createAdminClient } from "./admin";

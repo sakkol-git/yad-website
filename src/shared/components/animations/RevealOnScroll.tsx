@@ -37,7 +37,7 @@ export function RevealOnScroll({
         return;
       }
 
-      const fromVars: any = { opacity: 0 };
+      const fromVars: gsap.TweenVars = { opacity: 0 };
       if (x !== undefined) {
         fromVars.x = x;
       } else {

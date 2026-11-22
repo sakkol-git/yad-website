@@ -74,9 +74,9 @@ export async function getPaymentTargetAction(
       };
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     }
-  } catch (error: any) {
+  } catch (error) {
     console.error(`Failed to retrieve payment details for ${type} #${id}:`, error);
-    return { success: false, error: error.message || "Failed to fetch payment details" };
+    return { success: false, error: "Failed to fetch payment details" };
   }
 }
 

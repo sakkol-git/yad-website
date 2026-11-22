@@ -1,186 +1,243 @@
 import { NextResponse } from "next/server";
-import { stripe } from "@/lib/stripe";
-import { createClient } from "@supabase/supabase-js";
-import { Database } from "@/shared/types/supabase";
 import Stripe from "stripe";
+import { stripe } from "@/lib/stripe";
+import { createAdminClient } from "@/shared/lib/supabase/admin";
 import { sendEmail } from "@/lib/email/send";
 import DonationReceiptEmail from "@/lib/email/templates/DonationReceiptEmail";
+import { logger } from "@/lib/logger";
 
 /**
- * Stripe Webhook Handler — Idempotent Design
+ * Stripe Webhook Handler
  *
- * CRITICAL: This endpoint must ALWAYS return HTTP 200 after verifying the
- * signature, regardless of any downstream errors. Returning 4xx/5xx causes
- * Stripe to retry the webhook, which can lead to duplicate database mutations.
- *
- * Idempotency pattern:
- *  1. Verify webhook signature
- *  2. Check if the donation/booking has already been updated (guard clause)
- *  3. If not yet processed, perform the update
- *  4. If any DB error occurs, log to Sentry but still return 200
+ * Reliability model:
+ *  1. Verify the signature (400 on failure — not from Stripe).
+ *  2. Skip events already recorded in `stripe_webhook_events` (idempotency ledger).
+ *  3. Run the handler. Handlers are themselves idempotent (guard clauses).
+ *  4. On success, record the event id and return 200.
+ *  5. On failure, return 500 so Stripe retries with backoff. Because handlers are
+ *     idempotent and the ledger is only written after success, retries are safe.
  */
 
-// Initialize Supabase with the Service Role Key to bypass RLS for server-to-server operations
-const supabaseAdmin = createClient<Database>(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!,
-);
-
-/** Shape of the metadata we set when creating Checkout Sessions */
-interface CheckoutMetadata {
+interface PaymentMetadata {
   type?: "donation" | "booking";
   referenceId?: string;
   projectName?: string;
 }
+
+type Admin = ReturnType<typeof createAdminClient>;
 
 export async function POST(req: Request) {
   const body = await req.text();
   const signature = req.headers.get("stripe-signature");
 
   let event: Stripe.Event;
-
-  // Step 1: Verify the webhook signature
   try {
     if (!signature || !process.env.STRIPE_WEBHOOK_SECRET) {
       throw new Error("Missing signature or webhook secret");
     }
     event = stripe.webhooks.constructEvent(body, signature, process.env.STRIPE_WEBHOOK_SECRET);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (err: any) {
+  } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown verification error";
-    console.error(`Webhook signature verification failed: ${message}`);
-    // 400 is correct here — invalid signature means this is not from Stripe
-    return new NextResponse(`Webhook Error: ${message}`, { status: 400 });
+    logger.warn("Stripe webhook signature verification failed", { message });
+    return new NextResponse("Webhook Error: invalid signature", { status: 400 });
   }
 
-  // Step 2: Handle the event — always return 200 after this point
-  if (event.type === "checkout.session.completed") {
-    const session = event.data.object as Stripe.Checkout.Session;
-    const metadata = (session.metadata || {}) as CheckoutMetadata;
-    const { type, referenceId } = metadata;
+  const admin = createAdminClient();
 
-    if (type === "donation" && referenceId) {
-      await handleDonationCompleted(referenceId, session);
-    } else if (type === "booking" && referenceId) {
-      await handleBookingCompleted(referenceId);
-    } else {
-      console.warn("Received checkout session without valid metadata:", metadata);
+  try {
+    const { data: seen } = await admin
+      .from("stripe_webhook_events" as never)
+      .select("id")
+      .eq("id", event.id)
+      .maybeSingle();
+    if (seen) {
+      return NextResponse.json({ received: true, duplicate: true }, { status: 200 });
     }
-  }
 
-  // Always return 200 to acknowledge receipt — never 5xx from a webhook handler
-  return NextResponse.json({ received: true }, { status: 200 });
+    await handleEvent(admin, event);
+
+    const { error: ledgerError } = await admin
+      .from("stripe_webhook_events" as never)
+      .insert({ id: event.id, type: event.type } as never);
+    // 23505 = concurrent delivery already recorded it; fine.
+    if (ledgerError && (ledgerError as { code?: string }).code !== "23505") {
+      logger.warn("Failed to record Stripe event in ledger", { eventId: event.id });
+    }
+
+    return NextResponse.json({ received: true }, { status: 200 });
+  } catch (err) {
+    logger.error("Stripe webhook processing failed", err, {
+      eventId: event.id,
+      eventType: event.type,
+    });
+    // 5xx => Stripe retries. Handlers are idempotent so this is safe.
+    return NextResponse.json({ error: "Processing failed" }, { status: 500 });
+  }
 }
 
-/**
- * Process a completed donation — idempotent.
- * If the donation is already marked Completed, this is a no-op.
- */
-async function handleDonationCompleted(referenceId: string, session: Stripe.Checkout.Session) {
-  try {
-    // Idempotency guard: check if already completed
-    const { data: existing, error: fetchError } = await supabaseAdmin
-      .from("donations")
-      .select("status, donor_name")
-      .eq("id", referenceId)
-      .single();
-
-    if (fetchError) {
-      console.error(`[Webhook] Failed to fetch donation ${referenceId}:`, fetchError);
-      return; // Non-fatal — still return 200 from the caller
-    }
-
-    if (existing?.status === "Completed") {
-      console.log(`[Webhook] Donation ${referenceId} already completed — skipping duplicate`);
+async function handleEvent(admin: Admin, event: Stripe.Event) {
+  switch (event.type) {
+    case "checkout.session.completed":
+    case "checkout.session.async_payment_succeeded": {
+      const session = event.data.object as Stripe.Checkout.Session;
+      if (session.payment_status !== "paid") return; // async payment still pending
+      await markPaid(admin, session);
       return;
     }
-
-    // Perform the update
-    const { error: updateError } = await supabaseAdmin
-      .from("donations")
-      .update({
-        status: "Completed",
-        method: "Stripe",
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      } as any)
-      .eq("id", referenceId);
-
-    if (updateError) {
-      console.error(`[Webhook] Failed to update donation ${referenceId}:`, updateError);
+    case "checkout.session.expired": {
+      const session = event.data.object as Stripe.Checkout.Session;
+      await markNotPaid(admin, (session.metadata || {}) as PaymentMetadata, "expired");
       return;
     }
-
-    console.log(`[Webhook] Successfully completed donation ${referenceId}`);
-
-    // Send donation receipt email
-    const customerEmail = session.customer_details?.email;
-    const amount = session.amount_total ? session.amount_total / 100 : 0;
-    const metadata = (session.metadata || {}) as CheckoutMetadata;
-    const projectName = metadata.projectName || "YAD Cambodia General Fund";
-
-    if (customerEmail) {
-      await sendEmail({
-        to: customerEmail,
-        subject: "Your donation receipt — YAD Cambodia",
-        template: DonationReceiptEmail,
-        props: {
-          donorName: existing?.donor_name || session.customer_details?.name || "Supporter",
-          amount,
-          currency: session.currency || "usd",
-          donationId: referenceId,
-          date: new Date().toLocaleDateString("en-US", {
-            year: "numeric",
-            month: "long",
-            day: "numeric",
-          }),
-          projectName,
-          orgName: "Youth Advancement for Development (YAD) Cambodia",
-        },
+    case "checkout.session.async_payment_failed": {
+      const session = event.data.object as Stripe.Checkout.Session;
+      await markNotPaid(admin, (session.metadata || {}) as PaymentMetadata, "failed");
+      return;
+    }
+    case "payment_intent.payment_failed": {
+      const intent = event.data.object as Stripe.PaymentIntent;
+      await markNotPaid(admin, (intent.metadata || {}) as PaymentMetadata, "failed");
+      return;
+    }
+    case "charge.refunded": {
+      const charge = event.data.object as Stripe.Charge;
+      if (charge.refunded) {
+        await markRefunded(admin, (charge.metadata || {}) as PaymentMetadata);
+      }
+      return;
+    }
+    case "charge.dispute.created": {
+      const dispute = event.data.object as Stripe.Dispute;
+      logger.error("Stripe dispute opened — manual review required", undefined, {
+        disputeId: dispute.id,
+        charge: typeof dispute.charge === "string" ? dispute.charge : dispute.charge?.id,
+        amount: dispute.amount,
       });
+      return;
     }
-  } catch (err) {
-    console.error("[Webhook] Unexpected error processing donation:", err);
-    // Do NOT re-throw — the caller must always return 200
+    default:
+      return;
   }
 }
 
-/**
- * Process a completed booking — idempotent.
- * If the booking is already marked Confirmed/Checked In, this is a no-op.
- */
-async function handleBookingCompleted(referenceId: string) {
-  try {
-    // Idempotency guard
-    const { data: existing, error: fetchError } = await supabaseAdmin
-      .from("bookings")
-      .select("status")
+async function markPaid(admin: Admin, session: Stripe.Checkout.Session) {
+  const { type, referenceId, projectName } = (session.metadata || {}) as PaymentMetadata;
+  if (!type || !referenceId) {
+    logger.warn("Checkout session without valid metadata", { sessionId: session.id });
+    return;
+  }
+
+  const paidAmount = (session.amount_total ?? 0) / 100;
+
+  if (type === "donation") {
+    const { data: existing, error } = await admin
+      .from("donations")
+      .select("status, donor_name, amount")
       .eq("id", referenceId)
       .single();
+    if (error) throw error;
+    if (existing.status === "Completed") return; // idempotent
 
-    if (fetchError) {
-      console.error(`[Webhook] Failed to fetch booking ${referenceId}:`, fetchError);
+    if (Number(existing.amount) !== paidAmount) {
+      // Never silently confirm a mismatched payment.
+      logger.error("Donation amount mismatch — not marking completed", undefined, {
+        referenceId,
+        expected: existing.amount,
+        paid: paidAmount,
+      });
       return;
     }
 
-    const terminalStatuses = ["Confirmed", "Checked In", "Checked Out"];
-    if (terminalStatuses.includes(existing?.status || "")) {
-      console.log(`[Webhook] Booking ${referenceId} already in terminal state — skipping`);
-      return;
-    }
-
-    const { error: updateError } = await supabaseAdmin
-      .from("bookings")
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      .update({ status: "Confirmed" } as any)
+    const { error: updateError } = await admin
+      .from("donations")
+      .update({ status: "Completed", method: "Stripe" } as never)
       .eq("id", referenceId);
+    if (updateError) throw updateError;
 
-    if (updateError) {
-      console.error(`[Webhook] Failed to update booking ${referenceId}:`, updateError);
-      return;
+    const customerEmail = session.customer_details?.email;
+    if (customerEmail) {
+      // A failed email must not make Stripe re-deliver a payment already recorded.
+      try {
+        await sendEmail({
+          to: customerEmail,
+          subject: "Your donation receipt — YAD Cambodia",
+          template: DonationReceiptEmail,
+          props: {
+            donorName: existing.donor_name || session.customer_details?.name || "Supporter",
+            amount: paidAmount,
+            currency: session.currency || "usd",
+            donationId: referenceId,
+            date: new Date().toLocaleDateString("en-US", {
+              year: "numeric",
+              month: "long",
+              day: "numeric",
+            }),
+            projectName: projectName || "YAD Cambodia General Fund",
+            orgName: "Youth Advancement for Development (YAD) Cambodia",
+          },
+        });
+      } catch (emailError) {
+        logger.error("Donation receipt email failed", emailError, { referenceId });
+      }
     }
+    return;
+  }
 
-    console.log(`[Webhook] Successfully confirmed booking ${referenceId}`);
-  } catch (err) {
-    console.error("[Webhook] Unexpected error processing booking:", err);
+  // booking
+  const { data: booking, error } = await admin
+    .from("bookings")
+    .select("status, amount")
+    .eq("id", referenceId)
+    .single();
+  if (error) throw error;
+  const row = booking as unknown as { status: string; amount: number | null };
+  if (["Confirmed", "Checked In", "Checked Out"].includes(row.status)) return;
+
+  if (Number(row.amount) !== paidAmount) {
+    logger.error("Booking amount mismatch — not confirming", undefined, {
+      referenceId,
+      expected: row.amount,
+      paid: paidAmount,
+    });
+    return;
+  }
+
+  const { error: updateError } = await admin
+    .from("bookings")
+    .update({ status: "Confirmed" } as never)
+    .eq("id", referenceId);
+  if (updateError) throw updateError;
+}
+
+async function markNotPaid(admin: Admin, meta: PaymentMetadata, reason: "expired" | "failed") {
+  if (!meta.type || !meta.referenceId) return;
+  // Only a payment failure is terminal; an expired session can simply be retried.
+  if (reason !== "failed") return;
+
+  if (meta.type === "donation") {
+    const { error } = await admin
+      .from("donations")
+      .update({ status: "Failed" })
+      .eq("id", meta.referenceId)
+      .neq("status", "Completed");
+    if (error) throw error;
+  }
+}
+
+async function markRefunded(admin: Admin, meta: PaymentMetadata) {
+  if (!meta.type || !meta.referenceId) return;
+
+  if (meta.type === "donation") {
+    const { error } = await admin
+      .from("donations")
+      .update({ status: "Refunded" })
+      .eq("id", meta.referenceId);
+    if (error) throw error;
+  } else {
+    const { error } = await admin
+      .from("bookings")
+      .update({ status: "Cancelled" } as never)
+      .eq("id", meta.referenceId);
+    if (error) throw error;
   }
 }

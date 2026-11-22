@@ -18,6 +18,7 @@ const csvToArray = (csv?: string) =>
         .filter(Boolean)
     : undefined;
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function extractProfileData(rawData: any) {
   return {
     biography: rawData.biography || undefined,

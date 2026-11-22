@@ -10,7 +10,7 @@ import { createDonationDraftSchema } from "../validators/donate.schema";
 type DonationRow = Partial<Database["public"]["Tables"]["donations"]["Row"]>;
 
 export const createDonationDraftAction = createSafeAction(
-  { schema: createDonationDraftSchema, role: "public" },
+  { schema: createDonationDraftSchema, role: "public", rateLimit: { key: "donate", limit: 10, window: "10m" } },
   async ({ amount, firstName, lastName, email }, { adminClient: supabaseAdmin }) => {
     const donorName = `${firstName} ${lastName}`.trim();
 

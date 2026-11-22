@@ -1,8 +1,11 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- generic HOF over arbitrary Zod schemas and action signatures */
 import { z } from "zod";
 import { createClient } from "@/shared/lib/supabase/server";
 import { createAdminClient } from "@/shared/lib/supabase/admin";
 import { requireAdmin, requireAuth, requireAdminOrManager } from "@/server/permissions";
 import { SupabaseClient, User } from "@supabase/supabase-js";
+import { headers } from "next/headers";
+import { getClientIp, rateLimitByIP } from "@/lib/rateLimit";
 
 export type ActionState<T> = {
   success: boolean;
@@ -15,6 +18,8 @@ export type RoleRequirement = "public" | "authenticated" | "admin" | "manager";
 interface SafeActionConfig<T extends z.ZodType<any, any, any>> {
   schema?: T;
   role?: RoleRequirement;
+  /** Per-IP rate limit, e.g. { key: "donate", limit: 10, window: "10m" } */
+  rateLimit?: { key: string; limit: number; window: string };
 }
 
 export interface ActionContext {
@@ -37,6 +42,18 @@ export function createSafeAction<T extends z.ZodType<any, any, any>, R>(
   // It handles both standard React useActionState (prevState, formData) and direct invocations (input).
   return async (arg1: any, arg2?: any): Promise<ActionState<R>> => {
     try {
+      if (config.rateLimit) {
+        const ip = getClientIp(await headers());
+        const { success } = await rateLimitByIP(
+          `${config.rateLimit.key}:${ip}`,
+          config.rateLimit.limit,
+          config.rateLimit.window,
+        );
+        if (!success) {
+          return { success: false, error: "Too many requests. Please try again later." };
+        }
+      }
+
       let input: any = arg1;
 
       // Handle React useFormState/useActionState signature: (prevState, formData)
@@ -90,8 +107,13 @@ export function createSafeAction<T extends z.ZodType<any, any, any>, R>(
       const data = await handler(parsedInput, ctx);
       return { success: true, data };
     } catch (error: any) {
-      console.error("[SafeAction] Error:", error);
-      return { success: false, error: error.message || "An unexpected error occurred" };
+      const isExpected = error?.name === "PermissionsError";
+      if (!isExpected) console.error("[SafeAction] Error:", error);
+      // Don't leak internal/DB error text to clients; permission messages are safe.
+      return {
+        success: false,
+        error: isExpected ? error.message : "An unexpected error occurred. Please try again.",
+      };
     }
   };
 }

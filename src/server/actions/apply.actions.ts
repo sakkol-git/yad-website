@@ -11,7 +11,7 @@ import {
 } from "../validators/apply.schema";
 
 export const submitStudentApplicationAction = createSafeAction(
-  { schema: submitStudentApplicationSchema, role: "public" },
+  { schema: submitStudentApplicationSchema, role: "public", rateLimit: { key: "apply", limit: 5, window: "1h" } },
   async (
     { firstName, lastName, email, phone, educationLevel, essay },
     { adminClient: supabaseAdmin },

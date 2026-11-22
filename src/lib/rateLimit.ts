@@ -59,6 +59,50 @@ function cleanup(windowMs: number) {
   }
 }
 
+/**
+ * Shared (multi-instance) limiter via the Upstash Redis REST API — no extra dependency.
+ * Enabled when UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are set.
+ * Fixed window: INCR the key, set EXPIRE on first hit.
+ */
+async function upstashLimit(
+  identifier: string,
+  limit: number,
+  windowMs: number,
+): Promise<RateLimitResult | null> {
+  const url = process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (!url || !token) return null;
+  try {
+    const key = `rl:${identifier}`;
+    const res = await fetch(`${url}/pipeline`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify([
+        ["INCR", key],
+        ["PEXPIRE", key, windowMs, "NX"],
+      ]),
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    const out = (await res.json()) as { result: number }[];
+    const count = Number(out[0]?.result ?? 0);
+    return { success: count <= limit, remaining: Math.max(0, limit - count) };
+  } catch {
+    return null; // fall back to in-memory rather than failing open silently
+  }
+}
+
+/** Best-effort client IP. Prefers the platform-set header over the spoofable first XFF hop. */
+export function getClientIp(h: Headers): string {
+  return (
+    h.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ||
+    h.get("cf-connecting-ip") ||
+    h.get("x-real-ip") ||
+    h.get("x-forwarded-for")?.split(",").pop()?.trim() ||
+    "anonymous"
+  );
+}
+
 export async function rateLimitByIP(
   identifier: string,
   limit: number,
@@ -66,6 +110,9 @@ export async function rateLimitByIP(
 ): Promise<RateLimitResult> {
   const now = Date.now();
   const windowMs = parseWindow(window);
+
+  const shared = await upstashLimit(identifier, limit, windowMs);
+  if (shared) return shared;
 
   // Periodic cleanup
   cleanup(windowMs);

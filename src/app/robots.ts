@@ -1,15 +1,17 @@
 import type { MetadataRoute } from "next";
 
+const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://yadkh.org").replace(/\/+$/, "");
+
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/", "/admin/", "/portal/", "/_next/", "/*?*"],
+        disallow: ["/api/", "/admin/", "/portal/", "/auth/", "/payment/", "/_next/"],
       },
     ],
-    sitemap: "https://yadkh.org/sitemap.xml",
-    host: "https://yadkh.org",
+    sitemap: `${SITE}/sitemap.xml`,
+    host: SITE,
   };
 }

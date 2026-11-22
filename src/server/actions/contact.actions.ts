@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { quickFormSchema } from "../validations/contact.schema";
-import { rateLimitByIP } from "@/lib/rateLimit";
+import { getClientIp, rateLimitByIP } from "@/lib/rateLimit";
 import { sendEmail } from "@/lib/email/send";
 import VolunteerConfirmationEmail from "@/lib/email/templates/VolunteerConfirmationEmail";
 import { createSafeAction } from "@/shared/lib/safe-action";
@@ -12,7 +12,7 @@ export const submitQuickFormAction = createSafeAction(
   async ({ firstName, lastName, email, interest, message }, { adminClient: supabaseAdmin }) => {
     // Rate limit: max 5 per IP per 10 minutes
     const headersList = await headers();
-    const ip = headersList.get("x-forwarded-for")?.split(",")[0]?.trim() || "anonymous";
+    const ip = getClientIp(headersList);
     const { success: rateLimitOk } = await rateLimitByIP(`quickform:${ip}`, 5, "10m");
 
     if (!rateLimitOk) {

@@ -1,3 +1,4 @@
+-- !!! DEV/LOCAL ONLY !!! Creates an admin with a known password. NEVER run against staging or production.
 -- Seed script for creating an initial Admin User
 -- Password is 'password123' by default
 -- You can run this in the Supabase SQL Editor or via `supabase db reset`
