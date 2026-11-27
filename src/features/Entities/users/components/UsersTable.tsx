@@ -186,6 +186,7 @@ export function UsersTable({
       </FilterBar>
 
       <DataTable
+        density="compact"
         columns={columns}
         data={users}
         keyExtractor={(u) => u.id}

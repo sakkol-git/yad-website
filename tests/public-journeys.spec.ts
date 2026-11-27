@@ -72,7 +72,7 @@ test("skip link moves keyboard focus to the public content", async ({ page }) =>
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.locator("#main-content")).toBeFocused();
+  await expect(page.locator("#main-content:visible")).toBeFocused();
 });
 
 test("homestay and program discovery fit a narrow phone", async ({ page }) => {

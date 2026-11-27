@@ -1,4 +1,4 @@
-import React from "react";
+import { useRef } from "react";
 import {
   Dialog,
   DialogContent,
@@ -32,15 +32,32 @@ export function ConfirmationDialog({
   isDestructive = false,
   isLoading = false,
 }: ConfirmationDialogProps) {
+  const openerRef = useRef<HTMLElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && !isLoading && onClose()}>
-      <DialogContent>
+      <DialogContent
+        onOpenAutoFocus={(event) => {
+          openerRef.current =
+            document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          if (isDestructive && cancelRef.current) {
+            event.preventDefault();
+            cancelRef.current.focus();
+          }
+        }}
+        onCloseAutoFocus={(event) => {
+          if (openerRef.current?.isConnected) {
+            event.preventDefault();
+            openerRef.current.focus();
+          }
+        }}
+      >
         <DialogHeader>
           <DialogTitle className={isDestructive ? "text-error" : ""}>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <DialogFooter className="mt-6">
-          <Button variant="outline" onClick={onClose} disabled={isLoading}>
+          <Button ref={cancelRef} variant="outline" onClick={onClose} disabled={isLoading}>
             {cancelText}
           </Button>
           <Button

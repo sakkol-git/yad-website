@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -15,7 +16,6 @@ import {
   Pagination,
   PaginationContent,
   PaginationItem,
-  PaginationLink,
   PaginationNext,
   PaginationPrevious,
 } from "@/shared/components/ui/Pagination";
@@ -42,13 +42,15 @@ export function ReportsTable({
   initialReports,
   currentPage = 1,
   totalPages = 1,
+  search = "",
 }: {
   initialReports: Report[];
   currentPage?: number;
   totalPages?: number;
+  search?: string;
 }) {
   const router = useRouter();
-  const [reports, setReports] = useState(initialReports);
+  const reports = initialReports;
   const [showUploadForm, setShowUploadForm] = useState(false);
   const [editingReport, setEditingReport] = useState<Report | null>(null);
   const [deletingReport, setDeletingReport] = useState<Report | null>(null);
@@ -58,9 +60,15 @@ export function ReportsTable({
     setShowUploadForm(false);
   };
 
-  const handleDeleteSuccess = (id: string) => {
-    setReports((prev) => prev.filter((r) => r.id !== id));
+  function pageHref(page: number) {
+    const query = new URLSearchParams({ page: String(page) });
+    if (search) query.set("search", search);
+    return `/admin/reports?${query}`;
+  }
+
+  const handleDeleteSuccess = () => {
     setDeletingReport(null);
+    router.refresh();
   };
 
   return (
@@ -85,8 +93,15 @@ export function ReportsTable({
           <span className="material-symbols-outlined text-4xl text-outline mb-3 block">
             description
           </span>
-          <p className="font-medium">No reports found.</p>
-          <p className="text-sm mt-1">Upload the first annual report above.</p>
+          {currentPage > totalPages && totalPages > 0 ? (
+            <Button asChild variant="outline">
+              <Link href={pageHref(totalPages)}>Go to the last results page</Link>
+            </Button>
+          ) : search ? (
+            <p className="font-medium">No reports match this search.</p>
+          ) : (
+            <p className="font-medium">No reports have been uploaded.</p>
+          )}
         </div>
       ) : (
         <Table>
@@ -112,11 +127,18 @@ export function ReportsTable({
                 </TableCell>
                 <TableCell>
                   <div className="flex justify-end gap-2">
-                    <a href={report.file_url} target="_blank" rel="noopener noreferrer">
-                      <Button variant="outline" size="sm">
-                        View PDF
+                    {report.file_url && (
+                      <Button asChild variant="outline" size="sm">
+                        <a
+                          href={report.file_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`View PDF for ${report.title} (new tab)`}
+                        >
+                          View PDF
+                        </a>
                       </Button>
-                    </a>
+                    )}
                     <Button variant="outline" size="sm" onClick={() => setEditingReport(report)}>
                       Edit
                     </Button>
@@ -141,28 +163,21 @@ export function ReportsTable({
         <div className="mt-6 border-t border-surface-variant pt-4">
           <Pagination>
             <PaginationContent>
-              <PaginationItem>
-                <PaginationPrevious
-                  href={currentPage > 1 ? `/admin/reports?page=${currentPage - 1}` : "#"}
-                  aria-disabled={currentPage <= 1}
-                  className={currentPage <= 1 ? "pointer-events-none opacity-50" : ""}
-                />
-              </PaginationItem>
-              <PaginationItem>
-                <PaginationLink href={`/admin/reports?page=${currentPage}`} isActive>
-                  {currentPage}
-                </PaginationLink>
-              </PaginationItem>
-              <PaginationItem>
-                <span className="text-sm text-on-surface-variant px-4">of {totalPages}</span>
-              </PaginationItem>
-              <PaginationItem>
-                <PaginationNext
-                  href={currentPage < totalPages ? `/admin/reports?page=${currentPage + 1}` : "#"}
-                  aria-disabled={currentPage >= totalPages}
-                  className={currentPage >= totalPages ? "pointer-events-none opacity-50" : ""}
-                />
-              </PaginationItem>
+              {currentPage > 1 && currentPage <= totalPages && (
+                <PaginationItem>
+                  <PaginationPrevious href={pageHref(currentPage - 1)} />
+                </PaginationItem>
+              )}
+              {currentPage <= totalPages && (
+                <PaginationItem aria-current="page" className="px-3 text-sm tabular-nums">
+                  Page {currentPage} of {totalPages}
+                </PaginationItem>
+              )}
+              {currentPage < totalPages && (
+                <PaginationItem>
+                  <PaginationNext href={pageHref(currentPage + 1)} />
+                </PaginationItem>
+              )}
             </PaginationContent>
           </Pagination>
         </div>

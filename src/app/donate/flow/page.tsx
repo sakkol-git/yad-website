@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/shared/components/ui/Button";
@@ -45,10 +46,9 @@ export default function DonateFlowPage() {
       }
       // 2. Redirect to intermediate Payment method selector page
       router.push(`/payment?id=${draftRes.data.id}&type=donation`);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      toast.error(error.message || "Something went wrong. Please try again.");
+      toast.error(error instanceof Error ? error.message : "Something went wrong. Please try again.");
       setIsLoading(false);
     }
   };
@@ -56,37 +56,29 @@ export default function DonateFlowPage() {
   const displayAmount = amount || 0;
 
   return (
-    <main className="flex-grow w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop pt-32 pb-20 flex flex-col lg:flex-row gap-gutter">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="flex-grow w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-8 md:py-12 flex flex-col lg:flex-row gap-gutter"
+    >
       <div className="w-full lg:w-2/3">
         <ProgressIndicator currentStep={1} />
 
         <div className="bg-surface rounded-md border border-outline-variant/30 p-6 md:p-12 relative overflow-hidden">
-          {/* Donation Information Section */}
-          <div className="mb-10 p-6 md:p-8 bg-surface border border-outline-variant/30 rounded-md">
-            <h3 className="text-xl font-light text-primary tracking-tight mb-4">
-              Donation Information
-            </h3>
-            <p className="text-sm text-on-surface-variant mb-4">
-              <strong>Youth Advancement for Development Cambodia</strong>
-              <br />
-              {process.env.NEXT_PUBLIC_NGO_REGISTRATION_NUMBER && (
-                <span className="block">
-                  Registration number: {process.env.NEXT_PUBLIC_NGO_REGISTRATION_NUMBER}
-                </span>
-              )}
-            </p>
-            <p className="text-sm text-on-surface-variant italic mb-6">
-              Tax deductibility depends on your country of residence and applicable laws. YAD
-              Cambodia does not issue tax receipts for international jurisdictions. Please consult
-              your tax advisor.
-            </p>
-
-            <a
+          <div className="mb-8 border-b border-outline-variant/30 pb-5">
+            <h1 className="text-headline-md text-primary">Donation details</h1>
+            {process.env.NEXT_PUBLIC_NGO_REGISTRATION_NUMBER && (
+              <p className="mt-2 text-sm text-on-surface-variant">
+                Registration number: {process.env.NEXT_PUBLIC_NGO_REGISTRATION_NUMBER}
+              </p>
+            )}
+            <Link
+              prefetch={false}
               href="/about/financials"
-              className="text-sm text-primary hover:underline font-semibold"
+              className="mt-2 inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4"
             >
-              Read our full financial transparency report →
-            </a>
+              Read our financial reports
+            </Link>
           </div>
 
           <form onSubmit={handleSubmit}>
@@ -221,37 +213,13 @@ export default function DonateFlowPage() {
           <h3 className="text-2xl font-light text-on-surface tracking-tight mb-6 relative z-10 border-b border-outline-variant/30 pb-4">
             Summary
           </h3>
-          <div className="flex justify-between items-end mb-8 relative z-10">
+          <div className="flex flex-wrap justify-between items-baseline gap-2 relative z-10">
             <span className="text-sm font-light text-on-surface-variant uppercase tracking-widest mb-2">
               Total
             </span>
-            <span className="text-[3.5rem] font-light text-primary tracking-tighter leading-none">
-              ${displayAmount}
+            <span className="text-headline-md tabular-nums font-light text-primary">
+              {displayAmount.toLocaleString("en-US", { style: "currency", currency: "USD" })} USD
             </span>
-          </div>
-          <div className="space-y-4 relative z-10">
-            <div className="flex items-start gap-3">
-              <span className="material-symbols-outlined text-secondary">verified_user</span>
-              <div>
-                <p className="font-label-bold text-label-bold text-on-surface">Secure Checkout</p>
-                <p className="font-body-md text-body-md text-sm text-on-surface-variant">
-                  Guaranteed safe &amp; encrypted by Stripe.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <span className="material-symbols-outlined text-secondary">favorite</span>
-              <div>
-                <p className="font-label-bold text-label-bold text-on-surface">Direct Impact</p>
-                <p className="font-body-md text-body-md text-sm text-on-surface-variant">
-                  100% of your donation funds local projects in Cambodia.
-                </p>
-              </div>
-            </div>
-          </div>
-          <div className="mt-10 pt-6 border-t border-outline-variant/30 flex items-center justify-center gap-2 text-on-surface-variant opacity-70 relative z-10">
-            <span className="kicker-label">Powered by</span>
-            <span className="font-bold text-lg tracking-tighter text-stripe-brand">stripe</span>
           </div>
         </div>
       </div>

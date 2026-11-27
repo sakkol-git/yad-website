@@ -16,16 +16,20 @@ export default async function AdminReportsPage(props: {
   const supabase = await createClient();
   const searchParams = await props.searchParams;
   const page = parsePage(searchParams.page);
-  const search = searchParams.search ?? undefined;
+  const search =
+    typeof searchParams.search === "string" ? searchParams.search.trim().slice(0, 200) : "";
   const pageSize = 10;
 
-  // A failure reaches the admin error boundary instead of looking like "no reports".
-  const { data: reports, count } = await reportsService.getReports(supabase, {
-    page,
-    limit: pageSize,
-    search,
-  });
-  const totalPages = Math.max(1, Math.ceil((count || 0) / pageSize));
+  const result = await reportsService
+    .getReports(supabase, {
+      page,
+      limit: pageSize,
+      search: search || undefined,
+    })
+    .catch((error: unknown) => {
+      console.error("[AdminReportsPage] Failed to fetch reports:", error);
+      return null;
+    });
 
   return (
     <div className="p-6">
@@ -37,7 +41,18 @@ export default async function AdminReportsPage(props: {
       </div>
 
       <div className="bg-surface-container-lowest border border-surface-variant/30 rounded-md shadow-sm">
-        <ReportsTable initialReports={reports} currentPage={page} totalPages={totalPages} />
+        {result ? (
+          <ReportsTable
+            initialReports={result.data}
+            currentPage={page}
+            totalPages={Math.max(1, Math.ceil((result.count ?? 0) / pageSize))}
+            search={search}
+          />
+        ) : (
+          <p role="status" className="p-6">
+            Reports could not be loaded. Refresh to try again.
+          </p>
+        )}
       </div>
     </div>
   );

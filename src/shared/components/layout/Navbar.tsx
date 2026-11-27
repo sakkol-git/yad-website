@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
@@ -35,12 +35,15 @@ function MobileNavAccordion({ link, pathname }: { link: NavLink; pathname: strin
       >
         {link.label}
         <span
+          aria-hidden="true"
           className={`material-symbols-outlined transition-transform duration-300 ${isExpanded ? "rotate-180" : ""}`}
         >
           expand_more
         </span>
       </button>
       <div
+        inert={!isExpanded}
+        aria-hidden={!isExpanded}
         id={`submenu-${link.label.replace(/\s+/g, "-").toLowerCase()}`}
         className={`grid transition-[background-color,border-color,backdrop-filter] duration-300 ease-in-out ${isExpanded ? "grid-rows-[1fr] opacity-100 mt-2 mb-2" : "grid-rows-[0fr] opacity-0"}`}
       >
@@ -53,6 +56,7 @@ function MobileNavAccordion({ link, pathname }: { link: NavLink; pathname: strin
                 <Link
                   key={sub.href}
                   href={sub.href}
+                  aria-current={isSubActive ? "page" : undefined}
                   className={`py-2.5 px-4 rounded-md transition-colors ${
                     isSubActive
                       ? "text-primary bg-surface-container/50 kicker-label"
@@ -84,7 +88,21 @@ export default function Navbar() {
 
   const navRef = useRef<HTMLElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const closeMenu = useCallback(() => {
+    menuButtonRef.current?.focus();
+    setIsMenuOpen(false);
+  }, []);
 
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeMenu();
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [closeMenu, isMenuOpen]);
+  
   const { isScrolled, isHidden } = useScrollHide(isMenuOpen);
   useLockBodyScroll(isMenuOpen);
   useFocusTrap(drawerRef, isMenuOpen);
@@ -295,7 +313,9 @@ export default function Navbar() {
         {/* Mobile Menu Toggle */}
         <button
           className={`lg:hidden p-2 -mr-2 flex items-center justify-center rounded-md transition-colors z-50 focus:outline-none focus:border-primary border border-transparent text-on-surface hover:border-outline-variant/30`}
-          onClick={() => setIsMenuOpen(!isMenuOpen)}
+          ref={menuButtonRef}
+          aria-controls="public-mobile-navigation"
+          onClick={() => (isMenuOpen ? closeMenu() : setIsMenuOpen(true))}
           aria-expanded={isMenuOpen}
           aria-label="Toggle navigation menu"
         >
@@ -309,7 +329,7 @@ export default function Navbar() {
       {isMenuOpen && (
         <div
           className="lg:hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-40"
-          onClick={() => setIsMenuOpen(false)}
+          onClick={closeMenu}
           aria-hidden="true"
         />
       )}
@@ -317,9 +337,13 @@ export default function Navbar() {
       {/* Mobile Navigation Drawer */}
       <div
         ref={drawerRef}
-        aria-modal="true"
+        id="public-mobile-navigation"
+        aria-modal={isMenuOpen || undefined}
+        aria-label="Site navigation"
+        inert={!isMenuOpen}
+        aria-hidden={!isMenuOpen}
         role="dialog"
-        className={`lg:hidden fixed inset-y-0 right-0 w-full max-w-sm bg-surface border-l border-outline-variant/30 z-50 flex flex-col h-[100svh] overflow-hidden transition-transform duration-300 ease-in-out ${
+        className={`lg:hidden fixed inset-y-0 right-0 w-full max-w-sm bg-surface border-l border-outline-variant/30 z-50 flex flex-col h-[100svh] overflow-hidden transition-transform duration-300 ease-in-out motion-reduce:transition-none ${
           isMenuOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
@@ -328,7 +352,7 @@ export default function Navbar() {
           <span className="kicker-label text-primary">Menu</span>
           <button
             className="text-on-surface p-2 -mr-2 flex items-center justify-center rounded-md border border-transparent hover:border-outline-variant/30 transition-colors focus:outline-none focus:border-primary"
-            onClick={() => setIsMenuOpen(false)}
+            onClick={closeMenu}
             aria-label="Close navigation menu"
           >
             <span className="material-symbols-outlined text-3xl">close</span>

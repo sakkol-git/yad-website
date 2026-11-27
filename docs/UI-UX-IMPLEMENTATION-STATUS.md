@@ -7,7 +7,7 @@ Delivered means implementation exists. Partial means the listed work remains. Pe
 | Step | Scope | Status | Evidence or remaining acceptance |
 |---|---|---|---|
 | 001 | Map entry and exit points | Partial | Public route inventory and anonymous routes recorded. Map protected entry and exit paths with role fixtures. |
-| 002 | Baseline the first visit | Partial | Original 390px lab samples and eight-width home sweep recorded. Repeat cold/warm samples with controlled network. |
+| 002 | Baseline the first visit | Partial | Recorded controlled cold/warm samples and the donation LCP element before and after changes. Moderated first-visit timing remains pending. |
 | 003 | Observe donation abandonment | Pending | Recruit five first-time donors for moderated checkout sessions and measure backtracking and comprehension. |
 | 004 | Map staff tasks by permission | Pending | Run the triage and edit tasks with manager and admin staging fixtures. |
 | 005 | Prioritize trust failures | Pending integration | Concurrent payment branch gates local methods by configuration. Verify operator-approved instructions and both direct-entry routes in staging. |
@@ -18,32 +18,32 @@ Delivered means implementation exists. Partial means the listed work remains. Pe
 | 010 | Distinguish testimony from claims | Pending | Confirm quote publication permissions, credit and program context. |
 | 011 | Inventory token consumers | Partial | Master plan inventories current colors and styles. Finish computed-style snapshots for shared primitive variants. |
 | 012 | Define control geometry | Delivered | Shared buttons and form controls use the control radius token. |
-| 013 | Separate density from typography | Partial | Shared search meets target height. Define and exercise density variants across staff tables. |
+| 013 | Separate density from typography | Partial | Shared results table has comfortable and compact densities. Users uses compact spacing on larger screens. Staff fixture comparison pending. |
 | 014 | Tokenize contextual surfaces | Partial | Existing surface roles and rules documented. Audit active panel and overlay consumers. |
-| 015 | Govern theme support | Partial | Forced-color focus outline shipped. Check selected states with actual forced-colors. |
+| 015 | Govern theme support | Partial | Chromium forced-colors mode confirms the first keyboard focus has a visible 2px outline. Selected controls still need fixture review. |
 | 016 | Restore heading word boundaries | Delivered | Reveal headings render intact accessible text. Browser checked. |
 | 017 | Separate reading and display measures | Partial | Member biographies and program introductions use 68ch. Audit other long-form templates. |
 | 018 | Support Khmer text shaping | Pending | Existing Khmer font used in member bios. Native reviewer and 200% glyph inspection pending. |
-| 019 | Align monetary figures | Partial | Member dashboard formats donation amounts in USD. Align checkout and other histories after parallel payment work lands. |
+| 019 | Align monetary figures | Partial | Member dashboard and donation details format USD consistently. Align payment summary and other histories after the parallel payment changes are integrated. |
 | 020 | Make labels legible in dense views | Delivered | Shared search has a persistent visible label. |
 | 021 | Correct amber text contrast | Delivered | Changed amber foreground to dark ink. Check other amber text uses separately. |
 | 022 | Encode status beyond hue | Partial | Booking and map controls retain text or pressed state. Audit canonical statuses across admin and portal. |
 | 023 | Separate focus from selection | Partial | Added forced-colors button focus treatment. Verify default contrast on inverse backgrounds. |
-| 024 | Reserve depth for overlays | Partial | Overlay policy documented. Align remaining custom dialogs and menus. |
+| 024 | Reserve depth for overlays | Partial | Shared dialogs use one overlay and remain scrollable in short viewports. Remaining custom overlays need review. |
 | 025 | Make chart series distinguishable | Pending | Financial series withheld pending approved data. Validate series patterns and legends when cleared. |
 | 026 | Align public page gutters | Partial | Program detail pages share SectionContainer and the fluid gutter. Review remaining public templates. |
 | 027 | Set a reading rhythm | Delivered | All three program detail pages share type, reading width and gutters. Chromium coverage includes 390px, 768px and 1440px. |
 | 028 | Keep financial charts in their grid | Partial | Financial page fits 390px after withholding unsupported charts. Recheck actual charts after verified data returns. |
 | 029 | Constrain the impact canvas | Delivered | Screen-reader tables contained without removing their semantics. Impact fits 390px in Chromium. |
 | 030 | Organize administrative page headers | Partial | Admin heading actions can wrap and main landmark is unique. Review counts and primary actions across queues. |
-| 031 | Reorganize public wayfinding | Partial | Participation navigation exposes the overview, volunteering and donation entry as separate links. Review remaining groups. |
+| 031 | Reorganize public wayfinding | Partial | Participation navigation exposes distinct destinations. Collapsed mobile links stay outside keyboard navigation, and Escape returns focus to the menu trigger. Review other groups with users. |
 | 032 | Preserve list context on profile return | Partial | Resident, alumni and governance return to their parent routes. Query restoration is unverified. |
 | 033 | Expose current portal destination | Delivered | Portal nav exposes active destination on mobile and desktop. Authenticated walkthrough pending. |
-| 034 | Show progress through checkout | Partial | Live two-stage progress and amount prefill shipped. Legacy sample review redirects to details. Draft restoration on Back remains. |
+| 034 | Show progress through checkout | Partial | Live progress and amount prefill remain in the focused checkout shell, with direct links to donation information and support. Draft restoration on Back remains. |
 | 035 | Keep footer links actionable | Partial | Footer contact and annual report destinations corrected. External resources and archived files still need a link review. |
 | 036 | Unify button semantics | Partial | Reused native links for report downloads and homestay entry. Audit existing button wrappers. |
 | 037 | Share authentication field presentation | Pending | Login and registration have concurrent changes. Shared field styling and password-manager checks remain. |
-| 038 | Standardize modal dismissal | Partial | Report deletion uses shared Radix confirmation. Verify focus restoration and migrate remaining custom modals. |
+| 038 | Standardize modal dismissal | Partial | Member, report, event and user confirmations share Radix dismissal. Destructive dialogs focus Cancel and restore the opener if it still exists. Authenticated browser checks pending. |
 | 039 | Make pagination preserve filters | Delivered | DataTable page links carry current query parameters. Protected list walkthrough pending. |
 | 040 | Make summary metrics reusable | Partial | Summary action affordance and numeric staff formatting updated. Unify unknown-value and zero examples. |
 | 041 | Differentiate program options | Partial | Program cards use program-specific link labels and existing descriptions. Approved descriptions of eligible participants remain pending. |
@@ -52,21 +52,21 @@ Delivered means implementation exists. Partial means the listed work remains. Pe
 | 044 | Give returning members a next action | Partial | Upcoming stay link appears when a booking is present. Verify with first-time and returning fixtures. |
 | 045 | Align staff triage screens | Pending | Compare applications, inquiries and volunteers using staff fixtures before aligning their triage actions. |
 | 046 | Explain payable amount boundaries | Delivered | USD minimum and maximum displayed and tested against native validation. |
-| 047 | Focus the first invalid field | Partial | Contact errors linked to their fields. Exercise first-invalid focus and retained values in Chromium. |
+| 047 | Focus the first invalid field | Delivered | Contact displays linked validation errors, moves focus to the first invalid input and retains valid values. |
 | 048 | Preserve application drafts safely | Partial | Failed submissions preserve input, duplicate dispatch is guarded and browser unload warns for dirty applications. In-app route retention remains. |
 | 049 | Prevent accidental duplicate signup | Delivered | Newsletter uses in-flight guard and accessible final status. Real subscription tests pending. |
 | 050 | Validate report uploads in context | Delivered | Upload shows PDF limit and linked file error. Failed request keeps selections. |
 | 051 | Protect table identity columns | Delivered | First table column stays visible. Check identity-column order with authenticated fixtures. |
-| 052 | Make filter state explicit | Partial | Booking status filters have accessible labels. Applied chips and clear-all remain. |
+| 052 | Make filter state explicit | Partial | Members exposes applied search and a clear action that resets pagination. Booking status chips and multi-filter clearing are still open. |
 | 053 | Define dashboard metric periods | Pending | Dashboard analytics is under concurrent work. Verify period and timezone against the underlying query. |
 | 054 | Provide chart data alternatives | Partial | Accessible tables preserved in wrappers. Financial chart data awaits approval and visible alternatives. |
 | 055 | Explain impact estimates | Delivered | Removed unsupported amount-to-outcome calculator from donation and impact pages. Approved cost inputs pending. |
-| 056 | Normalize action icons | Partial | Replaced shared table action glyphs with SVG icons. Other surfaces still use Material Symbols. |
+| 056 | Normalize action icons | Partial | Shared table controls and member row actions use bundled SVGs with accessible names. Audit remaining icon-only actions. |
 | 057 | Repair missing event imagery | Delivered | Event cards have bundled image and broken-image fallback. |
 | 058 | Credit community photography | Partial | Portrait failures show initials. Approved image credits and focal crops pending. |
 | 059 | Make geographic data navigable | Delivered | Native location picker and province cards share selection and expose pressed state. |
 | 060 | Make organizational relationships readable | Delivered | Governance displays a semantic hierarchy with visible profile content. VoiceOver and populated staging fixture review pending. |
-| 061 | Define motion timing tiers | Partial | Page entrance now lasts 260 ms. Extend timing tokens to menus and press feedback. |
+| 061 | Define motion timing tiers | Delivered | Button feedback uses 100ms, shared overlay 180ms and page entrance 260ms. Reduced-motion CSS bypasses control and dialog transitions. |
 | 062 | Keep reveal content readable on failure | Delivered | Removed hidden server render styles from reveal, stagger, text and image components. |
 | 063 | Respect native scrolling preferences | Partial | Lenis bypasses reduced motion and touch without remounting page content. Public skip focus passed in Chromium. Run modal scroll checks. |
 | 064 | Bound sequential entrances | Delivered | Stagger is capped at 240 ms and server-rendered cards stay visible. |
@@ -75,37 +75,37 @@ Delivered means implementation exists. Partial means the listed work remains. Pe
 | 067 | Show volunteer submission progress | Pending | Volunteer interactions have concurrent edits. Test row-specific busy state and retry with staging fixtures. |
 | 068 | Make row action menus predictable | Partial | Removed inactive booking row menu. Audit meaningful actions on other tables. |
 | 069 | Honor notification dismissal | Delivered | Exit invitation is scoped to home and programs. Existing session dismissal retained. |
-| 070 | Give destructive actions a specific subject | Delivered | Report delete dialog names the document, year and consequence. Destructive mutation testing pending. |
+| 070 | Give destructive actions a specific subject | Delivered | Report and member deletion name the affected item. Destructive confirmation starts on Cancel. Destructive mutation testing is pending. |
 | 071 | Match skeletons to content | Partial | Staff skeleton marks its busy region. Compare shell layout shifts during loading. |
-| 072 | Differentiate unavailable and empty data | Partial | Financials and annual reports distinguish unavailable data from empty results. Extend to staff lists and filtered-empty states. |
+| 072 | Differentiate unavailable and empty data | Partial | Annual reports, financials and members distinguish unavailable data from empty results. Members also distinguishes a search without matches. Extend to remaining staff lists. |
 | 073 | Recover from route errors | Delivered | Admin route error boundary offers retry inside the staff shell. |
 | 074 | Describe actual payment state | Partial | Unknown receipts show neutral copy in browser. Verify paid and delayed states on integrated staging. |
-| 075 | Make offline feedback actionable | Partial | Offline prompt is shown only when offline and advises reconnecting. Reconnect and draft persistence need browser coverage. |
-| 076 | Fit global overlays to narrow screens | Partial | Consent panel has narrow-height scrolling and safe-area padding. Verify overlays together at zoom. |
-| 077 | Adapt operational tables to touch | Partial | Booking labels wrap and unusable action removed. Touch detail disclosure still open. |
-| 078 | Design tablet navigation explicitly | Partial | Collapsed staff drawer is removed from the keyboard tab order. Tablet focus return and orientation checks remain. |
-| 079 | Contain long identities | Partial | Guest names can wrap. Exercise donor and booking tables with long synthetic data. |
-| 080 | Control wide-screen composition | Partial | Home uses capped composition. Wide visual and reading-measure review remains. |
-| 081 | Provide landmark shortcuts | Partial | Public, donation, staff and portal skip targets are focusable. Public keyboard automation covers the skip link. Verify remaining shells. |
-| 082 | Audit names for icon actions | Partial | Admin header labels and decorative glyph treatment updated. Audit remaining table menus. |
+| 075 | Make offline feedback actionable | Delivered | Offline status clears on reconnect and typed contact values persist in Chromium. No contact submission was sent. |
+| 076 | Fit global overlays to narrow screens | Partial | The compact consent banner renders with initial HTML and honors saved choices on subsequent requests. Offline coexistence passed at 320px by 640px. Zoom and overlay review remain. |
+| 077 | Adapt operational tables to touch | Partial | Tabular results have a keyboard-scrollable named region and a larger columns control. Touch detail disclosure and populated fixtures remain. |
+| 078 | Design tablet navigation explicitly | Partial | Staff drawer traps focus, supports Escape, returns focus to its trigger and restores desktop navigation on resize. Authenticated tablet tests are pending. |
+| 079 | Contain long identities | Partial | First data column wraps long identifiers. Verify with populated donor, user and booking fixtures. |
+| 080 | Control wide-screen composition | Partial | Chromium confirms the homepage wraps to its 1280px content cap at 1920px with no horizontal overflow. Other long-form templates remain under review. |
+| 081 | Provide landmark shortcuts | Partial | Global skip link focuses visible content during hydration. Public keyboard automation verifies its destination. Verify remaining shells. |
+| 082 | Audit names for icon actions | Partial | Staff header, member edit/delete buttons and shared table controls expose names separately from their icons. Audit other admin actions. |
 | 083 | Make column chooser keyboard complete | Delivered | Columns chooser has expanded state, Escape dismissal and trigger focus restoration. |
 | 084 | Test document language switching | Partial | Mixed-language biography marks real content language. Native VoiceOver verification pending. |
 | 085 | Check accessible auth recovery | Pending | Provide an approved recovery route or support copy, then test keyboard recovery. |
-| 086 | Measure route-specific responsiveness | Pending | Local historical lab samples exist. Field p75 and consent-compatible instrumentation remain. |
+| 086 | Measure route-specific responsiveness | Pending | Local mobile lab medians and the donation LCP element are recorded. Field p75, INP and consent-compatible instrumentation remain pending. |
 | 087 | Right-size hero photography | Delivered | Donation hero source reduced to 161 KB and uses slot-aware sizes. Repeat LCP comparison before scoring. |
 | 088 | Split chart and map work | Partial | Impact map already has a deferred client bundle. Financial chart optimization awaits approved inputs and bundle traces. |
 | 089 | Reduce icon and font transfer | Partial | Shared table glyphs now use bundled SVGs. Measure font transfer and inventory other icon consumers. |
 | 090 | Reduce table update cost | Pending | Profile representative staff tables and compare toggle/filter traces using synthetic records. |
 | 091 | Make return from login purposeful | Pending integration | Local auth changes preserve safe redirect paths. Verify portal deep links and permitted destinations with staging roles. |
-| 092 | Keep financial claims traceable | Partial | Removed unsupported figures from financials and donor calculator placements. Validate remaining impact figures and published sources. |
+| 092 | Keep financial claims traceable | Partial | Withheld unsupported figures from financials, the donor calculator and donation details. Donation details links to financial reports. Approved allocations and registration details remain pending. |
 | 093 | Resolve unavailable curriculum resources | Delivered | Replaced inactive curriculum CTA with availability text. Approved document pending. |
 | 094 | Keep member data exposure intentional | Pending integration | Concurrent data projection changes require anonymous and staff staging verification. |
-| 095 | Make staff permissions legible | Pending | Verify capability model on staging and align restricted action affordances with server authorization. |
+| 095 | Make staff permissions legible | Partial | Staff shell displays the role supplied by the existing authorized layout. Verify each restricted action affordance on staging. |
 | 096 | Create route-level visual baselines | Partial | Original public screenshots exist and public browser checks added. Signed-in and repeatable screenshot baselines pending. |
 | 097 | Exercise high-risk workflows | Partial | Unknown receipt covered by browser. Test-mode approved, declined, abandoned and delayed payment fixtures pending. |
 | 098 | Run assistive-technology acceptance | Pending | VoiceOver and keyboard moderated task runs pending. |
-| 099 | Review design drift per release | Partial | Record token and component ownership and review targeted scorecard together before rollout. |
-| 100 | Release by verified journey | Pending | Release gate remains open until staging journeys, approved content, usability and performance measurements are accepted. |
+| 099 | Review design drift per release | Partial | Proposed review responsibilities and evidence are documented. Named owners, design review and sign-off remain pending. |
+| 100 | Release by verified journey | Pending | Release decision is pending. The release review lists the evidence to retain for access, payment, content, accessibility and completion gates. |
 
 ## Local batch record
 
@@ -139,3 +139,65 @@ Delivered means implementation exists. Partial means the listed work remains. Pe
 | 6 | Semantic governance hierarchy | `f42db3c` |
 | 7 and 9 | Scrolling preferences and keyboard focus during hydration | `7146d84` |
 | 10 | Browser navigation tests and roadmap verification | This commit |
+
+## Follow-up batch commits
+
+| Roadmap area | Local commits | Validation |
+|---|---|---|
+| Shared controls and motion | `e49e5b6` | Scoped ESLint, unit suite and integrated build |
+| Data tables and staff navigation | `342cebc`, `04c4b31` | Scoped ESLint, unit suite, typecheck and anonymous admin redirect. Populated staff fixtures remain pending. |
+| Form validation and offline recovery | `7c236b4` | Chromium verifies error focus, retained contact input and the narrow offline/consent layout. |
+| Staff search and confirmations | `7f2218b` | Scoped ESLint, unit suite and integrated typecheck. Signed-in mutation and fixture checks remain pending. |
+| Skip navigation | `93231c3` | Chromium verifies keyboard activation focuses the visible content. |
+| Donation details and browser regressions | `a6e2661` | Chromium verifies the USD total, report link, forced-colors focus and wide viewport content cap. |
+
+The integrated working tree passed TypeScript, the webpack build, 29 Vitest tests and 22 Chromium tests in this round. The build still reports that the configured database lacks the `public_donors` view. The table, drawer and member confirmation changes require role fixtures for end-to-end acceptance.
+
+## Mobile lab baseline
+
+Measured the local production build before the donation copy revision. Chromium used a 390 × 844 viewport, reduced motion, 100ms simulated latency, 200,000 B/s download and 93,000 B/s upload. Each route had three fresh contexts and one repeat navigation per context. Observations capture LCP and cumulative layout shifts through 1.2 seconds after the load event.
+
+| Route | Cold LCP median | Warm LCP median | Highest observed CLS | Horizontal overflow |
+|---|---:|---:|---:|---:|
+| Home | 1,984ms | 384ms | 0.00032 | 0px |
+| Donation details | 5,756ms | 216ms | 0.00032 | 0px |
+| Impact | 1,568ms | 308ms | 0.00032 | 0px |
+
+This older run identified a cold LCP problem on donation details. The follow-up below isolates the donation route.
+
+## Donation LCP follow-up
+
+Repeated the mobile lab profile above on `/donate/flow` for three new browser contexts per version. All requests were anonymous, with an empty consent store on the initial request. The LCP element was the consent message in each cold run.
+
+| Checkout version | Cold LCP samples | Cold median | Warm median | Highest observed CLS |
+|---|---|---:|---:|---:|
+| Baseline after donation copy revision | 5,768ms, 5,712ms, 5,744ms | 5,744ms | 196ms | 0.00032 |
+| Consent rendered on first response | 1,220ms, 1,528ms, 1,532ms | 1,528ms | 200ms | 0.00032 |
+| Consent plus focused checkout shell | 1,520ms, 1,520ms, 1,508ms | 1,520ms | 208ms | 0 |
+
+The old banner appeared after hydration and a 1.5-second timer. Rendering it server-side accounts for the measured cold LCP gain. The checkout shell removes the site-wide menu, ticker and newsletter from the donation form and keeps direct links to donation information, privacy, terms and contact. Its incremental LCP effect is inconclusive in this sample. Zero horizontal overflow was measured in all runs. Field LCP and interaction readiness require separate data.
+
+The server reads a first-party cookie for returning consent choices. Choices stored by older versions in local storage migrate after hydration, so those visitors may briefly see the initial prompt on the first request after upgrade. The change persists the existing preference and does not verify consent enforcement for optional services.
+
+| Follow-up batch | Local commit | Verification |
+|---|---|---|
+| Consent initial render | `ed26f06` | Production build, unit tests, five focused browser checks and the consent-only lab run |
+| Checkout shell | `7dba6ee` | Production build, unit tests, checkout shell browser check and the final donation lab run |
+| Mobile navigation focus | `2ce3b77` | Chromium verifies collapsed links, expansion and Escape focus restoration |
+
+The final integrated production build, TypeScript, 29 unit tests and all 25 Chromium tests passed. The configured database still reports the missing `public_donors` view. Payment settlement, approved content, assistive-technology acceptance and moderated journeys remain pending.
+
+## Release review
+
+The responsibilities below are proposed review roles. Named owners and sign-off remain pending.
+
+| Area | Review responsibility | Evidence to attach before rollout |
+|---|---|---|
+| Tokens, buttons and overlays | Frontend and design reviewers | Compare a public form, a confirmation dialog and the staff navigation at phone and desktop widths. Record contrast and reduced-motion results. |
+| Shared data tables | Staff workflow reviewer | Check reading order, long identities, keyboard scrolling, column visibility and filter history using synthetic rows. |
+| Editorial content and translations | YAD content reviewer | Approve the organization name, program descriptions, image credits, Khmer text and citations for public financial claims. |
+| Donations and bookings | Payments and operations reviewers | Record test-mode payment and transfer outcomes, receipt status, failed and delayed confirmation, and restoration of the previous deploy. |
+| Portal and staff permissions | Application owner | Verify anonymous redirects and permitted actions as a portal member, manager and administrator, using staging accounts. |
+| Accessibility and task completion | Accessibility reviewer and participant coordinator | Record keyboard, VoiceOver and moderated journey results. Track completion and abandonment against the baseline with sample counts. |
+
+Release decision remains pending. Retain the previous deployment identifier and use the staged journey results to make the release decision. A broken critical journey blocks rollout.

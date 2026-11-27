@@ -1,5 +1,9 @@
 import * as Sentry from "@sentry/nextjs";
-import { CONSENT_EVENT, readConsent, type Consent } from "@/lib/consent";
+import {
+  CONSENT_EVENT,
+  readConsent,
+  type ConsentPreference,
+} from "@/shared/lib/consent-preference";
 
 Sentry.init({
   dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
@@ -12,7 +16,7 @@ Sentry.init({
 
 // Session replay records what a visitor does, so it waits for consent.
 let replayStarted = false;
-function applyConsent(consent: Consent | null) {
+function applyConsent(consent: ConsentPreference | null) {
   if (consent === "accepted" && !replayStarted) {
     replayStarted = true;
     Sentry.addIntegration(Sentry.replayIntegration({ maskAllText: true, blockAllMedia: true }));
@@ -23,7 +27,7 @@ function applyConsent(consent: Consent | null) {
 
 applyConsent(readConsent());
 window.addEventListener(CONSENT_EVENT, (event) => {
-  applyConsent((event as CustomEvent<Consent>).detail);
+  applyConsent((event as CustomEvent<ConsentPreference>).detail);
 });
 
 export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;

@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { Pencil, Trash2 } from "lucide-react";
+import { ConfirmationDialog } from "@/shared/components/admin/feedback/ConfirmationDialog";
 import { toast } from "sonner";
 import { Button } from "@/shared/components/ui/Button";
 import { MemberFormModal } from "./MemberFormModal";
@@ -22,10 +24,12 @@ export function MembersTable({
   members,
   count,
   page,
+  filtered = false,
 }: {
   members: Member[];
   count?: number | null;
   page?: number;
+  filtered?: boolean;
 }) {
   const [modalState, setModalState] = useState<{
     isOpen: boolean;
@@ -37,24 +41,26 @@ export function MembersTable({
     member: null,
   });
 
-  const [isDeleting, setIsDeleting] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [memberToDelete, setMemberToDelete] = useState<Member | null>(null);
 
   const openCreate = () => setModalState({ isOpen: true, mode: "create", member: null });
   const openEdit = (member: Member) => setModalState({ isOpen: true, mode: "edit", member });
   const closeModal = () => setModalState({ ...modalState, isOpen: false });
 
-  async function handleDelete(id: string) {
-    if (!confirm("Are you sure you want to permanently delete this member?")) return;
+  async function handleDelete() {
+    if (!memberToDelete || isDeleting) return;
 
-    setIsDeleting(id);
+    setIsDeleting(true);
     try {
-      const result = await deleteMember({ id });
+      const result = await deleteMember({ id: memberToDelete.id });
       if (!result.success || result.error) throw new Error(result.error || "Failed to delete");
+      setMemberToDelete(null);
       toast.success("Member deleted successfully");
     } catch {
       toast.error("Failed to delete member");
     } finally {
-      setIsDeleting(null);
+      setIsDeleting(false);
     }
   }
 
@@ -101,17 +107,17 @@ export function MembersTable({
           <button
             onClick={() => openEdit(member)}
             className="p-2 text-on-surface-variant hover:text-primary hover:bg-primary/10 rounded-full transition-colors flex items-center justify-center"
-            title="Edit Member"
+            aria-label={`Edit ${member.first_name} ${member.last_name}`}
           >
-            <span className="material-symbols-outlined text-lg">edit</span>
+            <Pencil aria-hidden="true" className="size-5" />
           </button>
           <button
-            onClick={() => handleDelete(member.id)}
-            disabled={isDeleting === member.id}
+            onClick={() => setMemberToDelete(member)}
+            disabled={isDeleting}
             className="p-2 text-on-surface-variant hover:text-error hover:bg-error-container/50 rounded-full transition-colors flex items-center justify-center disabled:opacity-50"
-            title="Delete Member"
+            aria-label={`Delete ${member.first_name} ${member.last_name}`}
           >
-            <span className="material-symbols-outlined text-lg">delete</span>
+            <Trash2 aria-hidden="true" className="size-5" />
           </button>
         </div>
       ),
@@ -120,7 +126,7 @@ export function MembersTable({
 
   return (
     <>
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
         <div>
           <h1 className="text-3xl font-headline-lg font-bold text-on-surface">Members</h1>
           <p className="text-on-surface-variant font-medium mt-1">
@@ -141,9 +147,20 @@ export function MembersTable({
         columns={columns}
         data={members}
         keyExtractor={(m) => m.id}
-        emptyMessage='No members found. Click "Add Member" to create one.'
+        emptyMessage={filtered ? "No members match this search." : "No members have been added."}
         count={count}
         page={page}
+      />
+
+      <ConfirmationDialog
+        isOpen={!!memberToDelete}
+        onClose={() => setMemberToDelete(null)}
+        onConfirm={handleDelete}
+        title="Delete member?"
+        description={`Permanently remove ${memberToDelete?.first_name ?? ""} ${memberToDelete?.last_name ?? ""} from the member records.`}
+        confirmText="Delete member"
+        isDestructive
+        isLoading={isDeleting}
       />
 
       <MemberFormModal
