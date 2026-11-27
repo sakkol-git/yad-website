@@ -49,3 +49,17 @@ test("wide desktops retain the homepage content cap", async ({ page }) => {
   await expect(container).toHaveCSS("max-width", "1280px");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1920);
 });
+
+test("phone navigation hides collapsed links and restores focus after Escape", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/get-involved");
+  const toggle = page.getByRole("button", { name: "Toggle navigation menu" });
+  await toggle.click();
+  const drawer = page.getByRole("dialog", { name: "Site navigation" });
+  await expect(drawer.getByRole("link", { name: "Core Programs" })).toHaveCount(0);
+  await drawer.getByRole("button", { name: "Our Work" }).click();
+  await expect(drawer.getByRole("link", { name: "Core Programs" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(drawer).toHaveCount(0);
+  await expect(toggle).toBeFocused();
+});
