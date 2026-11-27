@@ -47,7 +47,7 @@ export function EfficiencyBars() {
       </p>
 
       {/* Accessibility: hidden data table */}
-      <table className="sr-only" aria-label="Program cost-per-outcome">
+      <div className="sr-only"><table aria-label="Program cost-per-outcome">
         <thead>
           <tr>
             <th>Program</th>
@@ -62,7 +62,7 @@ export function EfficiencyBars() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </div>
   );
 }

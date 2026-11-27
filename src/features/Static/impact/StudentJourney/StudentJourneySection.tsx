@@ -118,7 +118,7 @@ export function StudentJourneySection() {
       </div>
 
       {/* Accessibility: hidden data table */}
-      <table className="sr-only" aria-label="Student journey stages">
+      <div className="sr-only"><table aria-label="Student journey stages">
         <thead>
           <tr>
             <th>Stage</th>
@@ -139,7 +139,7 @@ export function StudentJourneySection() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </section>
   );
 }

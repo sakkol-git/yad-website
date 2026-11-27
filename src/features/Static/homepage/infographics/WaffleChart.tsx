@@ -76,7 +76,7 @@ export function WaffleChart({ programs, cellValue = 10 }: WaffleChartProps) {
       </div>
 
       {/* Accessibility: hidden data table */}
-      <table className="sr-only" aria-label="Student distribution by program">
+      <div className="sr-only"><table aria-label="Student distribution by program">
         <thead>
           <tr>
             <th>Program</th>
@@ -91,7 +91,7 @@ export function WaffleChart({ programs, cellValue = 10 }: WaffleChartProps) {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </div>
   );
 }

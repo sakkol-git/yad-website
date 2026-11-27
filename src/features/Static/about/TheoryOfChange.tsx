@@ -236,7 +236,7 @@ export function TheoryOfChange() {
         </div>
 
         {/* Bottom attribution */}
-        <RevealOnScroll className="mt-10 pt-6 border-t border-outline-variant/30 flex items-center justify-between">
+        <RevealOnScroll className="mt-10 pt-6 border-t border-outline-variant/30 flex flex-wrap gap-3 items-center justify-between">
           <p className="text-xs text-on-surface-variant/60 font-light">
             Based on the Logical Framework Approach (LFA) — the international standard for NGO
             impact reporting.
@@ -251,7 +251,7 @@ export function TheoryOfChange() {
         </RevealOnScroll>
 
         {/* Accessibility: hidden data table */}
-        <table className="sr-only" aria-label="YAD Theory of Change framework">
+        <div className="sr-only"><table aria-label="YAD Theory of Change framework">
           <thead>
             <tr>
               <th>Stage</th>
@@ -268,7 +268,7 @@ export function TheoryOfChange() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       </div>
     </section>
   );

@@ -80,7 +80,7 @@ export function AllocationDonut() {
       </div>
 
       {/* Accessibility: hidden data table */}
-      <table className="sr-only" aria-label="Donation allocation breakdown">
+      <div className="sr-only"><table aria-label="Donation allocation breakdown">
         <thead>
           <tr>
             <th>Category</th>
@@ -97,7 +97,7 @@ export function AllocationDonut() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </div>
   );
 }

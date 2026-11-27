@@ -108,7 +108,7 @@ export function CambodiaImpactMap() {
           {hoveredNode && <ProvinceTooltip node={hoveredNode} x={tooltipPos.x} y={tooltipPos.y} />}
 
           {/* Accessibility: hidden data table */}
-          <table className="sr-only" aria-label="YAD Cambodia impact locations">
+          <div className="sr-only"><table aria-label="YAD Cambodia impact locations">
             <thead>
               <tr>
                 <th>Location</th>
@@ -127,7 +127,7 @@ export function CambodiaImpactMap() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </div>
 
         {/* Stats Panel Column */}

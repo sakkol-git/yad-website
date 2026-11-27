@@ -102,7 +102,7 @@ export function GrowthBarChart() {
       </div>
 
       {/* Accessibility: hidden data table */}
-      <table className="sr-only" aria-label="Year-over-year growth data">
+      <div className="sr-only"><table aria-label="Year-over-year growth data">
         <thead>
           <tr>
             <th>Year</th>
@@ -119,7 +119,7 @@ export function GrowthBarChart() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </div>
   );
 }
