@@ -12,25 +12,25 @@ export default async function AdminReportsPage(props: {
 }) {
   const supabase = await createClient();
   const searchParams = await props.searchParams;
-  const page = parseInt(searchParams.page || "1", 10);
-  const search = searchParams.search ?? undefined;
+  const requestedPage = Number(searchParams.page);
+  const page =
+    Number.isSafeInteger(requestedPage) && requestedPage >= 1 && requestedPage <= 100_000
+      ? requestedPage
+      : 1;
+  const search =
+    typeof searchParams.search === "string" ? searchParams.search.trim().slice(0, 200) : "";
   const pageSize = 10;
 
-  let reports: Awaited<ReturnType<typeof reportsService.getReports>>["data"] = [];
-  let totalPages = 1;
-
-  try {
-    const { data, count } = await reportsService.getReports(supabase, {
+  const result = await reportsService
+    .getReports(supabase, {
       page,
       limit: pageSize,
-      search,
+      search: search || undefined,
+    })
+    .catch((error: unknown) => {
+      console.error("[AdminReportsPage] Failed to fetch reports:", error);
+      return null;
     });
-    reports = data;
-    totalPages = Math.ceil((count || 0) / pageSize);
-  } catch (err) {
-    console.error("[AdminReportsPage] Failed to fetch reports:", err);
-    // Will render with empty state
-  }
 
   return (
     <div className="p-6">
@@ -42,7 +42,18 @@ export default async function AdminReportsPage(props: {
       </div>
 
       <div className="bg-surface-container-lowest border border-surface-variant/30 rounded-md shadow-sm">
-        <ReportsTable initialReports={reports} currentPage={page} totalPages={totalPages} />
+        {result ? (
+          <ReportsTable
+            initialReports={result.data}
+            currentPage={page}
+            totalPages={Math.max(1, Math.ceil((result.count ?? 0) / pageSize))}
+            search={search}
+          />
+        ) : (
+          <p role="status" className="p-6">
+            Reports could not be loaded. Refresh to try again.
+          </p>
+        )}
       </div>
     </div>
   );
