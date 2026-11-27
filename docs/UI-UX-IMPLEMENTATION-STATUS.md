@@ -7,7 +7,7 @@ Delivered means implementation exists. Partial means the listed work remains. Pe
 | Step | Scope | Status | Evidence or remaining acceptance |
 |---|---|---|---|
 | 001 | Map entry and exit points | Partial | Public route inventory and anonymous routes recorded. Map protected entry and exit paths with role fixtures. |
-| 002 | Baseline the first visit | Partial | Recorded three cold/warm Chromium samples per route under controlled network latency. Moderated first-visit timing remains pending. |
+| 002 | Baseline the first visit | Partial | Recorded controlled cold/warm samples and the donation LCP element before and after changes. Moderated first-visit timing remains pending. |
 | 003 | Observe donation abandonment | Pending | Recruit five first-time donors for moderated checkout sessions and measure backtracking and comprehension. |
 | 004 | Map staff tasks by permission | Pending | Run the triage and edit tasks with manager and admin staging fixtures. |
 | 005 | Prioritize trust failures | Pending integration | Concurrent payment branch gates local methods by configuration. Verify operator-approved instructions and both direct-entry routes in staging. |
@@ -36,10 +36,10 @@ Delivered means implementation exists. Partial means the listed work remains. Pe
 | 028 | Keep financial charts in their grid | Partial | Financial page fits 390px after withholding unsupported charts. Recheck actual charts after verified data returns. |
 | 029 | Constrain the impact canvas | Delivered | Screen-reader tables contained without removing their semantics. Impact fits 390px in Chromium. |
 | 030 | Organize administrative page headers | Partial | Admin heading actions can wrap and main landmark is unique. Review counts and primary actions across queues. |
-| 031 | Reorganize public wayfinding | Partial | Participation navigation exposes the overview, volunteering and donation entry as separate links. Review remaining groups. |
+| 031 | Reorganize public wayfinding | Partial | Participation navigation exposes distinct destinations. Collapsed mobile links stay outside keyboard navigation, and Escape returns focus to the menu trigger. Review other groups with users. |
 | 032 | Preserve list context on profile return | Partial | Resident, alumni and governance return to their parent routes. Query restoration is unverified. |
 | 033 | Expose current portal destination | Delivered | Portal nav exposes active destination on mobile and desktop. Authenticated walkthrough pending. |
-| 034 | Show progress through checkout | Partial | Live two-stage progress and amount prefill shipped. Legacy sample review redirects to details. Draft restoration on Back remains. |
+| 034 | Show progress through checkout | Partial | Live progress and amount prefill remain in the focused checkout shell, with direct links to donation information and support. Draft restoration on Back remains. |
 | 035 | Keep footer links actionable | Partial | Footer contact and annual report destinations corrected. External resources and archived files still need a link review. |
 | 036 | Unify button semantics | Partial | Reused native links for report downloads and homestay entry. Audit existing button wrappers. |
 | 037 | Share authentication field presentation | Pending | Login and registration have concurrent changes. Shared field styling and password-manager checks remain. |
@@ -81,7 +81,7 @@ Delivered means implementation exists. Partial means the listed work remains. Pe
 | 073 | Recover from route errors | Delivered | Admin route error boundary offers retry inside the staff shell. |
 | 074 | Describe actual payment state | Partial | Unknown receipts show neutral copy in browser. Verify paid and delayed states on integrated staging. |
 | 075 | Make offline feedback actionable | Delivered | Offline status clears on reconnect and typed contact values persist in Chromium. No contact submission was sent. |
-| 076 | Fit global overlays to narrow screens | Partial | Consent controls and the offline notice coexist at 320px by 640px in Chromium. Review browser zoom and other overlays. |
+| 076 | Fit global overlays to narrow screens | Partial | The compact consent banner renders with initial HTML and honors saved choices on subsequent requests. Offline coexistence passed at 320px by 640px. Zoom and overlay review remain. |
 | 077 | Adapt operational tables to touch | Partial | Tabular results have a keyboard-scrollable named region and a larger columns control. Touch detail disclosure and populated fixtures remain. |
 | 078 | Design tablet navigation explicitly | Partial | Staff drawer traps focus, supports Escape, returns focus to its trigger and restores desktop navigation on resize. Authenticated tablet tests are pending. |
 | 079 | Contain long identities | Partial | First data column wraps long identifiers. Verify with populated donor, user and booking fixtures. |
@@ -91,7 +91,7 @@ Delivered means implementation exists. Partial means the listed work remains. Pe
 | 083 | Make column chooser keyboard complete | Delivered | Columns chooser has expanded state, Escape dismissal and trigger focus restoration. |
 | 084 | Test document language switching | Partial | Mixed-language biography marks real content language. Native VoiceOver verification pending. |
 | 085 | Check accessible auth recovery | Pending | Provide an approved recovery route or support copy, then test keyboard recovery. |
-| 086 | Measure route-specific responsiveness | Pending | Local mobile lab medians recorded for home, donation details and impact. Field p75, INP and consent-compatible instrumentation remain pending. |
+| 086 | Measure route-specific responsiveness | Pending | Local mobile lab medians and the donation LCP element are recorded. Field p75, INP and consent-compatible instrumentation remain pending. |
 | 087 | Right-size hero photography | Delivered | Donation hero source reduced to 161 KB and uses slot-aware sizes. Repeat LCP comparison before scoring. |
 | 088 | Split chart and map work | Partial | Impact map already has a deferred client bundle. Financial chart optimization awaits approved inputs and bundle traces. |
 | 089 | Reduce icon and font transfer | Partial | Shared table glyphs now use bundled SVGs. Measure font transfer and inventory other icon consumers. |
@@ -163,7 +163,29 @@ Measured the local production build before the donation copy revision. Chromium 
 | Donation details | 5,756ms | 216ms | 0.00032 | 0px |
 | Impact | 1,568ms | 308ms | 0.00032 | 0px |
 
-The donation page exceeded the 2.5-second cold LCP target in this lab run. Field percentiles and interaction latency remain unverified.
+This older run identified a cold LCP problem on donation details. The follow-up below isolates the donation route.
+
+## Donation LCP follow-up
+
+Repeated the mobile lab profile above on `/donate/flow` for three new browser contexts per version. All requests were anonymous, with an empty consent store on the initial request. The LCP element was the consent message in each cold run.
+
+| Checkout version | Cold LCP samples | Cold median | Warm median | Highest observed CLS |
+|---|---|---:|---:|---:|
+| Baseline after donation copy revision | 5,768ms, 5,712ms, 5,744ms | 5,744ms | 196ms | 0.00032 |
+| Consent rendered on first response | 1,220ms, 1,528ms, 1,532ms | 1,528ms | 200ms | 0.00032 |
+| Consent plus focused checkout shell | 1,520ms, 1,520ms, 1,508ms | 1,520ms | 208ms | 0 |
+
+The old banner appeared after hydration and a 1.5-second timer. Rendering it server-side accounts for the measured cold LCP gain. The checkout shell removes the site-wide menu, ticker and newsletter from the donation form and keeps direct links to donation information, privacy, terms and contact. Its incremental LCP effect is inconclusive in this sample. Zero horizontal overflow was measured in all runs. Field LCP and interaction readiness require separate data.
+
+The server reads a first-party cookie for returning consent choices. Choices stored by older versions in local storage migrate after hydration, so those visitors may briefly see the initial prompt on the first request after upgrade. The change persists the existing preference and does not verify consent enforcement for optional services.
+
+| Follow-up batch | Local commit | Verification |
+|---|---|---|
+| Consent initial render | `ed26f06` | Production build, unit tests, five focused browser checks and the consent-only lab run |
+| Checkout shell | `7dba6ee` | Production build, unit tests, checkout shell browser check and the final donation lab run |
+| Mobile navigation focus | `2ce3b77` | Chromium verifies collapsed links, expansion and Escape focus restoration |
+
+The final integrated production build, TypeScript, 29 unit tests and all 25 Chromium tests passed. The configured database still reports the missing `public_donors` view. Payment settlement, approved content, assistive-technology acceptance and moderated journeys remain pending.
 
 ## Release review
 
