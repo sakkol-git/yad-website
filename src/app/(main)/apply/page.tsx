@@ -14,16 +14,18 @@ export default function ApplyPage() {
     setIsSubmitting(true);
 
     const formData = new FormData(e.currentTarget);
-    const result = await submitStudentApplicationAction(formData);
-
-    if (!result.success || result.error) {
-      toast.error(result.error || "Failed to submit application");
-    } else {
-      toast.success("Application submitted successfully!");
+    try {
+      const result = await submitStudentApplicationAction(formData);
+      if (!result.success || result.error) {
+        toast.error(result.error || "Failed to submit application");
+        return;
+      }
       setIsSuccess(true);
+    } catch {
+      toast.error("Your application could not be submitted. Your answers are still here. Please try again.");
+    } finally {
+      setIsSubmitting(false);
     }
-
-    setIsSubmitting(false);
   }
 
   if (isSuccess) {
@@ -45,9 +47,7 @@ export default function ApplyPage() {
           <p className="text-on-surface-variant mb-8">
             Our team will review your application and get back to you within 2-3 weeks.
           </p>
-          <a href="/">
-            <Button variant="primary">Return Home</Button>
-          </a>
+          <Button asChild><a href="/">Return home</a></Button>
         </div>
       </main>
     );
