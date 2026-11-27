@@ -4,7 +4,6 @@ import { ImpactHero } from "@/features/Static/impact/ImpactHero";
 import { GlobalFootprint } from "@/features/Static/impact/GlobalFootprint";
 import { CambodiaImpactMap } from "@/features/Static/impact/CambodiaImpactMap/CambodiaImpactMap";
 import { StudentJourneySection } from "@/features/Static/impact/StudentJourney/StudentJourneySection";
-import { DonorCalculator } from "@/features/Static/impact/DonorCalculator";
 import { VoicesOfImpact } from "@/features/Static/impact/VoicesOfImpact";
 
 export const metadata: Metadata = {
@@ -32,7 +31,6 @@ export default function ImpactPage() {
       <GlobalFootprint />
       <CambodiaImpactMap />
       <StudentJourneySection />
-      <DonorCalculator />
       <VoicesOfImpact />
     </main>
   );

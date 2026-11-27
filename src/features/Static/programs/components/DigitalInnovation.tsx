@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { Button } from "@/shared/components/ui/Button";
 import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
 import { TextReveal } from "@/shared/components/animations/TextReveal";
 import { ImageRevealMask } from "@/shared/components/animations/ImageRevealMask";
@@ -71,12 +70,7 @@ export function DigitalInnovation() {
                 </li>
               ))}
             </ul>
-            <Button
-              variant="primary"
-              className="bg-tertiary-fixed text-on-tertiary-fixed hover:bg-tertiary-fixed-dim transition-[color,background-color,border-color,opacity,transform] duration-200 ease-in-out active:scale-[0.97] active:opacity-90"
-            >
-              View Curriculum
-            </Button>
+            <p className="text-sm text-on-surface-variant">The curriculum is currently unavailable for download.</p>
           </RevealOnScroll>
         </div>
       </div>
