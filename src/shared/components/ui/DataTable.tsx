@@ -40,7 +40,9 @@ export function DataTable<T>({
     return `?${query}`;
   }
 
-  const totalPages = count ? Math.ceil(count / 10) : 1;
+  const pageSize = 10;
+  const totalPages = count ? Math.ceil(count / pageSize) : 1;
+  const pageUnavailable = count != null && count > 0 && data.length === 0;
 
   // Derive an ID for each column for the visibility toggle
   const colsWithId = useMemo(() => {
@@ -50,13 +52,7 @@ export function DataTable<T>({
     }));
   }, [columns]);
 
-  const [visibleColumns, setVisibleColumns] = useState<Record<string, boolean>>(() => {
-    const initialVisibility: Record<string, boolean> = {};
-    colsWithId.forEach((col) => {
-      initialVisibility[col.id] = true;
-    });
-    return initialVisibility;
-  });
+  const [visibleColumns, setVisibleColumns] = useState<Record<string, boolean>>({});
 
   const [showColumnToggle, setShowColumnToggle] = useState(false);
 
@@ -145,10 +141,25 @@ export function DataTable<T>({
             <TableBody>
               {data.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={activeColumns.length} className="h-32 text-center">
+                  <TableCell
+                    colSpan={Math.max(1, activeColumns.length)}
+                    className="h-32 text-center"
+                  >
                     <div className="flex flex-col items-center justify-center text-on-surface-variant">
                       <Inbox aria-hidden="true" className="mb-2 size-8 opacity-50" />
-                      <p>{emptyMessage}</p>
+                      {pageUnavailable ? (
+                        <>
+                          <p>No results on this page.</p>
+                          <Link
+                            className="inline-flex min-h-11 items-center text-primary underline"
+                            href={pageHref(page > totalPages ? totalPages : 1)}
+                          >
+                            Go to a results page
+                          </Link>
+                        </>
+                      ) : (
+                        <p>{emptyMessage}</p>
+                      )}
                     </div>
                   </TableCell>
                 </TableRow>
@@ -177,36 +188,41 @@ export function DataTable<T>({
           </Table>
         </div>
 
-        {count !== undefined && count !== null && count > 0 && (
+        {count != null && count > 0 && data.length > 0 && (
           <div className="p-4 border-t border-surface-variant/30 flex flex-col sm:flex-row items-center justify-between bg-surface-bright text-on-surface-variant font-bold text-sm mt-auto gap-4">
             <div>
-              Showing <span className="text-on-surface">{(page - 1) * 10 + 1}</span> to{" "}
-              <span className="text-on-surface">{Math.min(page * 10, count)}</span> of{" "}
-              <span className="text-on-surface">{count}</span>
+              Showing <span className="text-on-surface">{(page - 1) * pageSize + 1}</span> to{" "}
+              <span className="text-on-surface">
+                {Math.min((page - 1) * pageSize + data.length, count)}
+              </span>{" "}
+              of <span className="text-on-surface">{count}</span>
             </div>
-            <div className="flex gap-2 items-center">
-              <Link
-                aria-label="Previous page"
-                aria-disabled={page === 1}
-                tabIndex={page === 1 ? -1 : undefined}
-                href={pageHref(Math.max(1, page - 1))}
-                className={`p-1 rounded-md hover:bg-surface-container transition-colors ${page === 1 ? "opacity-50 pointer-events-none" : ""}`}
+            <nav aria-label="Results pages" className="flex items-center gap-2">
+              {page > 1 && (
+                <Link
+                  aria-label="Previous page"
+                  href={pageHref(page - 1)}
+                  className="grid size-11 place-items-center rounded-control hover:bg-surface-container"
+                >
+                  <ChevronLeft aria-hidden="true" className="size-5" />
+                </Link>
+              )}
+              <span
+                aria-current="page"
+                className="rounded-control bg-secondary-container px-3 py-2 tabular-nums text-on-secondary-container"
               >
-                <ChevronLeft aria-hidden="true" className="size-5" />
-              </Link>
-              <div className="w-8 h-8 rounded-md bg-secondary-container text-on-secondary-container flex items-center justify-center shadow-sm">
-                {page}
-              </div>
-              {page + 1 <= totalPages && (
+                Page {page} of {totalPages}
+              </span>
+              {page < totalPages && (
                 <Link
                   aria-label="Next page"
                   href={pageHref(page + 1)}
-                  className={`p-1 rounded-md hover:bg-surface-container transition-colors ${page >= totalPages ? "opacity-50 pointer-events-none" : ""}`}
+                  className="grid size-11 place-items-center rounded-control hover:bg-surface-container"
                 >
                   <ChevronRight aria-hidden="true" className="size-5" />
                 </Link>
               )}
-            </div>
+            </nav>
           </div>
         )}
       </div>
