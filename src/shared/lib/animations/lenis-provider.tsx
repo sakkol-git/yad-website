@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { gsap, ScrollTrigger, LENIS_EASE } from "./gsap-config";
 import { useReducedMotion } from "./use-reduced-motion";
 
-function GsapLenisSync({ children }: { children: React.ReactNode }) {
+function GsapLenisSync() {
   const lenis = useLenis();
 
   useEffect(() => {
@@ -25,7 +25,7 @@ function GsapLenisSync({ children }: { children: React.ReactNode }) {
     };
   }, [lenis]);
 
-  return <>{children}</>;
+  return null;
 }
 
 export function LenisProvider({ children }: { children: React.ReactNode }) {
@@ -44,22 +44,25 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
     setIsTouchDevice(checkTouch());
   }, []);
 
-  // On reduced-motion or touch devices, skip Lenis entirely — fall back to native scroll.
-  if (reducedMotion || isTouchDevice) return <>{children}</>;
-
+  // Keep the page subtree mounted when native scrolling preferences change.
   return (
-    <ReactLenis
-      root
-      options={{
-        // duration: 1.4 replaces lerp: 0.08 — more predictable physics, slightly more responsive
-        duration: 1.4,
-        smoothWheel: true,
-        wheelMultiplier: 0.9, // Slightly reduced — prevents over-scrolling sensation
-        syncTouch: false, // Never smooth touch scrolling — keep mobile native-feeling
-        easing: LENIS_EASE,
-      }}
-    >
-      <GsapLenisSync>{children}</GsapLenisSync>
-    </ReactLenis>
+    <>
+      {!reducedMotion && !isTouchDevice && (
+        <ReactLenis
+          root
+          autoRaf={false}
+          options={{
+            duration: 1.4,
+            smoothWheel: true,
+            wheelMultiplier: 0.9,
+            syncTouch: false,
+            easing: LENIS_EASE,
+          }}
+        >
+          <GsapLenisSync />
+        </ReactLenis>
+      )}
+      {children}
+    </>
   );
 }
