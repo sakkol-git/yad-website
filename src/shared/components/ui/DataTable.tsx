@@ -19,6 +19,7 @@ interface DataTableProps<T> {
   columns: ColumnDef<T>[];
   keyExtractor: (item: T) => string;
   emptyMessage?: string;
+  density?: "comfortable" | "compact";
   count?: number | null;
   page?: number;
 }
@@ -28,6 +29,7 @@ export function DataTable<T>({
   columns,
   keyExtractor,
   emptyMessage = "Nothing here yet — check back soon.",
+  density = "comfortable",
   count,
   page = 1,
 }: DataTableProps<T>) {
@@ -87,7 +89,7 @@ export function DataTable<T>({
             aria-controls={showColumnToggle ? choicesId : undefined}
             aria-expanded={showColumnToggle}
             onClick={() => setShowColumnToggle(!showColumnToggle)}
-            className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-on-surface border border-outline-variant/50 rounded-md bg-surface-container-lowest hover:bg-surface-container transition-colors shadow-sm"
+            className="flex min-h-11 items-center gap-2 px-3 py-1.5 text-sm font-medium text-on-surface border border-outline-variant/50 rounded-md bg-surface-container-lowest hover:bg-surface-container transition-colors shadow-sm"
           >
             <Columns3 aria-hidden="true" className="size-5" />
             Columns
@@ -126,12 +128,13 @@ export function DataTable<T>({
 
       <div className="rounded-md border border-surface-variant/50 overflow-hidden bg-surface shadow-sm flex flex-col relative">
         <div className="overflow-x-auto">
-          <Table>
+          <Table scrollLabel="Results table">
             <TableHeader className="bg-surface-container-lowest sticky top-0 z-10 shadow-sm">
               <TableRow className="hover:bg-transparent">
-                {activeColumns.map((col, i) => (
+                {activeColumns.map((col) => (
                   <TableHead
                     key={col.id}
+                    scope="col"
                     className="font-bold text-on-surface-variant whitespace-nowrap"
                   >
                     {col.header}
@@ -155,8 +158,11 @@ export function DataTable<T>({
                     key={keyExtractor(item)}
                     className="hover:bg-surface-container-lowest/50 transition-colors"
                   >
-                    {activeColumns.map((col, i) => (
-                      <TableCell key={col.id}>
+                    {activeColumns.map((col, index) => (
+                      <TableCell
+                        key={col.id}
+                        className={`${density === "compact" ? "sm:py-2" : ""} ${index === 0 ? "min-w-32 max-w-72 wrap-anywhere" : ""}`}
+                      >
                         {col.cell
                           ? col.cell(item)
                           : col.accessorKey

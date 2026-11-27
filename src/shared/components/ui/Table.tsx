@@ -2,13 +2,19 @@ import * as React from "react";
 
 import { cn } from "@/shared/lib/utils";
 
-const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement>>(
-  ({ className, ...props }, ref) => (
-    <div className="relative w-full overflow-auto rounded-md border border-surface-variant/50">
-      <table ref={ref} className={cn("w-full caption-bottom text-sm", className)} {...props} />
-    </div>
-  ),
-);
+const Table = React.forwardRef<
+  HTMLTableElement,
+  React.HTMLAttributes<HTMLTableElement> & { scrollLabel?: string }
+>(({ className, scrollLabel, ...props }, ref) => (
+  <div
+    tabIndex={scrollLabel ? 0 : undefined}
+    role={scrollLabel ? "region" : undefined}
+    aria-label={scrollLabel}
+    className="relative w-full overflow-auto focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-[-2px] rounded-md border border-surface-variant/50"
+  >
+    <table ref={ref} className={cn("w-full caption-bottom text-sm", className)} {...props} />
+  </div>
+));
 Table.displayName = "Table";
 
 const TableHeader = React.forwardRef<
