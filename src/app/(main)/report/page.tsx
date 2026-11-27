@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     title: "Radical Transparency | YAD Cambodia",
     description:
       "Explore YAD's annual reports and independent third-party audits. We are committed to an open-book policy.",
-    url: "https://yadkh.org/radical-transparency",
+    url: "https://yadkh.org/report",
   },
 };
 
@@ -23,15 +23,14 @@ export const revalidate = 3600; // 1 hour ISR cache
 export default async function RadicalTransparencyPage() {
   const breadcrumbs = [
     { name: "Home", url: "https://yadkh.org" },
-    { name: "Radical Transparency", url: "https://yadkh.org/radical-transparency" },
+    { name: "Radical Transparency", url: "https://yadkh.org/report" },
   ];
 
   // Fetch published reports (cached via unstable_cache + 'reports' tag, 1hr ISR)
-  let reports: Report[] = [];
+  let reports: Report[] | null = null;
   try {
     reports = await reportsService.getPublicReports();
   } catch (err) {
-    // Graceful degradation: render empty list rather than crashing the page
     console.error("[RadicalTransparencyPage] Failed to fetch reports:", err);
   }
 

@@ -12,7 +12,7 @@ function formatFileSize(bytes: number | null | undefined): string {
 }
 
 interface RadicalTransparencyProps {
-  reports: Report[];
+  reports: Report[] | null;
 }
 
 export function RadicalTransparency({ reports }: RadicalTransparencyProps) {
@@ -48,50 +48,63 @@ export function RadicalTransparency({ reports }: RadicalTransparencyProps) {
 
         {/* Right: Document List */}
         <div className="lg:col-span-6 lg:col-start-7 flex flex-col">
-          {reports.length === 0 ? (
+          {reports === null ? (
+            <p role="status" className="py-12 text-on-surface-variant">
+              Annual reports could not be loaded. Please try again later.
+            </p>
+          ) : reports.length === 0 ? (
             <RevealOnScroll className="py-12 text-on-surface-variant/60 text-sm italic border-t border-outline-variant/30">
               No reports have been published yet. Check back soon.
             </RevealOnScroll>
           ) : (
-            reports.map((doc, index) => (
-              <RevealOnScroll
-                key={doc.id}
-                delay={index * 0.1}
-                className="group border-t border-outline-variant/30 first:border-t-0 py-8 flex flex-col md:flex-row md:items-center justify-between gap-6 -mx-6 px-6 hover:bg-surface transition-colors"
-              >
-                <a
-                  href={doc.file_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-8 flex-1 min-w-0"
-                  aria-label={`Download ${doc.title} (${doc.year})`}
+            reports.map((doc, index) =>
+              doc.file_url ? (
+                <RevealOnScroll
+                  key={doc.id}
+                  delay={index * 0.1}
+                  className="group border-t border-outline-variant/30 first:border-t-0 py-8 flex flex-col md:flex-row md:items-center justify-between gap-6 -mx-6 px-6 hover:bg-surface transition-colors"
                 >
-                  <span className="font-display-md text-3xl text-outline-variant/50 font-light shrink-0">
-                    {doc.year}
-                  </span>
-                  <div className="min-w-0">
-                    <h3 className="font-headline-sm text-xl text-on-surface mb-1 group-hover:text-primary transition-colors truncate">
-                      {doc.title}
-                    </h3>
-                    <div className="flex items-center gap-3 text-xs font-label-bold uppercase tracking-widest text-on-surface-variant/60">
-                      <span>Published</span>
-                      <span className="w-1 h-1 rounded-full bg-outline-variant/50 shrink-0" />
-                      <span>{formatFileSize(doc.file_size_bytes)}</span>
+                  <a
+                    href={doc.file_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-8 flex-1 min-w-0"
+                    aria-label={`Download ${doc.title} (${doc.year})`}
+                  >
+                    <span className="font-display-md text-3xl text-outline-variant/50 font-light shrink-0">
+                      {doc.year}
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="font-headline-sm text-xl text-on-surface mb-1 group-hover:text-primary transition-colors truncate">
+                        {doc.title}
+                      </h3>
+                      <div className="flex items-center gap-3 text-xs font-label-bold uppercase tracking-widest text-on-surface-variant/60">
+                        <span>Published</span>
+                        <span className="w-1 h-1 rounded-full bg-outline-variant/50 shrink-0" />
+                        <span>{formatFileSize(doc.file_size_bytes)}</span>
+                      </div>
                     </div>
-                  </div>
-                </a>
+                  </a>
 
-                <a
-                  href={doc.file_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Download ${doc.title}`}
-                  className="hidden md:flex items-center justify-center w-12 h-12 rounded-md border border-outline-variant/30 group-hover:bg-primary group-hover:border-primary group-hover:text-on-primary transition-colors duration-200 ease-in-out shrink-0"
-                >
-                  <span className="material-symbols-outlined">download</span>
-                </a>
-              </RevealOnScroll>
-            ))
+                  <a
+                    href={doc.file_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Download ${doc.title}`}
+                    className="hidden md:flex items-center justify-center w-12 h-12 rounded-md border border-outline-variant/30 group-hover:bg-primary group-hover:border-primary group-hover:text-on-primary transition-colors duration-200 ease-in-out shrink-0"
+                  >
+                    <span className="material-symbols-outlined">download</span>
+                  </a>
+                </RevealOnScroll>
+              ) : (
+                <div key={doc.id} className="border-t border-outline-variant/30 py-8">
+                  <h3>
+                    {doc.title} ({doc.year})
+                  </h3>
+                  <p>PDF unavailable</p>
+                </div>
+              ),
+            )
           )}
 
           <RevealOnScroll delay={0.4} className="mt-8 pt-8 border-t border-outline-variant/30">
