@@ -47,7 +47,8 @@ test("impact location data can be opened and read without the map", async ({ pag
   await page.keyboard.press("Enter");
   await expect(table.getByRole("columnheader", { name: "Students reached" })).toBeVisible();
   expect(await table.getByRole("rowheader").count()).toBeGreaterThan(0);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  // Scroll-linked entrances start offset to the side, so wait for the page to settle.
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
 for (const route of ["/auth/login", "/auth/register", "/payment/success"]) {
