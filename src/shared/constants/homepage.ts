@@ -27,12 +27,6 @@ export const HERO_STICKERS = [
   },
 ];
 
-export const HERO_PROGRAMS = [
-  { label: "Dormitory & Leadership", href: "/programs/dltc", dot: "bg-primary" },
-  { label: "Porridge for Hope", href: "/programs/porridge-for-hope", dot: "bg-secondary" },
-  { label: "Community Schools", href: "/programs/community-schools", dot: "bg-coral" },
-];
-
 export const METRICS = [
   {
     value: 500,

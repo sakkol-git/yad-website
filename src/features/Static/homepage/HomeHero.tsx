@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { HERO_PROGRAMS, HERO_STICKERS } from "@/shared/constants/homepage";
+import { Button } from "@/shared/components/ui/Button";
+import { HERO_STICKERS } from "@/shared/constants/homepage";
 import { HeroCollage } from "./HeroCollage";
 
 /**
@@ -29,12 +30,12 @@ export function HomeHero() {
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-12">
           {/* Words */}
           <div className="relative z-10 flex flex-col lg:col-span-6">
-            <p className="mb-6 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.2em] text-primary">
+            <p className="mb-8 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.2em] text-primary">
               <span aria-hidden="true" className="krama inline-block h-4 w-4 rounded-sm" />
               Youth Advancement for Development
             </p>
 
-            <h1 className="mb-6 text-[2.75rem] font-extrabold leading-[0.95] tracking-tighter text-primary min-[400px]:text-[3.25rem] sm:text-[4rem] lg:text-[4.5rem] xl:text-[5.25rem]">
+            <h1 className="mb-8 text-[2.75rem] font-extrabold leading-[0.95] tracking-tighter text-primary min-[400px]:text-[3.25rem] sm:text-[4rem] lg:text-[4.5rem] xl:text-[5.75rem]">
               Young hands,{" "}
               <span className="font-[family-name:var(--font-playfair-display)] font-medium italic tracking-tight text-on-surface">
                 <span className="relative inline-block">
@@ -60,46 +61,22 @@ export function HomeHero() {
               </span>
             </h1>
 
-            <p className="mb-8 max-w-md text-base leading-relaxed text-on-surface-variant md:text-lg">
+            <p className="mb-10 max-w-md text-base leading-relaxed text-on-surface-variant md:text-lg">
               Safe housing, education and life skills for young people from remote provinces and
               urban slum communities, so they can build the future they imagine.
             </p>
 
-            <div className="mb-10 flex flex-wrap items-center gap-x-6 gap-y-4">
-              <Link
-                href="/donate"
-                className="inline-flex min-h-12 items-center rounded-full bg-primary px-8 text-sm font-bold tracking-wide text-on-primary shadow-[4px_4px_0_var(--color-secondary-fixed)] transition-[translate,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_var(--color-secondary-fixed)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
-              >
-                Donate
-              </Link>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+              <Button asChild>
+                <Link href="/donate">Donate</Link>
+              </Button>
               <Link
                 href="/programs"
-                className="group inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline decoration-2 underline-offset-[6px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+                className="inline-flex min-h-11 items-center text-primary underline underline-offset-4"
               >
                 Explore our programs
-                <span
-                  aria-hidden="true"
-                  className="no-underline transition-transform duration-200 group-hover:translate-x-1"
-                >
-                  →
-                </span>
               </Link>
             </div>
-
-            <p className="kicker-label mb-3 text-on-surface-variant">Three ways we help</p>
-            <ul className="flex flex-wrap gap-2">
-              {HERO_PROGRAMS.map((program) => (
-                <li key={program.href}>
-                  <Link
-                    href={program.href}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-full border border-primary/20 bg-white/80 px-4 text-sm font-semibold text-primary transition-colors hover:border-primary/50 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                  >
-                    <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${program.dot}`} />
-                    {program.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
           </div>
 
           {/* Collage */}
@@ -117,16 +94,20 @@ export function HomeHero() {
             {HERO_STICKERS.map((sticker, i) => {
               const layout = STICKER_LAYOUT[i];
               return (
-                <div key={sticker.label} data-depth={layout.depth} className={`absolute ${layout.box}`}>
+                <div
+                  key={sticker.label}
+                  data-depth={layout.depth}
+                  className={`absolute ${layout.box}`}
+                >
                   <figure
                     style={delay(0.1 + i * 0.15)}
-                    className={`hero-sticker-in relative bg-white p-[4%] pb-[16%] shadow-[0_10px_30px_-12px_rgb(17_20_19/0.35)] transition-[rotate,scale] duration-300 ${layout.tilt} motion-safe:hover:scale-[1.04] motion-safe:hover:rotate-0`}
+                    className={`hero-sticker-in relative rounded-md border border-outline-variant/30 bg-white p-[4%] pb-[16%] shadow-[0_10px_30px_-12px_rgb(17_20_19/0.35)] transition-[rotate,scale] duration-300 ${layout.tilt} motion-safe:hover:scale-[1.04] motion-safe:hover:rotate-0`}
                   >
                     <span
                       aria-hidden="true"
                       className={`krama absolute -top-[6%] left-1/2 z-10 h-[11%] w-[42%] -translate-x-1/2 opacity-90 ${layout.tape}`}
                     />
-                    <div className="relative aspect-[4/5] overflow-hidden bg-primary">
+                    <div className="relative aspect-[4/5] overflow-hidden rounded-sm bg-primary">
                       <Image
                         src={sticker.src}
                         alt={sticker.alt}
@@ -149,7 +130,7 @@ export function HomeHero() {
             <div data-depth={1.8} className="absolute top-[3%] left-[3%] z-40">
               <p
                 style={delay(0.8)}
-                className="hero-sticker-in -rotate-6 rounded-full bg-coral px-4 py-1.5 text-sm font-bold text-on-surface shadow-[3px_3px_0_var(--color-primary)]"
+                className="hero-sticker-in -rotate-6 rounded-control bg-coral px-4 py-2 text-sm font-bold text-on-surface"
               >
                 <span lang="km" className="font-[family-name:var(--font-kantumruy-pro)]">
                   សង្ឃឹម

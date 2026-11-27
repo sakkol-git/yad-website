@@ -9,7 +9,6 @@ import { CommunityVoices } from "@/features/Static/homepage/CommunityVoices";
 import { HomeCTA } from "@/features/Static/homepage/HomeCTA";
 import { VisionSection } from "@/features/Static/homepage/VisionSection";
 import { MeasurableImpactSection } from "@/features/Static/homepage/MeasurableImpactSection";
-import { CambodiaImpactMap } from "@/features/Static/impact/CambodiaImpactMap/CambodiaImpactMap";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -83,7 +82,6 @@ export default function Home() {
       <HomeHero />
       <PartnerLogos />
       <VisionSection />
-      <CambodiaImpactMap />
       <ProgramCards />
       <MeasurableImpactSection />
       <ImpactPreview />
