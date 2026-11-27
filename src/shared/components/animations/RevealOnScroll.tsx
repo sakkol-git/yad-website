@@ -66,19 +66,10 @@ export function RevealOnScroll({
     { scope: ref, dependencies: [reduced, y, x, delay, duration, start] },
   );
 
-  // Determine initial server-side styles to prevent FOUC
-  const initialStyle = reduced
-    ? {}
-    : {
-        opacity: 0,
-        transform: x !== undefined ? `translateX(${x}px)` : `translateY(${y}px)`,
-        willChange: "opacity, transform",
-      };
-
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const Comp = Tag as any;
   return (
-    <Comp ref={ref} className={className} style={initialStyle}>
+    <Comp ref={ref} className={className}>
       {children}
     </Comp>
   );

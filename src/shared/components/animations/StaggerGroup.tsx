@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useId, type ReactNode } from "react";
+import React, { useRef, type ReactNode } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap, GSAP_PRESETS, TRIGGER_START } from "@/shared/lib/animations/gsap-config";
 import { useReducedMotion } from "@/shared/lib/animations/use-reduced-motion";
@@ -47,7 +47,7 @@ export function StaggerGroup({
           duration: GSAP_PRESETS.STAGGER.duration,
           ease: GSAP_PRESETS.STAGGER.ease,
           stagger: {
-            amount: stagger,
+            amount: Math.min(stagger, 0.24),
             from: GSAP_PRESETS.STAGGER.stagger.from,
             ease: GSAP_PRESETS.STAGGER.stagger.ease,
           },
@@ -67,27 +67,5 @@ export function StaggerGroup({
     { scope: ref, dependencies: [reduced, y, scale, stagger] },
   );
 
-  const id = useId().replace(/:/g, "");
-  const styleId = `stagger-${id}`;
-
-  return (
-    <>
-      {!reduced && (
-        <style
-          dangerouslySetInnerHTML={{
-            __html: `
-          .${styleId} > * {
-            opacity: 0;
-            transform: translateY(${y}px) ${scale ? `scale(${scale})` : ""};
-            will-change: opacity, transform;
-          }
-        `,
-          }}
-        />
-      )}
-      <div ref={ref} className={`${className || ""} ${styleId}`}>
-        {children}
-      </div>
-    </>
-  );
+  return <div ref={ref} className={className}>{children}</div>;
 }

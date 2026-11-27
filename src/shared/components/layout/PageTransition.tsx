@@ -32,7 +32,7 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
       {
         opacity: 1,
         y: 0,
-        duration: 0.7,
+        duration: 0.26,
         ease: "power3.out",
         clearProps: "opacity,transform",
       },
