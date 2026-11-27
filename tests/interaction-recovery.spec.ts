@@ -50,10 +50,24 @@ test("donation details show a formatted total and link to financial reporting", 
 }) => {
   await page.goto("/donate/flow?amount=150");
   await expect(page.getByRole("heading", { name: "Donation details" })).toBeVisible();
-  await expect(page.getByText("$150.00 USD", { exact: true })).toBeVisible();
+  await expect(page.getByRole("main").getByText("$150.00 USD", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Read our financial reports" })).toHaveAttribute(
     "href",
     "/about/financials",
   );
   await expect(page.getByText("Fund Allocation", { exact: true })).toHaveCount(0);
+});
+
+test("a saved consent choice is honored in the initial checkout response", async ({
+  page,
+  request,
+}) => {
+  const response = await request.get("/donate/flow");
+  expect(await response.text()).toContain("Decline Optional");
+
+  await page.goto("/donate/flow");
+  await page.getByRole("button", { name: "Decline Optional" }).click();
+  await expect(page.getByRole("button", { name: "Decline Optional" })).toHaveCount(0);
+  const returning = await page.request.get("/donate/flow");
+  expect(await returning.text()).not.toContain("Decline Optional");
 });

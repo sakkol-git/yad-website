@@ -2,47 +2,51 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { CONSENT_PREFERENCE_KEY, isConsentPreference } from "@/shared/lib/consent-preference";
 import { Button } from "@/shared/components/ui/Button";
 
-export function CookieConsent() {
-  const [show, setShow] = useState(false);
+function savePreferenceCookie(preference: "accepted" | "declined") {
+  const secure = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `${CONSENT_PREFERENCE_KEY}=${preference}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+}
+
+export function CookieConsent({ hasConsentPreference }: { hasConsentPreference: boolean }) {
+  const [show, setShow] = useState(!hasConsentPreference);
 
   useEffect(() => {
-    // Only show if the user hasn't made a choice yet
-    const consent = localStorage.getItem("yad-cookie-consent");
-    if (!consent) {
-      // Small delay to prevent layout shift jarring on immediate load
-      const timer = setTimeout(() => setShow(true), 1500);
-      return () => clearTimeout(timer);
+    if (hasConsentPreference) return;
+
+    // Carry forward preferences saved by versions that only used local storage.
+    try {
+      const preference = localStorage.getItem(CONSENT_PREFERENCE_KEY);
+      if (isConsentPreference(preference)) {
+        savePreferenceCookie(preference);
+        setShow(false);
+      }
+    } catch {
+      // The banner can still be dismissed when browser storage is unavailable.
     }
-  }, []);
+  }, [hasConsentPreference]);
 
-  const handleAccept = () => {
-    localStorage.setItem("yad-cookie-consent", "accepted");
+  function choosePreference(preference: "accepted" | "declined") {
+    savePreferenceCookie(preference);
+    try {
+      localStorage.setItem(CONSENT_PREFERENCE_KEY, preference);
+    } catch {
+      // The cookie is sufficient for the next page request.
+    }
     setShow(false);
-  };
-
-  const handleDecline = () => {
-    localStorage.setItem("yad-cookie-consent", "declined");
-    setShow(false);
-  };
+  }
 
   if (!show) return null;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-[100] p-3 pb-[max(.75rem,env(safe-area-inset-bottom))] md:p-6 motion-safe:animate-fade-up pointer-events-none">
+    <div className="fixed bottom-0 left-0 right-0 z-[100] p-3 pb-[max(.75rem,env(safe-area-inset-bottom))] md:p-6 pointer-events-none">
       <div className="max-h-[70dvh] overflow-y-auto max-w-4xl mx-auto bg-surface-container-highest border border-outline-variant/40 rounded-md shadow-2xl p-6 pointer-events-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div className="flex-1">
-          <h3 className="font-headline-sm text-headline-sm text-on-surface mb-2 flex items-center gap-2">
-            <span className="material-symbols-outlined text-primary text-xl" aria-hidden="true">
-              cookie
-            </span>
-            We value your privacy
-          </h3>
-          <p className="font-body-md text-body-md text-on-surface-variant">
-            We use cookies to enhance your browsing experience, serve personalized content, and
-            analyze our traffic. By clicking "Accept All", you consent to our use of cookies. For
-            more details, see our{" "}
+          <h2 className="mb-2 text-base font-semibold text-on-surface">Cookie preferences</h2>
+          <p className="text-sm text-on-surface-variant">
+            Choose whether to allow optional cookies. See our{" "}
             <Link
               href="/privacy"
               className="text-primary hover:underline focus-visible:underline focus-visible:outline-none rounded-sm"
@@ -53,10 +57,18 @@ export function CookieConsent() {
           </p>
         </div>
         <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto shrink-0">
-          <Button variant="outline" onClick={handleDecline} className="w-full sm:w-auto">
+          <Button
+            variant="outline"
+            onClick={() => choosePreference("declined")}
+            className="w-full sm:w-auto"
+          >
             Decline Optional
           </Button>
-          <Button variant="primary" onClick={handleAccept} className="w-full sm:w-auto">
+          <Button
+            variant="primary"
+            onClick={() => choosePreference("accepted")}
+            className="w-full sm:w-auto"
+          >
             Accept All
           </Button>
         </div>
