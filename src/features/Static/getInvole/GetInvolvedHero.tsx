@@ -26,7 +26,7 @@ export function GetInvolvedHero() {
             {/* Massive, Tension-filled Headline */}
             <TextReveal
               as="h1"
-              text="Mobilize Your Capital."
+              text="Get involved with YAD"
               className="text-[3.5rem] md:text-[4.5rem] lg:text-[5.5rem] text-primary tracking-tighter leading-[1.0] mb-6"
               delay={0.2}
             />
@@ -34,16 +34,14 @@ export function GetInvolvedHero() {
             {/* Subtext */}
             <RevealOnScroll delay={0.3}>
               <p className="text-base md:text-lg text-on-surface-variant font-light leading-relaxed max-w-sm mb-10">
-                Whether deploying financial capital, operational expertise, or your own time, your
-                involvement with YAD is a direct investment in the systemic development of
-                Cambodia's next generation.
+                Volunteer your time, partner with a program or help fund education and housing for young people in Cambodia.
               </p>
               <div className="flex flex-wrap gap-4">
                 <Link
                   href="#pathways"
                   className="bg-primary text-white hover:bg-primary/90 px-6 py-3 h-12 uppercase text-xs tracking-wider font-bold transition-colors duration-200 ease-in-out inline-flex items-center"
                 >
-                  Explore Pathways
+                  Explore ways to help
                 </Link>
               </div>
             </RevealOnScroll>

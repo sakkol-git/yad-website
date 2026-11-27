@@ -10,21 +10,22 @@ export function PartnerLogos() {
           Trusted by international organizations and local partners
         </p>
 
-        <div className="flex flex-wrap justify-center items-center gap-6 md:gap-16 opacity-70">
-          {PARTNERS.map((partner, index) => (
+        <div className="flex flex-wrap justify-center items-center gap-6 md:gap-12">
+          {PARTNERS.map((partner) => (
             <div
-              key={index}
-              className="relative w-24 sm:w-32 md:w-40 h-12 sm:h-16 hover:scale-105 transition-colors duration-200 ease-in-out opacity-80 hover:opacity-100"
+              key={partner.name}
+              className="flex flex-col items-center gap-2 w-24 sm:w-32 md:w-40 text-center text-sm text-on-surface-variant"
             >
-              <SafeImage
+              <div className="relative w-full h-12 sm:h-16 bg-white"><SafeImage
                 src={partner.logo}
-                alt={partner.name}
+                alt=""
                 fill
                 className="object-contain"
                 unoptimized
                 loading="lazy"
                 sizes="(max-width: 640px) 96px, (max-width: 768px) 128px, 160px"
-              />
+              /></div>
+              <span>{partner.name}</span>
             </div>
           ))}
         </div>

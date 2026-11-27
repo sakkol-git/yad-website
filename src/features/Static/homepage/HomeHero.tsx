@@ -137,7 +137,7 @@ export function HomeHero() {
                 className="text-base md:text-lg text-on-surface-variant font-light leading-relaxed max-w-sm mb-10"
               >
                 We provide vital education, safe housing, and life skills to youth from remote
-                provinces and urban slum communities. A foundation for systemic change.
+                provinces and urban slum communities.
               </p>
             </RevealOnScroll>
 
@@ -154,8 +154,9 @@ export function HomeHero() {
                 }
                 className="bg-primary text-white hover:bg-primary/90 px-8 py-5 rounded-md text-xs tracking-[0.2em] uppercase font-semibold transition-colors w-fit"
               >
-                <Link href="/donate">Fund a Future</Link>
+                <Link href="/donate">Donate</Link>
               </Button>
+              <Link className="inline-flex min-h-11 items-center px-4 text-primary underline underline-offset-4" href="/programs">Explore our programs</Link>
             </RevealOnScroll>
           </div>
 
