@@ -26,7 +26,7 @@ export function UploadForm({ onSuccess }: { onSuccess: () => void }) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validate()) return;
+    if (isUploading || !validate()) return;
 
     setIsUploading(true);
     const formData = new FormData();
@@ -34,15 +34,19 @@ export function UploadForm({ onSuccess }: { onSuccess: () => void }) {
     formData.append("year", year.toString());
     formData.append("file", file!);
 
-    const result = await uploadReportAction(formData);
-
-    if (!result.success) {
-      toast.error(result.error ?? "Upload failed.");
-    } else {
+    try {
+      const result = await uploadReportAction(formData);
+      if (!result.success) {
+        toast.error(result.error ?? "Upload failed.");
+        return;
+      }
       toast.success("Report uploaded successfully.");
       onSuccess();
+    } catch {
+      toast.error("Could not upload the report. Your selections are still here.");
+    } finally {
+      setIsUploading(false);
     }
-    setIsUploading(false);
   };
 
   return (
@@ -54,7 +58,9 @@ export function UploadForm({ onSuccess }: { onSuccess: () => void }) {
 
       {/* Title */}
       <div>
-        <label htmlFor="upload-title" className="block text-sm font-bold mb-1">Title</label>
+        <label htmlFor="upload-title" className="block text-sm font-bold mb-1">
+          Title
+        </label>
         <input
           id="upload-title"
           type="text"
@@ -68,7 +74,9 @@ export function UploadForm({ onSuccess }: { onSuccess: () => void }) {
 
       {/* Year */}
       <div>
-        <label htmlFor="upload-year" className="block text-sm font-bold mb-1">Fiscal Year</label>
+        <label htmlFor="upload-year" className="block text-sm font-bold mb-1">
+          Fiscal Year
+        </label>
         <input
           id="upload-year"
           type="number"
@@ -82,15 +90,26 @@ export function UploadForm({ onSuccess }: { onSuccess: () => void }) {
 
       {/* File */}
       <div>
-        <label htmlFor="upload-file" className="block text-sm font-bold mb-1">PDF Document</label>
+        <label htmlFor="upload-file" className="block text-sm font-bold mb-1">
+          PDF Document
+        </label>
         <input
           id="upload-file"
+          aria-invalid={!!errors.file}
+          aria-describedby={errors.file ? "upload-file-help upload-file-error" : "upload-file-help"}
           type="file"
           accept=".pdf"
           className="block w-full text-sm text-on-surface-variant file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-primary-container file:text-primary hover:file:bg-primary-container/80 cursor-pointer"
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
         />
-        {errors.file && <p className="text-error text-xs mt-1">{errors.file}</p>}
+        <p id="upload-file-help" className="mt-1 text-sm">
+          PDF only, up to 20 MB.
+        </p>
+        {errors.file && (
+          <p id="upload-file-error" role="alert" className="text-error text-xs mt-1">
+            {errors.file}
+          </p>
+        )}
       </div>
 
       <div className="flex justify-end mt-2">

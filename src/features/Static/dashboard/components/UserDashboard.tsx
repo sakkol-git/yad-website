@@ -36,6 +36,23 @@ export function UserDashboard({
         </div>
       </div>
 
+      {upcomingBooking && (
+        <section
+          aria-labelledby="next-stay"
+          className="rounded-md border border-outline-variant bg-surface p-6"
+        >
+          <h2 id="next-stay" className="text-headline-sm">
+            Prepare for your upcoming stay
+          </h2>
+          <Link
+            href="/portal/bookings"
+            className="inline-flex min-h-11 items-center text-primary underline"
+          >
+            Review your booking
+          </Link>
+        </section>
+      )}
+
       {/* Quick Actions & Status Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <SummaryCard
@@ -80,7 +97,10 @@ export function UserDashboard({
                 Recent Contribution
               </p>
               <p className="font-headline-md text-headline-md text-on-surface mb-1">
-                ${recentDonation.amount}
+                {recentDonation.amount.toLocaleString("en-US", {
+                  style: "currency",
+                  currency: "USD",
+                })}
               </p>
               <p className="text-sm font-light text-on-surface-variant flex items-center gap-1">
                 <span className="material-symbols-outlined text-base">info</span>
