@@ -30,8 +30,8 @@ export function CookieConsent() {
   if (!show) return null;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-[100] p-4 md:p-6 animate-fade-up pointer-events-none">
-      <div className="max-w-4xl mx-auto bg-surface-container-highest border border-outline-variant/40 rounded-md shadow-2xl p-6 pointer-events-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+    <div className="fixed bottom-0 left-0 right-0 z-[100] p-3 pb-[max(.75rem,env(safe-area-inset-bottom))] md:p-6 motion-safe:animate-fade-up pointer-events-none">
+      <div className="max-h-[70dvh] overflow-y-auto max-w-4xl mx-auto bg-surface-container-highest border border-outline-variant/40 rounded-md shadow-2xl p-6 pointer-events-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div className="flex-1">
           <h3 className="font-headline-sm text-headline-sm text-on-surface mb-2 flex items-center gap-2">
             <span className="material-symbols-outlined text-primary text-xl" aria-hidden="true">
