@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/shared/components/ui/Button";
 import { submitStudentApplicationAction } from "@/server/actions/apply.actions";
 import { toast } from "sonner";
@@ -8,9 +8,23 @@ import { toast } from "sonner";
 export default function ApplyPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [isDirty, setIsDirty] = useState(false);
+  const submitting = useRef(false);
+
+  useEffect(() => {
+    if (!isDirty) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [isDirty]);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (submitting.current) return;
+    submitting.current = true;
     setIsSubmitting(true);
 
     const formData = new FormData(e.currentTarget);
@@ -20,10 +34,14 @@ export default function ApplyPage() {
         toast.error(result.error || "Failed to submit application");
         return;
       }
+      setIsDirty(false);
       setIsSuccess(true);
     } catch {
-      toast.error("Your application could not be submitted. Your answers are still here. Please try again.");
+      toast.error(
+        "Your application could not be submitted. Your answers are still here. Please try again.",
+      );
     } finally {
+      submitting.current = false;
       setIsSubmitting(false);
     }
   }
@@ -47,7 +65,9 @@ export default function ApplyPage() {
           <p className="text-on-surface-variant mb-8">
             Our team will review your application and get back to you within 2-3 weeks.
           </p>
-          <Button asChild><a href="/">Return home</a></Button>
+          <Button asChild>
+            <a href="/">Return home</a>
+          </Button>
         </div>
       </main>
     );
@@ -67,6 +87,7 @@ export default function ApplyPage() {
       <section className="py-16 bg-surface-container-lowest">
         <div className="max-w-3xl mx-auto px-margin-mobile md:px-margin-desktop">
           <form
+            onChange={() => setIsDirty(true)}
             onSubmit={handleSubmit}
             className="bg-surface border border-surface-variant rounded-md p-8 shadow-sm"
           >
