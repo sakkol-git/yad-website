@@ -1,12 +1,11 @@
 interface ProgressIndicatorProps {
-  currentStep: 1 | 2 | 3;
+  currentStep: 1 | 2;
 }
 
 export function ProgressIndicator({ currentStep }: ProgressIndicatorProps) {
   const steps = [
     { id: 1, label: "Details" },
     { id: 2, label: "Payment" },
-    { id: 3, label: "Review" },
   ];
 
   return (
@@ -18,7 +17,7 @@ export function ProgressIndicator({ currentStep }: ProgressIndicatorProps) {
           const isUpcoming = currentStep < step.id;
 
           return (
-            <div key={step.id} className="flex items-center gap-2 md:gap-4 flex-1">
+            <div aria-current={isActive ? "step" : undefined} key={step.id} className="flex items-center gap-2 md:gap-4 flex-1">
               <div className="flex items-center gap-2 md:gap-3 flex-shrink-0">
                 <div
                   className={`w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-label-bold text-sm md:text-base transition-colors duration-200 ease-in-out ${
@@ -36,7 +35,7 @@ export function ProgressIndicator({ currentStep }: ProgressIndicatorProps) {
                   )}
                 </div>
                 <span
-                  className={`font-label-bold text-sm md:text-base hidden sm:inline transition-colors duration-300 ${
+                  className={`font-label-bold text-sm md:text-base inline transition-colors duration-300 ${
                     isActive
                       ? "text-primary"
                       : isCompleted

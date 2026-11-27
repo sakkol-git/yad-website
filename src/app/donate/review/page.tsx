@@ -1,17 +1,6 @@
-import type { Metadata } from "next";
-import { ProgressIndicator } from "@/features/Entities/donations/components/ProgressIndicator";
-import { ReviewSummary } from "@/features/Entities/donations/components/ReviewSummary";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Review",
-  description: "Review your donation details before completing your contribution to YAD.",
-};
-
+// Older bookmarks can reach this route without a donation draft.
 export default function DonateReviewPage() {
-  return (
-    <main className="max-w-container-max mx-auto px-gutter md:px-margin-desktop pt-32 pb-20">
-      <ProgressIndicator currentStep={3} />
-      <ReviewSummary />
-    </main>
-  );
+  redirect("/donate/flow");
 }

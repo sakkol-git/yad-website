@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/shared/components/ui/Button";
 import { ProgressIndicator } from "@/features/Entities/donations/components/ProgressIndicator";
 import { createDonationDraftAction } from "@/server/actions/donate.actions";
@@ -9,7 +9,11 @@ import { toast } from "sonner";
 
 export default function DonateFlowPage() {
   const router = useRouter();
-  const [amount, setAmount] = useState<number | "">("");
+  const searchParams = useSearchParams();
+  const [amount, setAmount] = useState<number | "">(() => {
+    const preset = Number(searchParams.get("amount"));
+    return Number.isFinite(preset) && preset >= 1 && preset <= 100000 ? preset : "";
+  });
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
@@ -127,6 +131,7 @@ export default function DonateFlowPage() {
               {predefinedAmounts.map((preset) => (
                 <Button
                   key={preset}
+                  aria-pressed={amount === preset}
                   type="button"
                   variant={amount === preset ? "primary" : "outline"}
                   onClick={() => setAmount(preset)}
