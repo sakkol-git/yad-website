@@ -298,3 +298,8 @@ html {
     outline-offset: 2px;
   }
 }
+
+:root {
+  --motion-feedback: 100ms;
+  --motion-overlay: 180ms;
+}
