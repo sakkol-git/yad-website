@@ -19,12 +19,6 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/shared/components/ui/Pagination";
-import {
-  uploadReportAction,
-  updateReportAction,
-  deleteReportAction,
-} from "@/server/actions/report.actions";
-import { toast } from "sonner";
 import { Database } from "@/shared/types/supabase";
 
 type Report = Database["public"]["Tables"]["annual_reports"]["Row"];
@@ -155,7 +149,7 @@ export function ReportsTable({
                 />
               </PaginationItem>
               <PaginationItem>
-                <PaginationLink href="#" isActive>
+                <PaginationLink href={`/admin/reports?page=${currentPage}`} isActive>
                   {currentPage}
                 </PaginationLink>
               </PaginationItem>

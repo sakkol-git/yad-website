@@ -86,7 +86,7 @@ export default function CommunitySchoolsPage() {
             <div className="bg-surface-container-high dark:bg-surface-container-high backdrop-blur-xl border border-outline-variant/30 rounded-md overflow-hidden shadow-ambient p-4 group h-fit">
               <div className="rounded-sm overflow-hidden w-full h-auto">
                 <Image
-                  src="/assets/images/yad-5.png"
+                  src="/assets/images/yad-5.webp"
                   alt="Community education session in progress"
                   className="w-full h-auto group-hover:scale-105 transition-transform duration-700"
                   width={800}

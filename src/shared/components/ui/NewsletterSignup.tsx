@@ -32,7 +32,7 @@ export function NewsletterSignup() {
       }
 
       setStatus("success");
-      setMessage("Thank you for subscribing! We'll be in touch.");
+      setMessage(data.message || "Check your email to confirm your subscription.");
       setEmail("");
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
@@ -70,7 +70,9 @@ export function NewsletterSignup() {
             {status === "success" ? (
               <div className="bg-success/10 border border-success/20 text-success p-6 rounded-md flex flex-col items-center justify-center text-center gap-3">
                 <span className="material-symbols-outlined text-3xl">check_circle</span>
-                <p role="status" className="font-medium text-sm">{message}</p>
+                <p role="status" className="font-medium text-sm">
+                  {message}
+                </p>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3">

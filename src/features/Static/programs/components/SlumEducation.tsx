@@ -54,7 +54,7 @@ export function SlumEducation() {
                 <Image
                   alt="A community education session in a local neighborhood"
                   className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  src="/assets/images/yad-4.png"
+                  src="/assets/images/yad-4.webp"
                   fill
                   sizes="(max-width: 1024px) 100vw, 60vw"
                 />

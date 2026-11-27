@@ -2,8 +2,10 @@ import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { stripe } from "@/lib/stripe";
 import { createAdminClient } from "@/shared/lib/supabase/admin";
+import { sendDonationReceipt } from "@/lib/email/donation-receipt";
 import { sendEmail } from "@/lib/email/send";
-import DonationReceiptEmail from "@/lib/email/templates/DonationReceiptEmail";
+import NoticeEmail from "@/lib/email/templates/NoticeEmail";
+import { notifyStaff } from "@/lib/email/notify";
 import { logger } from "@/lib/logger";
 
 /**
@@ -16,6 +18,9 @@ import { logger } from "@/lib/logger";
  *  4. On success, record the event id and return 200.
  *  5. On failure, return 500 so Stripe retries with backoff. Because handlers are
  *     idempotent and the ledger is only written after success, retries are safe.
+ *
+ * `payment_intent.payment_failed` is deliberately ignored: one declined card does
+ * not end a checkout, and the donor can try another.
  */
 
 interface PaymentMetadata {
@@ -46,7 +51,7 @@ export async function POST(req: Request) {
 
   try {
     const { data: seen } = await admin
-      .from("stripe_webhook_events" as never)
+      .from("stripe_webhook_events")
       .select("id")
       .eq("id", event.id)
       .maybeSingle();
@@ -57,10 +62,10 @@ export async function POST(req: Request) {
     await handleEvent(admin, event);
 
     const { error: ledgerError } = await admin
-      .from("stripe_webhook_events" as never)
-      .insert({ id: event.id, type: event.type } as never);
+      .from("stripe_webhook_events")
+      .insert({ id: event.id, type: event.type });
     // 23505 = concurrent delivery already recorded it; fine.
-    if (ledgerError && (ledgerError as { code?: string }).code !== "23505") {
+    if (ledgerError && ledgerError.code !== "23505") {
       logger.warn("Failed to record Stripe event in ledger", { eventId: event.id });
     }
 
@@ -84,26 +89,13 @@ async function handleEvent(admin: Admin, event: Stripe.Event) {
       await markPaid(admin, session);
       return;
     }
-    case "checkout.session.expired": {
-      const session = event.data.object as Stripe.Checkout.Session;
-      await markNotPaid(admin, (session.metadata || {}) as PaymentMetadata, "expired");
-      return;
-    }
     case "checkout.session.async_payment_failed": {
       const session = event.data.object as Stripe.Checkout.Session;
-      await markNotPaid(admin, (session.metadata || {}) as PaymentMetadata, "failed");
-      return;
-    }
-    case "payment_intent.payment_failed": {
-      const intent = event.data.object as Stripe.PaymentIntent;
-      await markNotPaid(admin, (intent.metadata || {}) as PaymentMetadata, "failed");
+      await markDonationFailed(admin, (session.metadata || {}) as PaymentMetadata);
       return;
     }
     case "charge.refunded": {
-      const charge = event.data.object as Stripe.Charge;
-      if (charge.refunded) {
-        await markRefunded(admin, (charge.metadata || {}) as PaymentMetadata);
-      }
+      await recordRefund(admin, event.data.object as Stripe.Charge);
       return;
     }
     case "charge.dispute.created": {
@@ -113,6 +105,9 @@ async function handleEvent(admin: Admin, event: Stripe.Event) {
         charge: typeof dispute.charge === "string" ? dispute.charge : dispute.charge?.id,
         amount: dispute.amount,
       });
+      await notifyStaff("Payment dispute opened", [
+        `Dispute ${dispute.id}. Respond in the Stripe dashboard before the deadline.`,
+      ]);
       return;
     }
     default:
@@ -128,6 +123,7 @@ async function markPaid(admin: Admin, session: Stripe.Checkout.Session) {
   }
 
   const paidAmount = (session.amount_total ?? 0) / 100;
+  const customerEmail = session.customer_details?.email;
 
   if (type === "donation") {
     const { data: existing, error } = await admin
@@ -150,53 +146,36 @@ async function markPaid(admin: Admin, session: Stripe.Checkout.Session) {
 
     const { error: updateError } = await admin
       .from("donations")
-      .update({ status: "Completed", method: "Stripe" } as never)
+      .update({ status: "Completed", method: "Stripe" })
       .eq("id", referenceId);
     if (updateError) throw updateError;
 
-    const customerEmail = session.customer_details?.email;
+    // Email failures are logged by the sender and must not trigger a redelivery.
     if (customerEmail) {
-      // A failed email must not make Stripe re-deliver a payment already recorded.
-      try {
-        await sendEmail({
-          to: customerEmail,
-          subject: "Your donation receipt — YAD Cambodia",
-          template: DonationReceiptEmail,
-          props: {
-            donorName: existing.donor_name || session.customer_details?.name || "Supporter",
-            amount: paidAmount,
-            currency: session.currency || "usd",
-            donationId: referenceId,
-            date: new Date().toLocaleDateString("en-US", {
-              year: "numeric",
-              month: "long",
-              day: "numeric",
-            }),
-            projectName: projectName || "YAD Cambodia General Fund",
-            orgName: "Youth Advancement for Development (YAD) Cambodia",
-          },
-        });
-      } catch (emailError) {
-        logger.error("Donation receipt email failed", emailError, { referenceId });
-      }
+      await sendDonationReceipt({
+        to: customerEmail,
+        donorName: existing.donor_name || session.customer_details?.name || "Supporter",
+        amount: paidAmount,
+        currency: session.currency || "usd",
+        donationId: referenceId,
+        projectName,
+      });
     }
     return;
   }
 
-  // booking
   const { data: booking, error } = await admin
     .from("bookings")
     .select("status, amount")
     .eq("id", referenceId)
     .single();
   if (error) throw error;
-  const row = booking as unknown as { status: string; amount: number | null };
-  if (["Confirmed", "Checked In", "Checked Out"].includes(row.status)) return;
+  if (["Confirmed", "Checked In", "Checked Out"].includes(booking.status)) return;
 
-  if (Number(row.amount) !== paidAmount) {
+  if (Number(booking.amount) !== paidAmount) {
     logger.error("Booking amount mismatch — not confirming", undefined, {
       referenceId,
-      expected: row.amount,
+      expected: booking.amount,
       paid: paidAmount,
     });
     return;
@@ -204,40 +183,61 @@ async function markPaid(admin: Admin, session: Stripe.Checkout.Session) {
 
   const { error: updateError } = await admin
     .from("bookings")
-    .update({ status: "Confirmed" } as never)
+    .update({ status: "Confirmed", payment_status: "Paid" })
     .eq("id", referenceId);
   if (updateError) throw updateError;
-}
 
-async function markNotPaid(admin: Admin, meta: PaymentMetadata, reason: "expired" | "failed") {
-  if (!meta.type || !meta.referenceId) return;
-  // Only a payment failure is terminal; an expired session can simply be retried.
-  if (reason !== "failed") return;
-
-  if (meta.type === "donation") {
-    const { error } = await admin
-      .from("donations")
-      .update({ status: "Failed" })
-      .eq("id", meta.referenceId)
-      .neq("status", "Completed");
-    if (error) throw error;
+  if (customerEmail) {
+    await sendEmail({
+      to: customerEmail,
+      subject: "Your homestay booking is confirmed — YAD Cambodia",
+      template: NoticeEmail,
+      props: {
+        heading: "Booking confirmed",
+        lines: [`We received your payment of USD ${paidAmount.toFixed(2)}.`],
+      },
+    });
   }
 }
 
-async function markRefunded(admin: Admin, meta: PaymentMetadata) {
+async function markDonationFailed(admin: Admin, meta: PaymentMetadata) {
+  if (meta.type !== "donation" || !meta.referenceId) return;
+  const { error } = await admin
+    .from("donations")
+    .update({ status: "Failed" })
+    .eq("id", meta.referenceId)
+    .neq("status", "Completed");
+  if (error) throw error;
+}
+
+/** Records full and partial refunds. Only a full refund changes the status. */
+async function recordRefund(admin: Admin, charge: Stripe.Charge) {
+  const meta = (charge.metadata || {}) as PaymentMetadata;
   if (!meta.type || !meta.referenceId) return;
+  const refunded_amount = charge.amount_refunded / 100;
 
   if (meta.type === "donation") {
     const { error } = await admin
       .from("donations")
-      .update({ status: "Refunded" })
+      .update({ refunded_amount, ...(charge.refunded ? { status: "Refunded" as const } : {}) })
       .eq("id", meta.referenceId);
     if (error) throw error;
   } else {
     const { error } = await admin
       .from("bookings")
-      .update({ status: "Cancelled" } as never)
+      .update({
+        refunded_amount,
+        ...(charge.refunded
+          ? { status: "Cancelled" as const, payment_status: "Refunded" as const }
+          : {}),
+      })
       .eq("id", meta.referenceId);
     if (error) throw error;
+  }
+
+  if (!charge.refunded) {
+    await notifyStaff("Partial refund recorded", [
+      `${meta.type} ${meta.referenceId}: USD ${refunded_amount.toFixed(2)} refunded.`,
+    ]);
   }
 }

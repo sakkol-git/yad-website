@@ -13,4 +13,7 @@ Sentry.init({
 
   // Setting this option to true will print useful information in the console while you're setting up Sentry.
   debug: false,
+
+  // Donor details must not be attached to reports.
+  sendDefaultPii: false,
 });

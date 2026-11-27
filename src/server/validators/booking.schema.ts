@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { paginationShape } from "./pagination.schema";
+import { honeypotField } from "./honeypot";
 
 export const MAX_GUESTS = 4;
 
@@ -31,8 +32,7 @@ export const createGuestInquirySchema = z
     guests_count: z.coerce.number().int().min(1).max(MAX_GUESTS),
     room_preference: z.string().trim().max(200).optional(),
     special_request: z.string().trim().max(2000).optional(),
-    /** Honeypot: people never see this field, so it must stay empty. */
-    website: z.string().max(0, "Submission rejected").optional(),
+    website: honeypotField,
   })
   .refine((d) => d.check_in >= earliestCheckIn(), {
     message: "Check-in date cannot be in the past",

@@ -9,7 +9,11 @@ export function parsePage(value: string | string[] | undefined): number {
  * that delimit or nest `.or()` conditions and the `ilike` wildcards.
  */
 export function sanitizeSearch(value: string | undefined): string | undefined {
-  const cleaned = value?.replace(/[,()"\\%*:{}]/g, " ").replace(/\s+/g, " ").trim().slice(0, 100);
+  const cleaned = value
+    ?.replace(/[,()"\\%*:{}]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 100);
   return cleaned || undefined;
 }
 

@@ -44,14 +44,6 @@ export async function updateSession(request: NextRequest) {
   const isAdminRoute = request.nextUrl.pathname.startsWith("/admin");
   const isPortalRoute = request.nextUrl.pathname.startsWith("/portal");
   const isAuthRoute = request.nextUrl.pathname.startsWith("/auth/");
-  const isProtectedApiRoute =
-    request.nextUrl.pathname.startsWith("/api/admin") ||
-    request.nextUrl.pathname.startsWith("/api/portal");
-
-  // Handle API unauthorized access without redirecting to login page
-  if (isProtectedApiRoute && !user) {
-    return NextResponse.json({ error: "Unauthorized access" }, { status: 401 });
-  }
 
   // Handle protected UI routes
   if ((isAdminRoute || isPortalRoute) && !user) {
@@ -66,7 +58,9 @@ export async function updateSession(request: NextRequest) {
   const isAuthPage =
     isAuthRoute &&
     !request.nextUrl.pathname.startsWith("/auth/redirect") &&
-    !request.nextUrl.pathname.startsWith("/auth/callback");
+    !request.nextUrl.pathname.startsWith("/auth/callback") &&
+    // Reached with the session created by a password recovery link.
+    !request.nextUrl.pathname.startsWith("/auth/reset-password");
 
   if (isAuthPage && user) {
     const redirectUrl = request.nextUrl.clone();

@@ -3,6 +3,7 @@
 import { createSafeAction } from "@/shared/lib/safe-action";
 import { revalidatePath } from "next/cache";
 import * as Sentry from "@sentry/nextjs";
+import { recordAudit } from "../services/audit.service";
 import { getInquiriesSchema, updateInquiryStatusSchema } from "../validators/inquiry.schema";
 
 export const getInquiriesAction = createSafeAction(
@@ -28,18 +29,15 @@ export const getInquiriesAction = createSafeAction(
 
 export const updateInquiryStatusAction = createSafeAction(
   { schema: updateInquiryStatusSchema, role: "admin" },
-  async ({ id, status }, { adminClient: supabaseAdmin }) => {
-    const { error } = await supabaseAdmin
-      .from("inquiries")
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      .update({ status } as any)
-      .eq("id", id);
+  async ({ id, status }, { adminClient: supabaseAdmin, user }) => {
+    const { error } = await supabaseAdmin.from("inquiries").update({ status }).eq("id", id);
 
     if (error) {
       Sentry.captureException(error);
       throw error;
     }
 
+    await recordAudit(user!.id, "UPDATE_STATUS", "inquiries", id, { status });
     revalidatePath("/admin/inquiries");
     return true;
   },

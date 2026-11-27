@@ -12,19 +12,19 @@ const navGroups = [
       { name: "Dashboard", href: "/admin/dashboard", icon: "dashboard" },
       { name: "Events", href: "/admin/events", icon: "event" },
       { name: "Programs", href: "/admin/programs", icon: "school" },
-      { name: "Applications", href: "/admin/applications", icon: "assignment" },
-      { name: "Reports", href: "/admin/reports", icon: "description" },
+      { name: "Applications", href: "/admin/applications", icon: "assignment", adminOnly: true },
+      { name: "Reports", href: "/admin/reports", icon: "description", adminOnly: true },
     ],
   },
   {
     label: "People & Relations",
     items: [
-      { name: "Donors", href: "/admin/donors", icon: "groups" },
+      { name: "Donors", href: "/admin/donors", icon: "groups", adminOnly: true },
       { name: "Members", href: "/admin/members", icon: "card_membership" },
       { name: "Partners", href: "/admin/partners", icon: "handshake" },
-      { name: "Volunteers", href: "/admin/volunteers", icon: "assignment_ind" },
-      { name: "Inquiries", href: "/admin/inquiries", icon: "inbox" },
-      { name: "Users", href: "/admin/users", icon: "manage_accounts" },
+      { name: "Volunteers", href: "/admin/volunteers", icon: "assignment_ind", adminOnly: true },
+      { name: "Inquiries", href: "/admin/inquiries", icon: "inbox", adminOnly: true },
+      { name: "Users", href: "/admin/users", icon: "manage_accounts", adminOnly: true },
     ],
   },
   {
@@ -32,17 +32,24 @@ const navGroups = [
     items: [
       { name: "Donations", href: "/admin/donations", icon: "volunteer_activism" },
       { name: "Bookings", href: "/admin/bookings", icon: "book_online" },
-      { name: "Homestays", href: "/admin/homestays", icon: "home" },
+      { name: "Homestays", href: "/admin/homestays", icon: "home", adminOnly: true },
+      { name: "Audit Log", href: "/admin/audit", icon: "history", adminOnly: true },
     ],
   },
 ];
 
 interface AdminSidebarProps {
+  role: string;
   isOpen?: boolean;
   onClose?: () => void;
 }
 
-export function AdminSidebar({ isOpen = false, onClose }: AdminSidebarProps) {
+export function AdminSidebar({ role, isOpen = false, onClose }: AdminSidebarProps) {
+  // Hiding links is for clarity only; every page and action checks the role itself.
+  const visibleGroups = navGroups.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => role === "admin" || !("adminOnly" in item)),
+  }));
   const pathname = usePathname();
   const router = useRouter();
 
@@ -94,7 +101,7 @@ export function AdminSidebar({ isOpen = false, onClose }: AdminSidebarProps) {
 
         {/* Navigation Content */}
         <nav className="flex-1 p-4 space-y-6 overflow-y-auto">
-          {navGroups.map((group) => (
+          {visibleGroups.map((group) => (
             <div key={group.label}>
               <h3 className="text-[11px] font-bold text-outline uppercase tracking-wider mb-2 px-3">
                 {group.label}

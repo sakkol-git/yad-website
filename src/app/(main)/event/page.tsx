@@ -2,8 +2,7 @@ import { EventHero } from "@/features/Entities/events/components/EventHero";
 import { EventGrid } from "@/features/Entities/events/components/EventGrid";
 import { EventCTA } from "@/features/Entities/events/components/EventCTA";
 import { Metadata } from "next";
-import { EventsRepository } from "@/server/repositories/events";
-import { createClient } from "@/shared/lib/supabase/server";
+import { getEvents } from "@/server/public-data";
 import type { EventItem } from "@/features/Entities/events/types/event.types";
 
 export const metadata: Metadata = {
@@ -12,11 +11,8 @@ export const metadata: Metadata = {
     "Join us in creating sustainable change across Cambodia. Discover upcoming opportunities to get involved.",
 };
 
-const eventsRepo = new EventsRepository();
-
 export default async function EventPage() {
-  const supabase = await createClient();
-  const dbEvents = await eventsRepo.getAllPublic(supabase);
+  const dbEvents = await getEvents();
 
   const events: EventItem[] = dbEvents.map((row) => ({
     id: row.slug || row.id,

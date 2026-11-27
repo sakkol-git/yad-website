@@ -1,5 +1,6 @@
 "use client";
 
+import { Honeypot } from "@/shared/components/ui/Honeypot";
 import { useState, useTransition } from "react";
 import { FormInput } from "@/shared/components/ui/FormInput";
 import { FormLabel } from "@/shared/components/ui/FormLabel";
@@ -74,6 +75,7 @@ export function QuickFormSection() {
           onSubmit={handleSubmit}
           className="space-y-8 bg-surface border border-outline-variant/30 p-8 md:p-12"
         >
+          <Honeypot />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div>
               <FormLabel

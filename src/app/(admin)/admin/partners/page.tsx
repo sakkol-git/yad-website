@@ -15,7 +15,11 @@ export default async function PartnersPage(props: {
 
   const result = await getPartners({ page, limit: 10, search });
   if (!result.success || !result.data) {
-    return <p role="status" className="p-gutter">Partners could not be loaded. Refresh to try again.</p>;
+    return (
+      <p role="status" className="p-gutter">
+        Partners could not be loaded. Refresh to try again.
+      </p>
+    );
   }
   const { data: partners, count } = result.data;
 

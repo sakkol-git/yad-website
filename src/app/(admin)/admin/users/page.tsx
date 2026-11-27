@@ -1,3 +1,6 @@
+import { parsePage } from "@/lib/query";
+import { requireAdminPage } from "@/server/permissions/page-guards";
+import { CreateUserButton } from "@/features/Entities/users/components/CreateUserButton";
 import { getUsers } from "@/server/actions/user.actions";
 import { UsersTable } from "@/features/Entities/users/components/UsersTable";
 import { Suspense } from "react";
@@ -5,7 +8,6 @@ import { AdminPageLayout } from "@/shared/components/admin/layout/AdminPageLayou
 import { AdminPageHeader } from "@/shared/components/admin/layout/AdminPageHeader";
 import { StatCard } from "@/shared/components/admin/data/StatCard";
 import { StatsGrid } from "@/shared/components/admin/data/StatsGrid";
-import { Button } from "@/shared/components/ui/Button";
 
 export const metadata = {
   title: "User Management - YAD Admin",
@@ -14,8 +16,9 @@ export const metadata = {
 export default async function UsersPage(props: {
   searchParams: Promise<{ page?: string; search?: string }>;
 }) {
+  await requireAdminPage();
   const searchParams = await props.searchParams;
-  const page = parseInt(searchParams.page || "1", 10);
+  const page = parsePage(searchParams.page);
   const search = searchParams.search;
 
   const result = await getUsers({ page, limit: 10, search });
@@ -26,11 +29,7 @@ export default async function UsersPage(props: {
 
   const { data: users, count, adminsCount } = result.data;
 
-  const headerActions = (
-    <Button variant="outline" className="flex items-center gap-2 shadow-sm">
-      <span className="material-symbols-outlined text-xl">download</span> Export
-    </Button>
-  );
+  const headerActions = <CreateUserButton />;
 
   return (
     <AdminPageLayout>
@@ -47,12 +46,6 @@ export default async function UsersPage(props: {
           value={adminsCount || 0}
           icon="admin_panel_settings"
           colorVariant="secondary"
-        />
-        <StatCard
-          title="Active Accounts"
-          value={count || 0}
-          icon="verified_user"
-          colorVariant="tertiary"
         />
       </StatsGrid>
 

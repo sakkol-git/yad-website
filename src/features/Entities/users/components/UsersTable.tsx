@@ -81,7 +81,7 @@ export function UsersTable({
         toast.success("User deleted successfully");
         closeDeleteDialog();
       }
-    } catch (error) {
+    } catch {
       toast.error("Failed to delete user");
     } finally {
       setIsDeleting(false);

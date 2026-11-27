@@ -12,10 +12,7 @@ export class PartnersService {
     this.repository = new PartnersRepository();
   }
 
-  async getPartners(
-    supabase: SupabaseClient<Database>,
-    input: GetPartnersInput,
-  ) {
+  async getPartners(supabase: SupabaseClient<Database>, input: GetPartnersInput) {
     await requireAdminOrManager(supabase);
     const validatedInput = getPartnersSchema.parse(input);
     return this.repository.getPaginated(

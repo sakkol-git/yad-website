@@ -69,13 +69,6 @@ export const metadata: Metadata = {
   authors: [{ name: "YAD Cambodia", url: "https://yadkh.org" }],
   creator: "YAD Cambodia",
   publisher: "Youth Advancement for Development",
-  alternates: {
-    canonical: "/",
-    languages: {
-      "en-US": "/en-US",
-      "km-KH": "/km-KH",
-    },
-  },
   openGraph: {
     title: "YAD — Youth Advancement for Development Cambodia",
     description:
@@ -114,10 +107,9 @@ export const metadata: Metadata = {
     statusBarStyle: "default",
     capable: true,
   },
-  verification: {
-    google:
-      process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || "google-site-verification-code-here",
-  },
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION && {
+    verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION },
+  }),
 };
 
 export default async function RootLayout({
@@ -132,13 +124,13 @@ export default async function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap"
           rel="preload"
           as="style"
         />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        {}
         <link
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap"
           rel="stylesheet"
         />
         <script

@@ -2,28 +2,26 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { getClientIp, rateLimitByIP } from "@/lib/rateLimit";
-import { createClient } from "@supabase/supabase-js";
-import { Database } from "@/shared/types/supabase";
+import { createAdminClient } from "@/shared/lib/supabase/admin";
 import { sendEmail } from "@/lib/email/send";
-import NewsletterWelcomeEmail from "@/lib/email/templates/NewsletterWelcomeEmail";
+import NoticeEmail from "@/lib/email/templates/NoticeEmail";
+import { getSiteUrl } from "@/lib/site-url";
+import { logger } from "@/lib/logger";
+import { honeypotField } from "@/server/validators/honeypot";
 
 const newsletterSchema = z.object({
-  email: z.string().email("A valid email address is required."),
+  email: z.string().email("A valid email address is required.").max(254),
+  website: honeypotField,
 });
 
-// Initialize Supabase with the Service Role Key to bypass RLS
-const supabaseAdmin = createClient<Database>(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!,
-);
+// The same answer for new, pending and existing addresses: it reveals nothing.
+const CHECK_YOUR_EMAIL = "Check your email to confirm your subscription.";
 
 export async function POST(req: Request) {
   try {
     // Rate limit: max 3 per IP per hour
-    const headersList = await headers();
-    const ip = getClientIp(headersList);
+    const ip = getClientIp(await headers());
     const { success: rateLimitOk } = await rateLimitByIP(`newsletter:${ip}`, 3, "1h");
-
     if (!rateLimitOk) {
       return NextResponse.json(
         { error: "Too many requests. Please try again later." },
@@ -31,46 +29,45 @@ export async function POST(req: Request) {
       );
     }
 
-    const body = await req.json();
-    const parsed = newsletterSchema.safeParse(body);
-
+    const parsed = newsletterSchema.safeParse(await req.json());
     if (!parsed.success) {
       return NextResponse.json({ error: "Valid email address is required." }, { status: 400 });
     }
+    const email = parsed.data.email.toLowerCase();
 
-    const { email } = parsed.data;
+    const admin = createAdminClient();
+    // Creates the pending row; an existing one is left untouched.
+    const { error } = await admin
+      .from("newsletter_subscribers")
+      .upsert({ email }, { onConflict: "email", ignoreDuplicates: true });
+    if (error) throw error;
 
-    // Insert into DB
-    const { error } = await supabaseAdmin
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      .from("newsletter_subscribers" as any)
-      .insert({ email });
+    const { data: subscriber, error: readError } = await admin
+      .from("newsletter_subscribers")
+      .select("token, confirmed_at")
+      .eq("email", email)
+      .single();
+    if (readError) throw readError;
 
-    if (error) {
-      if (error.code === "23505") {
-        // Unique violation
-        // Graceful handling for duplicate emails
-        return NextResponse.json(
-          { success: true, message: "You're already subscribed!" },
-          { status: 200 },
-        );
-      }
-      throw error;
+    if (!subscriber.confirmed_at) {
+      await sendEmail({
+        to: email,
+        subject: "Confirm your YAD Cambodia newsletter subscription",
+        template: NoticeEmail,
+        props: {
+          heading: "Please confirm your subscription",
+          lines: ["If you did not ask for this, ignore this email and nothing will be sent."],
+          action: {
+            label: "Confirm subscription",
+            url: `${getSiteUrl()}/newsletter?token=${subscriber.token}&action=confirm`,
+          },
+        },
+      });
     }
 
-    console.log(`[Newsletter] New subscriber saved: ${email}`);
-
-    // Send Welcome Email
-    await sendEmail({
-      to: email,
-      subject: "Welcome to YAD Cambodia updates",
-      template: NewsletterWelcomeEmail,
-      props: { email },
-    });
-
-    return NextResponse.json({ success: true }, { status: 200 });
+    return NextResponse.json({ success: true, message: CHECK_YOUR_EMAIL }, { status: 200 });
   } catch (error) {
-    console.error("[Newsletter API Error]", error);
+    logger.error("Newsletter signup failed", error);
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }

@@ -1,7 +1,9 @@
 "use server";
 
 import { createSafeAction } from "@/shared/lib/safe-action";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { recordAudit } from "../services/audit.service";
+import { CACHE_TAGS } from "@/server/cache-tags";
 import { membersService } from "../services/members.service";
 import {
   getMembersSchema,
@@ -38,20 +40,17 @@ function extractProfileData(rawData: any) {
 }
 
 export const getMembers = createSafeAction(
-  { schema: getMembersSchema, role: "admin" },
+  { schema: getMembersSchema, role: "manager" },
   async ({ page, limit, search }, { sessionClient }) => {
-    const { data, count } = await membersService.getMembers(
-      sessionClient,
-      { page, limit, search },
-    );
+    const { data, count } = await membersService.getMembers(sessionClient, { page, limit, search });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return { data: data as any[], count };
   },
 );
 
 export const createMember = createSafeAction(
-  { schema: memberDataSchema, role: "admin" },
-  async (parsedData, { sessionClient }) => {
+  { schema: memberDataSchema, role: "manager" },
+  async (parsedData, { sessionClient, user }) => {
     const profile = extractProfileData(parsedData);
 
     const randomSuffix = Math.random().toString(36).substring(2, 6);
@@ -74,8 +73,10 @@ export const createMember = createSafeAction(
       profile: profile as any,
     };
 
-    await membersService.create(sessionClient, dataToSubmit);
+    const created = await membersService.create(sessionClient, dataToSubmit);
+    await recordAudit(user!.id, "CREATE", "members", created.id);
     revalidatePath("/admin/members");
+    updateTag(CACHE_TAGS.members);
     revalidatePath("/about/team/[slug]", "page");
     revalidatePath("/about/governance/[slug]", "page");
     revalidatePath("/", "layout");
@@ -84,8 +85,8 @@ export const createMember = createSafeAction(
 );
 
 export const updateMember = createSafeAction(
-  { schema: updateMemberSchema, role: "admin" },
-  async ({ id, data: parsedData }, { sessionClient }) => {
+  { schema: updateMemberSchema, role: "manager" },
+  async ({ id, data: parsedData }, { sessionClient, user }) => {
     const profile = extractProfileData(parsedData);
 
     const dataToSubmit = {
@@ -102,7 +103,9 @@ export const updateMember = createSafeAction(
     };
 
     await membersService.update(sessionClient, id, dataToSubmit);
+    await recordAudit(user!.id, "UPDATE", "members", id);
     revalidatePath("/admin/members");
+    updateTag(CACHE_TAGS.members);
     revalidatePath("/about/team/[slug]", "page");
     revalidatePath("/about/governance/[slug]", "page");
     revalidatePath("/", "layout");
@@ -111,9 +114,11 @@ export const updateMember = createSafeAction(
 );
 
 export const deleteMember = createSafeAction(
-  { schema: deleteMemberSchema, role: "admin" },
-  async ({ id }, { sessionClient }) => {
+  { schema: deleteMemberSchema, role: "manager" },
+  async ({ id }, { sessionClient, user }) => {
     await membersService.delete(sessionClient, id);
+    await recordAudit(user!.id, "DELETE", "members", id);
+    updateTag(CACHE_TAGS.members);
     revalidatePath("/admin/members");
     return true;
   },

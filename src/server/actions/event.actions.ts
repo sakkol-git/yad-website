@@ -1,7 +1,9 @@
 "use server";
 
 import { createSafeAction } from "@/shared/lib/safe-action";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { recordAudit } from "../services/audit.service";
+import { CACHE_TAGS } from "@/server/cache-tags";
 import { eventsService } from "../services/events.service";
 import { z } from "zod";
 import {
@@ -12,27 +14,24 @@ import {
 } from "../validators/event.schema";
 
 export const getEventStats = createSafeAction(
-  { schema: z.object({}), role: "admin" },
+  { schema: z.object({}), role: "manager" },
   async (_, { sessionClient }) => {
     return await eventsService.getEventStats(sessionClient);
   },
 );
 
 export const getEvents = createSafeAction(
-  { schema: getEventsSchema, role: "admin" },
+  { schema: getEventsSchema, role: "manager" },
   async ({ page, limit, search }, { sessionClient }) => {
-    const { data, count } = await eventsService.getEvents(
-      sessionClient,
-      { page, limit, search },
-    );
+    const { data, count } = await eventsService.getEvents(sessionClient, { page, limit, search });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return { data: data as any[], count };
   },
 );
 
 export const createEvent = createSafeAction(
-  { schema: eventDataSchema, role: "admin" },
-  async (parsedData, { sessionClient }) => {
+  { schema: eventDataSchema, role: "manager" },
+  async (parsedData, { sessionClient, user }) => {
     const dataToSubmit = {
       name: parsedData.name,
       description: parsedData.description || null,
@@ -41,15 +40,18 @@ export const createEvent = createSafeAction(
       status: parsedData.status,
     };
 
-    await eventsService.create(sessionClient, dataToSubmit);
+    const created = await eventsService.create(sessionClient, dataToSubmit);
+    await recordAudit(user!.id, "CREATE", "events", created.id);
     revalidatePath("/admin/events");
+    updateTag(CACHE_TAGS.events);
+    updateTag(CACHE_TAGS.impact);
     return true;
   },
 );
 
 export const updateEvent = createSafeAction(
-  { schema: updateEventSchema, role: "admin" },
-  async ({ id, data: parsedData }, { sessionClient }) => {
+  { schema: updateEventSchema, role: "manager" },
+  async ({ id, data: parsedData }, { sessionClient, user }) => {
     const dataToSubmit = {
       name: parsedData.name,
       description: parsedData.description || null,
@@ -59,16 +61,21 @@ export const updateEvent = createSafeAction(
     };
 
     await eventsService.update(sessionClient, id, dataToSubmit);
+    await recordAudit(user!.id, "UPDATE", "events", id);
     revalidatePath("/admin/events");
+    updateTag(CACHE_TAGS.events);
+    updateTag(CACHE_TAGS.impact);
     return true;
   },
 );
 
 export const deleteEvent = createSafeAction(
-  { schema: deleteEventSchema, role: "admin" },
+  { schema: deleteEventSchema, role: "manager" },
   async ({ id }, { sessionClient }) => {
     await eventsService.delete(sessionClient, id);
     revalidatePath("/admin/events");
+    updateTag(CACHE_TAGS.events);
+    updateTag(CACHE_TAGS.impact);
     return true;
   },
 );

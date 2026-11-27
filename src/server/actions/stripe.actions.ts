@@ -1,5 +1,6 @@
 "use server";
 
+import { createHash } from "node:crypto";
 import { z } from "zod";
 import { stripe } from "@/lib/stripe";
 import { createAdminClient } from "@/shared/lib/supabase/admin";
@@ -14,7 +15,8 @@ const inputSchema = z.object({
 type CreateCheckoutSessionInput = z.input<typeof inputSchema>;
 
 const PAYABLE_DONATION_STATUSES = ["Draft", "Pending Payment", "Processing", "Failed"];
-const PAYABLE_BOOKING_STATUSES = ["Reserved", "Payment Pending", "Pending Confirmation"];
+// "Pending Confirmation" means a transfer is being verified: paying again would double charge.
+const PAYABLE_BOOKING_STATUSES = ["Reserved", "Payment Pending"];
 
 function getSiteUrl(): string {
   const url = process.env.NEXT_PUBLIC_SITE_URL;
@@ -64,13 +66,11 @@ export async function createStripeEmbeddedSession(rawInput: CreateCheckoutSessio
         .select("amount, status")
         .eq("id", referenceId)
         .single();
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const row = booking as any;
-      if (!row) return { error: "Booking not found." };
-      if (!PAYABLE_BOOKING_STATUSES.includes(row.status)) {
+      if (!booking) return { error: "Booking not found." };
+      if (!PAYABLE_BOOKING_STATUSES.includes(booking.status)) {
         return { error: "This booking can no longer be paid." };
       }
-      amount = Number(row.amount);
+      amount = Number(booking.amount);
     }
 
     if (!Number.isFinite(amount) || amount < 1 || amount > 100_000) {
@@ -104,9 +104,13 @@ export async function createStripeEmbeddedSession(rawInput: CreateCheckoutSessio
         ...(customerEmail ? { customer_email: customerEmail } : {}),
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } as any,
-      // Same record + amount => same session, so double-clicks don't create duplicates
+      // Identical requests within ten minutes reuse one session (no duplicates on
+      // double clicks). Every parameter is in the key: Stripe rejects a reused key
+      // whose parameters differ.
       {
-        idempotencyKey: `checkout:${type}:${referenceId}:${Math.round(amount * 100)}:${Math.floor(Date.now() / 600000)}`,
+        idempotencyKey: `checkout:${createHash("sha256")
+          .update(JSON.stringify([sessionMetadata, amount, customerEmail ?? "", origin]))
+          .digest("hex")}:${Math.floor(Date.now() / 600000)}`,
       },
     );
 

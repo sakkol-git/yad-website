@@ -13,7 +13,7 @@ export function DigitalInnovation() {
             <Image
               alt="Digital Innovation Lab"
               className="w-full h-full object-cover rounded-sm"
-              src="/assets/images/yad-7.png"
+              src="/assets/images/yad-7.webp"
               fill
               sizes="(max-width: 1024px) 100vw, 42vw"
             />
@@ -70,7 +70,9 @@ export function DigitalInnovation() {
                 </li>
               ))}
             </ul>
-            <p className="text-sm text-on-surface-variant">The curriculum is currently unavailable for download.</p>
+            <p className="text-sm text-on-surface-variant">
+              The curriculum is currently unavailable for download.
+            </p>
           </RevealOnScroll>
         </div>
       </div>

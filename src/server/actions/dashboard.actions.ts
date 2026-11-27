@@ -1,62 +1,43 @@
 "use server";
 
+import { z } from "zod";
 import { createSafeAction } from "@/shared/lib/safe-action";
 import { usersService } from "../services/users.service";
-import { z } from "zod";
+import { summarizeDonations } from "../services/donation-metrics";
+import { getCurrentRole } from "../permissions";
 
 export const getDashboardMetrics = createSafeAction(
-  { role: "admin", schema: z.any() },
-  async (_, { adminClient: supabase }) => {
-    const [
-      { count: membersCount },
-      { count: programsCount },
-      { data: donations },
-      { count: pendingHomestays },
-    ] = await Promise.all([
-      supabase.from("user_roles").select("*", { count: "exact", head: true }),
+  { role: "manager", schema: z.object({}) },
+  async (_, { adminClient: supabase, sessionClient }) => {
+    const [members, programs, donations, homestays, recent] = await Promise.all([
+      supabase.from("members").select("*", { count: "exact", head: true }).eq("status", "Active"),
       supabase.from("programs").select("*", { count: "exact", head: true }).eq("status", "Active"),
-      supabase.from("donations").select("amount, created_at").eq("status", "Completed"),
+      supabase.from("donations").select("amount, status, method, created_at"),
       supabase
         .from("bookings")
         .select("*", { count: "exact", head: true })
         .in("status", ["Inquiry", "Pending Confirmation"]),
+      supabase
+        .from("donations")
+        .select("id, amount, method, created_at, donor_name, status")
+        .order("created_at", { ascending: false })
+        .limit(3),
     ]);
+    const failed = [members, programs, donations, homestays, recent].find((r) => r.error);
+    if (failed?.error) throw failed.error;
 
-    // calculate monthly donations
-    const currentMonth = new Date().getMonth();
-    const currentYear = new Date().getFullYear();
-    let monthlyDonations = 0;
-
-    if (donations) {
-      donations.forEach((d) => {
-        const dDate = new Date(d.created_at);
-        if (dDate.getMonth() === currentMonth && dDate.getFullYear() === currentYear) {
-          monthlyDonations += Number(d.amount);
-        }
-      });
-    }
-
-    // Get recent activity
-    const usersResult = await usersService.getAllUsersWithRoles(supabase);
-    const recentUsers = usersResult.data.slice(0, 2);
-
-    const { data: recentDonations } = await supabase
-      .from("donations")
-      .select("id, amount, method, created_at, donor_name, status")
-      .order("created_at", { ascending: false })
-      .limit(3);
+    // Account emails are for administrators only.
+    const isAdmin = (await getCurrentRole(sessionClient)) === "admin";
+    const users = isAdmin ? (await usersService.getAllUsersWithRoles(supabase, 1, 2)).data : [];
 
     return {
       metrics: {
-        totalMembers: membersCount || 0,
-        activePrograms: programsCount || 0,
-        monthlyDonations,
-        pendingHomestays: pendingHomestays || 0,
+        totalMembers: members.count ?? 0,
+        activePrograms: programs.count ?? 0,
+        monthlyDonations: summarizeDonations(donations.data ?? []).monthlyRevenue,
+        pendingHomestays: homestays.count ?? 0,
       },
-      recentActivities: {
-        users: recentUsers || [],
-        donations: recentDonations || [],
-      },
+      recentActivities: { users, donations: recent.data ?? [] },
     };
   },
 );

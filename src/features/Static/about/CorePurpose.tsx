@@ -61,7 +61,7 @@ export function CorePurpose() {
       <div className="absolute inset-0 z-0 hidden md:block">
         <div ref={bgRef} className="w-full h-full relative origin-center">
           <Image
-            src="/assets/images/yad-1.png"
+            src="/assets/images/yad-1.webp"
             alt="Students in classroom"
             fill
             className="object-cover opacity-[0.05] grayscale"

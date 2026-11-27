@@ -59,7 +59,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     fetchSession();
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (_event, session) => {

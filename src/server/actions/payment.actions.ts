@@ -6,6 +6,7 @@ import { createAdminClient } from "@/shared/lib/supabase/admin";
 import { getClientIp, rateLimitByIP } from "@/lib/rateLimit";
 import { getLocalPaymentConfig } from "@/lib/payments/local-config";
 import { logger } from "@/lib/logger";
+import { notifyStaff } from "@/lib/email/notify";
 
 const localPaymentSchema = z.object({
   id: z.string().uuid(),
@@ -86,6 +87,10 @@ export async function submitGenericLocalPaymentAction(
     if (error) throw error;
     if (!data) return { success: false, error: NOT_ACCEPTED };
 
+    await notifyStaff("Transfer awaiting verification", [
+      `A ${input.type} payment was reported by ${input.method}.`,
+      `Check it under Admin > ${input.type === "donation" ? "Donations" : "Bookings"}.`,
+    ]);
     return { success: true };
   } catch (error) {
     logger.error("Failed to submit local payment", error, { type });

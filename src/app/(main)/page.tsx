@@ -12,6 +12,7 @@ import { MeasurableImpactSection } from "@/features/Static/homepage/MeasurableIm
 import { CambodiaImpactMap } from "@/features/Static/impact/CambodiaImpactMap/CambodiaImpactMap";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/" },
   title: "YAD | Youth Advancement for Development — NGO in Cambodia",
   description:
     "Youth Advancement for Development (YAD) is an independent Cambodian NGO focused on youth empowerment, housing, leadership training, and community education.",

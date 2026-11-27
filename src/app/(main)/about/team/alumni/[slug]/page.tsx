@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Metadata } from "next";
 import { MembersRepository } from "@/server/repositories/members";
 import { createStaticClient } from "@/shared/lib/supabase/server";
+import { getMemberBySlug } from "@/server/public-data";
 import type { TeamMember } from "@/features/Entities/members/types/member.types";
 
 const membersRepo = new MembersRepository();
@@ -29,10 +30,8 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const resolvedParams = await params;
-  const supabase = createStaticClient();
-
   try {
-    const memberRow = await membersRepo.getPublicMemberBySlug(supabase, resolvedParams.slug);
+    const memberRow = await getMemberBySlug(resolvedParams.slug);
     if (!memberRow) return { title: "Member Not Found" };
 
     const member = mapToTeamMember(memberRow);
@@ -60,11 +59,9 @@ export async function generateStaticParams() {
 
 export default async function TeamMemberPage({ params }: PageProps) {
   const resolvedParams = await params;
-  const supabase = createStaticClient();
-
   let member: TeamMember | null = null;
   try {
-    const memberRow = await membersRepo.getPublicMemberBySlug(supabase, resolvedParams.slug);
+    const memberRow = await getMemberBySlug(resolvedParams.slug);
     if (memberRow) {
       member = mapToTeamMember(memberRow);
     }

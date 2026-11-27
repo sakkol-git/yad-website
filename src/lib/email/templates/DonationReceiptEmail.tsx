@@ -75,7 +75,9 @@ export const DonationReceiptEmail = ({
           <Text style={footer}>
             {orgName}
             <br />
-            Registration Number: [INSERT REGISTRATION NUMBER]
+            {process.env.NEXT_PUBLIC_NGO_REGISTRATION_NUMBER
+              ? `Registration Number: ${process.env.NEXT_PUBLIC_NGO_REGISTRATION_NUMBER}`
+              : null}
             <br />
             <Link href="https://yadcambodia.org" style={link}>
               yadcambodia.org

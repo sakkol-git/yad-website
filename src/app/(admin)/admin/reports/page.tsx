@@ -1,3 +1,5 @@
+import { parsePage } from "@/lib/query";
+import { requireAdminPage } from "@/server/permissions/page-guards";
 import { createClient } from "@/shared/lib/supabase/server";
 import { reportsService } from "@/server/services/reports.service";
 import { ReportsTable } from "./ReportsTable";
@@ -10,27 +12,20 @@ export const metadata: Metadata = {
 export default async function AdminReportsPage(props: {
   searchParams: Promise<{ page?: string; search?: string }>;
 }) {
+  await requireAdminPage();
   const supabase = await createClient();
   const searchParams = await props.searchParams;
-  const page = parseInt(searchParams.page || "1", 10);
+  const page = parsePage(searchParams.page);
   const search = searchParams.search ?? undefined;
   const pageSize = 10;
 
-  let reports: Awaited<ReturnType<typeof reportsService.getReports>>["data"] = [];
-  let totalPages = 1;
-
-  try {
-    const { data, count } = await reportsService.getReports(supabase, {
-      page,
-      limit: pageSize,
-      search,
-    });
-    reports = data;
-    totalPages = Math.ceil((count || 0) / pageSize);
-  } catch (err) {
-    console.error("[AdminReportsPage] Failed to fetch reports:", err);
-    // Will render with empty state
-  }
+  // A failure reaches the admin error boundary instead of looking like "no reports".
+  const { data: reports, count } = await reportsService.getReports(supabase, {
+    page,
+    limit: pageSize,
+    search,
+  });
+  const totalPages = Math.max(1, Math.ceil((count || 0) / pageSize));
 
   return (
     <div className="p-6">

@@ -9,13 +9,3 @@ export const createDonationDraftSchema = z.object({
   lastName: z.string().trim().min(1, "Last name is required").max(100),
   email: z.string().email("Invalid email address"),
 });
-
-export const getDonationByIdSchema = z.object({
-  id: z.string().uuid("Invalid donation ID"),
-});
-
-export const submitLocalPaymentSchema = z.object({
-  id: z.string().uuid("Invalid donation ID"),
-  referenceId: z.string().min(1, "Reference ID is required"),
-  method: z.enum(["khqr", "bank_transfer"]),
-});

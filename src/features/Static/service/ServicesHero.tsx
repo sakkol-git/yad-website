@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { Button } from "@/shared/components/ui/Button";
-import heroImg from "../../../../public/assets/images/yad-1.png";
+import heroImg from "../../../../public/assets/images/yad-1.webp";
 import Link from "next/link";
 import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
 import { TextReveal } from "@/shared/components/animations/TextReveal";
@@ -61,7 +61,10 @@ export function ServicesHero() {
 
           {/* Right Column: Un-obscured Cinematic Image (7 Columns) */}
           <div className="lg:col-span-7 relative h-[50vh] lg:h-[60vh] max-h-[600px] min-h-[400px] w-full mt-10 lg:mt-0">
-            <RevealOnScroll delay={0.3} className="w-full h-full relative rounded-2xl overflow-hidden shadow-ambient border border-outline-variant/20">
+            <RevealOnScroll
+              delay={0.3}
+              className="w-full h-full relative rounded-2xl overflow-hidden shadow-ambient border border-outline-variant/20"
+            >
               <Image
                 src={heroImg}
                 alt="Traditional wooden Cambodian home elevated on stilts"

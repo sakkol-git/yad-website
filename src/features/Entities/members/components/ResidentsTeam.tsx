@@ -1,11 +1,7 @@
 import { TeamMemberCard } from "./TeamMemberCard";
-import { MembersRepository } from "@/server/repositories/members";
-import { createClient } from "@/shared/lib/supabase/server";
-import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
+import { getMembersByCategory } from "@/server/public-data";
 import { StaggerGroup } from "@/shared/components/animations/StaggerGroup";
 import type { TeamMember } from "@/features/Entities/members/types/member.types";
-
-const membersRepo = new MembersRepository();
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function mapToTeamMember(row: any): TeamMember {
@@ -23,9 +19,7 @@ function mapToTeamMember(row: any): TeamMember {
 }
 
 export async function ResidentsTeam() {
-  const supabase = await createClient();
-
-  const dbResidents = await membersRepo.getPublicMembersByCategory(supabase, "Resident");
+  const dbResidents = await getMembersByCategory("Resident");
   const residents = dbResidents.map(mapToTeamMember);
 
   if (residents.length === 0) {

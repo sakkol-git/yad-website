@@ -1,6 +1,6 @@
--- !!! DEV/LOCAL ONLY !!! Creates an admin with a known password. NEVER run against staging or production.
+-- !!! DEV/LOCAL ONLY !!! Creates an admin account. NEVER run against staging or production.
 -- Seed script for creating an initial Admin User
--- Password is 'password123' by default
+-- No default password: see the note beside the password below.
 -- You can run this in the Supabase SQL Editor or via `supabase db reset`
 
 -- 1. Insert admin user into auth.users
@@ -20,7 +20,12 @@ INSERT INTO auth.users (
   '00000000-0000-0000-0000-000000000000', -- Fixed UUID for easy reference
   '00000000-0000-0000-0000-000000000000',
   'admin@yadcambodia.org',
-  crypt('password123', gen_salt('bf')),
+  -- Set a password first:  SET app.seed_admin_password = '...';
+  -- Without it the account gets a random password and must be reset to be used.
+  crypt(
+    coalesce(nullif(current_setting('app.seed_admin_password', true), ''), gen_random_uuid()::text),
+    gen_salt('bf')
+  ),
   now(),
   now(),
   now(),

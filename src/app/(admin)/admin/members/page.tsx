@@ -1,3 +1,4 @@
+import { parsePage } from "@/lib/query";
 import { getMembers } from "@/server/actions/member.actions";
 import { MembersTable } from "@/features/Entities/members/components/MembersTable";
 
@@ -9,7 +10,7 @@ export default async function MembersPage(props: {
   searchParams: Promise<{ page?: string; search?: string }>;
 }) {
   const searchParams = await props.searchParams;
-  const page = parseInt(searchParams.page || "1", 10);
+  const page = parsePage(searchParams.page);
   const search = searchParams.search;
 
   const result = await getMembers({ page, limit: 10, search });

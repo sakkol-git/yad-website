@@ -12,10 +12,7 @@ export class MembersService {
     this.repository = new MembersRepository();
   }
 
-  async getMembers(
-    supabase: SupabaseClient<Database>,
-    input: GetMembersInput,
-  ) {
+  async getMembers(supabase: SupabaseClient<Database>, input: GetMembersInput) {
     await requireAdminOrManager(supabase);
     const validatedInput = getMembersSchema.parse(input);
     return this.repository.getPaginated(

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { BreadcrumbSchema } from "@/shared/components/seo/BreadcrumbSchema";
 import { RadicalTransparency } from "@/features/Static/impact/RadicalTransparency";
-import { reportsService } from "@/server/services/reports.service";
+import { getReports } from "@/server/public-data";
 import { Database } from "@/shared/types/supabase";
 
 type Report = Database["public"]["Tables"]["annual_reports"]["Row"];
@@ -26,10 +26,10 @@ export default async function RadicalTransparencyPage() {
     { name: "Radical Transparency", url: "https://yadkh.org/report" },
   ];
 
-  // Fetch published reports (cached via unstable_cache + 'reports' tag, 1hr ISR)
+  // Cached; admin changes expire it.
   let reports: Report[] | null = null;
   try {
-    reports = await reportsService.getPublicReports();
+    reports = await getReports();
   } catch (err) {
     console.error("[RadicalTransparencyPage] Failed to fetch reports:", err);
   }

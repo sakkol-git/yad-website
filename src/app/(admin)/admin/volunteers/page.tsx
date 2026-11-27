@@ -1,3 +1,5 @@
+import { parsePage } from "@/lib/query";
+import { requireAdminPage } from "@/server/permissions/page-guards";
 import { Metadata } from "next";
 import { Suspense } from "react";
 import { getVolunteerRequestsAction } from "@/server/actions/volunteer.actions";
@@ -14,8 +16,9 @@ export const metadata: Metadata = {
 export default async function AdminVolunteersPage(props: {
   searchParams: Promise<{ page?: string; search?: string }>;
 }) {
+  await requireAdminPage();
   const searchParams = await props.searchParams;
-  const page = parseInt(searchParams.page || "1", 10);
+  const page = parsePage(searchParams.page);
 
   const result = await getVolunteerRequestsAction({ page, limit: 10 });
 

@@ -104,13 +104,9 @@ export function UserBookingsTable({ bookings }: UserBookingsTableProps) {
       enableHiding: false,
       cell: (row) => (
         <div className="flex justify-end items-center gap-2">
-          {row.status === "Payment Pending" ? (
+          {row.status === "Payment Pending" && (
             <Button variant="default" size="sm" onClick={() => handlePayment(row)}>
               Pay Now
-            </Button>
-          ) : (
-            <Button variant="outline" size="sm">
-              View Details
             </Button>
           )}
         </div>

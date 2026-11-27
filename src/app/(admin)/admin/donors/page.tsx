@@ -1,3 +1,5 @@
+import { parsePage } from "@/lib/query";
+import { requireAdminPage } from "@/server/permissions/page-guards";
 import { getDonors } from "@/server/actions/donor.actions";
 import { DonorsTable } from "@/features/Entities/donations/components/DonorsTable";
 
@@ -8,8 +10,9 @@ export const metadata = {
 export default async function DonorsPage(props: {
   searchParams: Promise<{ page?: string; search?: string }>;
 }) {
+  await requireAdminPage();
   const searchParams = await props.searchParams;
-  const page = parseInt(searchParams.page || "1", 10);
+  const page = parsePage(searchParams.page);
   const search = searchParams.search;
 
   const result = await getDonors({ page, limit: 10, search });

@@ -81,7 +81,7 @@ export function EventsTable({
       if (!result.success || result.error) throw new Error(result.error || "Failed to delete");
       toast.success("Event deleted successfully");
       closeDeleteDialog();
-    } catch (error) {
+    } catch {
       toast.error("Failed to delete event");
     } finally {
       setIsDeleting(false);

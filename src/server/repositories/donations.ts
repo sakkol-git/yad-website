@@ -2,10 +2,7 @@ import { SupabaseClient } from "@supabase/supabase-js";
 import { Database } from "@/shared/types/supabase";
 import { BaseRepository } from "./base";
 import { sanitizeSearch } from "@/lib/query";
-import {
-  PAYMENT_METHOD_GROUPS,
-  type PaymentMethodGroup,
-} from "@/shared/constants/payment-methods";
+import { PAYMENT_METHOD_GROUPS, type PaymentMethodGroup } from "@/shared/constants/payment-methods";
 
 type Donation = Database["public"]["Tables"]["donations"]["Row"];
 

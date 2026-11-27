@@ -2,31 +2,42 @@
 
 import { createAdminClient } from "@/shared/lib/supabase/admin";
 import { unstable_cache } from "next/cache";
+import { CACHE_TAGS } from "@/server/cache-tags";
+import { logger } from "@/lib/logger";
 
-export const getImpactStatsAction = unstable_cache(
-  async () => {
-    try {
-      const supabase = createAdminClient();
+export interface ImpactStats {
+  eventsRun: number;
+  residents: number;
+}
 
-      const { count: eventsCount } = await supabase
-        .from("events")
-        .select("*", { count: "exact", head: true });
-
-      const { count: residentsCount } = await supabase
+// Throws on failure so that a failed read is never cached.
+const readImpactStats = unstable_cache(
+  async (): Promise<ImpactStats> => {
+    const supabase = createAdminClient();
+    const [events, residents] = await Promise.all([
+      supabase.from("events").select("*", { count: "exact", head: true }),
+      supabase
         .from("members")
         .select("*", { count: "exact", head: true })
-        .eq("type", "Resident");
-
-      return {
-        communitiesReached: (eventsCount || 0) + 240,
-        youthHoused: (residentsCount || 0) + 10,
-        provincesReached: 5,
-      };
-    } catch (error) {
-      console.error("Failed to fetch impact stats:", error);
-      return { communitiesReached: 245, youthHoused: 10, provincesReached: 5 };
-    }
+        .eq("type", "Resident")
+        .eq("status", "Active"),
+    ]);
+    if (events.error || residents.error) throw events.error ?? residents.error;
+    return { eventsRun: events.count ?? 0, residents: residents.count ?? 0 };
   },
   ["impact-stats"],
-  { revalidate: 3600, tags: ["impact"] },
+  { revalidate: 3600, tags: [CACHE_TAGS.impact] },
 );
+
+/**
+ * Counts taken straight from the database, with nothing added. Returns null when
+ * they can't be read, so the page never shows an invented figure.
+ */
+export async function getImpactStatsAction(): Promise<ImpactStats | null> {
+  try {
+    return await readImpactStats();
+  } catch (error) {
+    logger.error("Failed to fetch impact stats", error);
+    return null;
+  }
+}

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Card, CardHeader, CardTitle, CardContent } from "@/shared/components/ui/Card";
 import { ImageRevealMask } from "@/shared/components/animations/ImageRevealMask";
 import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
 import { StaggerGroup } from "@/shared/components/animations/StaggerGroup";
@@ -16,8 +15,12 @@ export function MemberProfile({ member }: MemberProfileProps) {
   const { profile } = member;
   const [preferredLang, setStoryLang] = useState<"en" | "km">("en");
 
-  const storyLang = profile?.biography && profile?.khmerBiography
-    ? preferredLang : profile?.khmerBiography ? "km" : "en";
+  const storyLang =
+    profile?.biography && profile?.khmerBiography
+      ? preferredLang
+      : profile?.khmerBiography
+        ? "km"
+        : "en";
 
   return (
     <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop w-full flex flex-col gap-16 md:gap-20 py-12">
@@ -107,18 +110,14 @@ export function MemberProfile({ member }: MemberProfileProps) {
               <div className="bg-surface border border-outline-variant/30 rounded-md p-8 md:p-12 text-on-surface w-full flex flex-col justify-center">
                 {profile.vision && (
                   <div className="mb-12">
-                    <h2 className="kicker-label text-primary mb-4">
-                      Vision
-                    </h2>
+                    <h2 className="kicker-label text-primary mb-4">Vision</h2>
                     <p className="text-lg font-light leading-relaxed">{profile.vision}</p>
                   </div>
                 )}
 
                 {profile.experience && profile.experience.length > 0 && (
                   <div>
-                    <h2 className="kicker-label text-primary mb-6">
-                      Experience
-                    </h2>
+                    <h2 className="kicker-label text-primary mb-6">Experience</h2>
                     <ul className="space-y-6">
                       {profile.experience.map((exp, index) => (
                         <li key={index} className="flex items-start gap-4">

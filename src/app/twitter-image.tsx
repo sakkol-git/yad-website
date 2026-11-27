@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 export const alt = "YAD — Youth Advancement for Development";
@@ -8,10 +10,9 @@ export const size = {
 export const contentType = "image/png";
 
 export default async function Image() {
-  // Fetch from the live production URL to ensure the image is reliably loaded across Vercel environments
-  const logoData = await fetch("https://yadkh.org/assets/images/yad_logo.png").then((res) =>
-    res.arrayBuffer(),
-  );
+  // Read from the build itself so the image never depends on the live site.
+  const logo = await readFile(join(process.cwd(), "public/assets/images/yad_logo.png"));
+  const logoData = `data:image/png;base64,${logo.toString("base64")}`;
 
   return new ImageResponse(
     <div
@@ -27,8 +28,7 @@ export default async function Image() {
       }}
     >
       <img
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        src={logoData as any}
+        src={logoData}
         width={400}
         height={404}
         alt="YAD Logo"

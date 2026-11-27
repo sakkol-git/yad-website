@@ -1,4 +1,13 @@
-import { Body, Button, Container, Head, Heading, Html, Preview, Text } from "@react-email/components";
+import {
+  Body,
+  Button,
+  Container,
+  Head,
+  Heading,
+  Html,
+  Preview,
+  Text,
+} from "@react-email/components";
 
 export interface NoticeEmailProps {
   heading: string;
@@ -34,7 +43,9 @@ export default function NoticeEmail({ heading, lines, action }: NoticeEmailProps
               {action.label}
             </Button>
           )}
-          <Text style={{ fontSize: "12px", color: "#777777", marginTop: "32px" }}>YAD Cambodia</Text>
+          <Text style={{ fontSize: "12px", color: "#777777", marginTop: "32px" }}>
+            YAD Cambodia
+          </Text>
         </Container>
       </Body>
     </Html>

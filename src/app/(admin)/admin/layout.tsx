@@ -2,6 +2,7 @@ import { AdminLayoutClient } from "@/shared/components/admin/AdminLayoutClient";
 import { Metadata } from "next";
 import { createClient } from "@/shared/lib/supabase/server";
 import { redirect } from "next/navigation";
+import { isStaff } from "@/server/permissions/roles";
 
 export const metadata: Metadata = {
   title: "Admin Dashboard | YAD",
@@ -24,10 +25,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     .eq("user_id", user.id)
     .single();
 
-  if (!roleData || roleData.role === "user") {
+  if (!roleData || !isStaff(roleData.role)) {
     // Regular users trying to access admin go to portal
     redirect("/portal/dashboard");
   }
 
-  return <AdminLayoutClient>{children}</AdminLayoutClient>;
+  return <AdminLayoutClient role={roleData.role}>{children}</AdminLayoutClient>;
 }

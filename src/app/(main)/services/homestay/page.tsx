@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import { BreadcrumbSchema } from "@/shared/components/seo/BreadcrumbSchema";
-import { Button } from "@/shared/components/ui/Button";
-import Link from "next/link";
 import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
 import { TextReveal } from "@/shared/components/animations/TextReveal";
 import { BookingSection } from "@/features/Entities/bookings/BookingSection";

@@ -10,11 +10,12 @@ import {
 } from "../validators/program.schema";
 import { z } from "zod";
 import { sanitizeSearch } from "@/lib/query";
+import { recordAudit } from "../services/audit.service";
 
 export type ProgramFormData = z.infer<typeof programDataSchema>;
 
 export const getProgramsAction = createSafeAction(
-  { schema: getProgramsSchema, role: "admin" },
+  { schema: getProgramsSchema, role: "manager" },
   async ({ page, limit, search }, { adminClient: supabaseAdmin }) => {
     let query = supabaseAdmin
       .from("programs")
@@ -40,17 +41,19 @@ export const getProgramsAction = createSafeAction(
 );
 
 export const createProgramAction = createSafeAction(
-  { schema: programDataSchema, role: "admin" },
-  async (data, { adminClient: supabaseAdmin }) => {
-    const { error } = await supabaseAdmin
+  { schema: programDataSchema, role: "manager" },
+  async (data, { adminClient: supabaseAdmin, user }) => {
+    const { data: created, error } = await supabaseAdmin
       .from("programs")
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      .insert(data as any);
+      .insert(data)
+      .select("id")
+      .single();
 
     if (error) {
       throw error;
     }
 
+    await recordAudit(user!.id, "CREATE", "programs", created.id);
     revalidatePath("/admin/programs");
     revalidatePath("/");
     revalidatePath("/programs");
@@ -59,18 +62,15 @@ export const createProgramAction = createSafeAction(
 );
 
 export const updateProgramAction = createSafeAction(
-  { schema: updateProgramSchema, role: "admin" },
-  async ({ id, data }, { adminClient: supabaseAdmin }) => {
-    const { error } = await supabaseAdmin
-      .from("programs")
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      .update(data as any)
-      .eq("id", id);
+  { schema: updateProgramSchema, role: "manager" },
+  async ({ id, data }, { adminClient: supabaseAdmin, user }) => {
+    const { error } = await supabaseAdmin.from("programs").update(data).eq("id", id);
 
     if (error) {
       throw error;
     }
 
+    await recordAudit(user!.id, "UPDATE", "programs", id);
     revalidatePath("/admin/programs");
     revalidatePath("/");
     revalidatePath("/programs");
@@ -79,14 +79,15 @@ export const updateProgramAction = createSafeAction(
 );
 
 export const deleteProgramAction = createSafeAction(
-  { schema: deleteProgramSchema, role: "admin" },
-  async ({ id }, { adminClient: supabaseAdmin }) => {
+  { schema: deleteProgramSchema, role: "manager" },
+  async ({ id }, { adminClient: supabaseAdmin, user }) => {
     const { error } = await supabaseAdmin.from("programs").delete().eq("id", id);
 
     if (error) {
       throw error;
     }
 
+    await recordAudit(user!.id, "DELETE", "programs", id);
     revalidatePath("/admin/programs");
     revalidatePath("/");
     revalidatePath("/programs");

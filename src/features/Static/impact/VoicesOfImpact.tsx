@@ -51,7 +51,7 @@ export function VoicesOfImpact() {
                 <Image
                   alt="Young Cambodian woman smiling in a community program"
                   className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  src="/assets/images/yad-2.png"
+                  src="/assets/images/yad-2.webp"
                   fill
                   sizes="(max-width: 1024px) 100vw, 60vw"
                 />
@@ -81,7 +81,7 @@ export function VoicesOfImpact() {
                 <Image
                   alt="Students using computers"
                   className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  src="/assets/images/yad-4.png"
+                  src="/assets/images/yad-4.webp"
                   fill
                   sizes="(max-width: 1024px) 100vw, 30vw"
                 />
@@ -103,7 +103,7 @@ export function VoicesOfImpact() {
                 <Image
                   alt="Community gathering"
                   className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  src="/assets/images/yad-5.png"
+                  src="/assets/images/yad-5.webp"
                   fill
                   sizes="(max-width: 1024px) 100vw, 30vw"
                 />

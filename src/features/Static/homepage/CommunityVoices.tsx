@@ -1,12 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap, EASE } from "@/shared/lib/animations/gsap-config";
 import { useReducedMotion } from "@/shared/lib/animations/use-reduced-motion";
-import { Card, CardContent } from "@/shared/components/ui/Card";
 import { HorizontalScrollSection } from "@/shared/components/animations/HorizontalScrollSection";
 import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
 import { TextReveal } from "@/shared/components/animations/TextReveal";
@@ -100,9 +98,7 @@ function VoiceCard({ voice }: { voice: (typeof VOICES_DATA)[number] }) {
           </div>
           <div>
             <div className="font-medium text-base text-on-surface">{voice.name}</div>
-            <div className="kicker-label text-on-surface-variant font-bold mt-1">
-              {voice.role}
-            </div>
+            <div className="kicker-label text-on-surface-variant font-bold mt-1">{voice.role}</div>
           </div>
         </div>
       </div>

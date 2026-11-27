@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
 import { TextReveal } from "@/shared/components/animations/TextReveal";
 import { StaggerGroup } from "@/shared/components/animations/StaggerGroup";

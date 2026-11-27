@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
 import { TextReveal } from "@/shared/components/animations/TextReveal";
-import heroImg from "../../../../../public/assets/images/yad-7.png";
+import heroImg from "../../../../../public/assets/images/yad-7.webp";
 
 export function PartnerHero() {
   return (

@@ -1,3 +1,4 @@
+import { parsePage } from "@/lib/query";
 import { Metadata } from "next";
 import { Suspense } from "react";
 import { getProgramsAction } from "@/server/actions/program.actions";
@@ -15,7 +16,7 @@ export default async function AdminProgramsPage(props: {
   searchParams: Promise<{ page?: string; search?: string }>;
 }) {
   const searchParams = await props.searchParams;
-  const page = parseInt(searchParams.page || "1", 10);
+  const page = parsePage(searchParams.page);
   const search = searchParams.search;
 
   const result = await getProgramsAction({ page, limit: 10, search });

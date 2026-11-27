@@ -112,9 +112,7 @@ export default async function DonorDetailPage({ params }: PageProps) {
 
               <div className="grid grid-cols-2 gap-8 pt-8 border-t border-outline-variant/30 text-left">
                 <div>
-                  <h4 className="kicker-label text-on-surface-variant mb-2">
-                    Donation Date
-                  </h4>
+                  <h4 className="kicker-label text-on-surface-variant mb-2">Donation Date</h4>
                   <p className="text-lg font-light text-on-surface">
                     {typedDonor.donation_date
                       ? new Date(typedDonor.donation_date).toLocaleDateString(undefined, {
@@ -127,9 +125,7 @@ export default async function DonorDetailPage({ params }: PageProps) {
                 </div>
                 {typedDonor.amount && (
                   <div>
-                    <h4 className="kicker-label text-on-surface-variant mb-2">
-                      Contribution
-                    </h4>
+                    <h4 className="kicker-label text-on-surface-variant mb-2">Contribution</h4>
                     <p className="text-2xl font-light text-primary flex items-center justify-start gap-2">
                       <span className="material-symbols-outlined text-xl">favorite</span>$
                       {typedDonor.amount.toLocaleString()}

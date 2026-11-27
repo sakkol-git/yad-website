@@ -1,5 +1,6 @@
 "use client";
 
+import { Honeypot } from "@/shared/components/ui/Honeypot";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/shared/components/ui/Button";
 import { submitStudentApplicationAction } from "@/server/actions/apply.actions";
@@ -91,6 +92,7 @@ export default function ApplyPage() {
             onSubmit={handleSubmit}
             className="bg-surface border border-surface-variant rounded-md p-8 shadow-sm"
           >
+            <Honeypot />
             <h2 className="text-2xl font-bold text-primary mb-6">Application Form</h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">

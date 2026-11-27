@@ -1,6 +1,5 @@
 "use client";
 
-import { useRef } from "react";
 import { useInViewAnimation } from "@/shared/hooks/useInViewAnimation";
 import { TextReveal } from "@/shared/components/animations/TextReveal";
 import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
@@ -251,24 +250,26 @@ export function TheoryOfChange() {
         </RevealOnScroll>
 
         {/* Accessibility: hidden data table */}
-        <div className="sr-only"><table aria-label="YAD Theory of Change framework">
-          <thead>
-            <tr>
-              <th>Stage</th>
-              <th>Name</th>
-              <th>Outputs</th>
-            </tr>
-          </thead>
-          <tbody>
-            {COLUMNS.map((col) => (
-              <tr key={col.id}>
-                <td>{col.subtitle}</td>
-                <td>{col.title}</td>
-                <td>{col.items.join(", ")}</td>
+        <div className="sr-only">
+          <table aria-label="YAD Theory of Change framework">
+            <thead>
+              <tr>
+                <th>Stage</th>
+                <th>Name</th>
+                <th>Outputs</th>
               </tr>
-            ))}
-          </tbody>
-        </table></div>
+            </thead>
+            <tbody>
+              {COLUMNS.map((col) => (
+                <tr key={col.id}>
+                  <td>{col.subtitle}</td>
+                  <td>{col.title}</td>
+                  <td>{col.items.join(", ")}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
   );

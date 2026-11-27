@@ -54,7 +54,7 @@ export function PartnersTable({
         return;
       }
       toast.success("Partner deleted successfully");
-    } catch (error) {
+    } catch {
       toast.error("Failed to delete partner");
     } finally {
       setIsDeleting(null);

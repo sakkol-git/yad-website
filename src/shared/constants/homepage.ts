@@ -1,6 +1,6 @@
-import heroImg1 from "../../../public/assets/images/yad-2.png";
-import heroImg2 from "../../../public/assets/images/yad-6.png";
-import heroImg3 from "../../../public/assets/images/yad-7.png";
+import heroImg1 from "../../../public/assets/images/yad-2.webp";
+import heroImg2 from "../../../public/assets/images/yad-6.webp";
+import heroImg3 from "../../../public/assets/images/yad-7.webp";
 
 export const HERO_IMAGES = [
   { src: heroImg1, alt: "Young Cambodian student looking thoughtfully into the distance" },
@@ -54,7 +54,7 @@ export const PROGRAMS = [
     title: "Dormitory & Leadership",
     description:
       "Housing, scholarships, and extensive life skills for promising students from remote provinces. We build the infrastructure necessary for the next generation of Cambodian leaders to thrive in university and beyond.",
-    imageSrc: "/assets/images/yad-2.png",
+    imageSrc: "/assets/images/yad-2.webp",
     imageAlt: "Students in the YAD Dormitory & Leadership program",
     href: "/programs/dltc",
     priority: true,
@@ -65,7 +65,7 @@ export const PROGRAMS = [
     title: "Porridge for Hope",
     description:
       "Combating malnutrition with bi-monthly nutrition programs for children in extreme poverty, ensuring food security as the absolute foundation for learning and cognitive development.",
-    imageSrc: "/assets/images/yad-4.png",
+    imageSrc: "/assets/images/yad-4.webp",
     imageAlt: "Children in the Porridge for Hope nutrition program",
     href: "/programs/porridge-for-hope",
     priority: false,
@@ -76,7 +76,7 @@ export const PROGRAMS = [
     title: "Community Schools",
     description:
       "Taking English and essential Life Skills education directly to urban slum communities, reaching children where access to formal public schooling is logistically or financially impossible.",
-    imageSrc: "/assets/images/yad-5.png",
+    imageSrc: "/assets/images/yad-5.webp",
     imageAlt: "Community schools education session in Phnom Penh",
     href: "/programs/community-schools",
     priority: false,

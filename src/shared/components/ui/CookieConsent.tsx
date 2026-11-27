@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { readConsent, saveConsent } from "@/lib/consent";
 import { Button } from "@/shared/components/ui/Button";
 
 export function CookieConsent() {
@@ -9,8 +10,7 @@ export function CookieConsent() {
 
   useEffect(() => {
     // Only show if the user hasn't made a choice yet
-    const consent = localStorage.getItem("yad-cookie-consent");
-    if (!consent) {
+    if (!readConsent()) {
       // Small delay to prevent layout shift jarring on immediate load
       const timer = setTimeout(() => setShow(true), 1500);
       return () => clearTimeout(timer);
@@ -18,12 +18,12 @@ export function CookieConsent() {
   }, []);
 
   const handleAccept = () => {
-    localStorage.setItem("yad-cookie-consent", "accepted");
+    saveConsent("accepted");
     setShow(false);
   };
 
   const handleDecline = () => {
-    localStorage.setItem("yad-cookie-consent", "declined");
+    saveConsent("declined");
     setShow(false);
   };
 
@@ -40,9 +40,8 @@ export function CookieConsent() {
             We value your privacy
           </h3>
           <p className="font-body-md text-body-md text-on-surface-variant">
-            We use cookies to enhance your browsing experience, serve personalized content, and
-            analyze our traffic. By clicking "Accept All", you consent to our use of cookies. For
-            more details, see our{" "}
+            We use essential cookies to run this site. With your consent we also record how pages
+            are used, with text and images hidden, to find and fix problems. See our{" "}
             <Link
               href="/privacy"
               className="text-primary hover:underline focus-visible:underline focus-visible:outline-none rounded-sm"

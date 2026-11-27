@@ -11,19 +11,27 @@ Audit of commit `bad49ee`, 2026-11-27.
 
 **Severity:** P0 fix now, P1 fix before launch, P2 improve.
 
-## P0 status (2026-11-27)
+## Status (2026-11-27, branch `fix/audit-p0-p2`)
 
-The findings below describe commit `bad49ee`, so some links point to code that has since changed.
+The findings below describe commit `bad49ee`, so many links point to code that has since changed. **Nothing here has been applied to a live database or deployed.**
 
 | Items | Status |
 |---|---|
-| 1–2 | Placeholders removed. Local payment stays hidden until real details are set in `LOCAL_PAYMENT_*`. |
-| 3–6 | Fixed in code. Payment pages still show amount, masked name and masked email to anyone with the link. |
-| 7–8 | No critical or high advisories in production dependencies. Moderate ones remain, plus one high in a dev dependency. |
-| 9–14 | Fixed in migrations, tested locally. **Not applied to the live database.** |
-| 15–31 | Fixed in migrations and code, tested locally. **Not applied to the live database.** |
-| 32 | Partly: types updated by hand. `openapi.json` is still stale. |
-| 33–100 | Open. Item 56 was also fixed. |
+| 1–31 | Fixed. 1–2: local payment stays hidden until `LOCAL_PAYMENT_*` is set. 4: payment pages still show amount and masked identity to anyone with the link. |
+| 32 | Types updated by hand and the stale snapshot removed. Regenerate types from the live database. |
+| 33–40, 43–61, 63–67, 69–72, 74, 75, 77 | Fixed. 51 and part of 74 came from the parallel UX work. 67: 13 minor lint warnings remain. |
+| 41 | Fixed: the added constants and the decorative chart are gone; only database counts are shown. |
+| 42 | Partly: the 80/15/5 bar is removed. The unused `DonorCalculator` and financial charts are kept until approved figures exist. |
+| 62 | Partly: sender is set by `EMAIL_FROM`. Domain verification is yours. |
+| 68 | Partly: unit, browser and database tests run in CI. Signed-in journeys are untested. |
+| 73 | Partly: public data is cached. Pages still render per request. |
+| 76 | Partly: honeypot and rate limits. No CAPTCHA. |
+| 78–80, 82–85, 87–89 | Fixed. |
+| 81 | Open: the organisation needs to confirm its legal name. |
+| 86 | Partly: smaller icon font axes; still a web font. |
+| 90–95 | Fixed. |
+| 96–99 | Partly: `any` remains in the base repository, role checks are repeated in places, and the Khmer i18n setup is kept. |
+| 100 | Partly: snapshot, prompt files and default password removed. `.claude/skills` and `skills-lock.json` kept. |
 
 Items 18 and 19 had a different cause than described for member types: the form validator was wrong, so the validator was changed and no enum values were added.
 
@@ -31,7 +39,8 @@ Items 18 and 19 had a different cause than described for member types: the form 
 
 1. Check the live migration history. The two `20260624` files were renamed, so `supabase migration repair` may be needed.
 2. Apply the migrations on staging first, then production.
-3. Deploy the code in the same window. New code needs the `public_*` views, and old code cannot read members, partners or donors after the lockdown.
+3. Deploy the code in the same window. New code needs the new views and columns, and old code cannot read members, partners or donors after the lockdown.
+   If `bookings_no_room_overlap NOT created` is reported, fix the overlapping bookings and re-run that migration.
 4. Check for policies that only exist on the live database:
 
    ```sql

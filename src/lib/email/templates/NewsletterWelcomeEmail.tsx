@@ -13,9 +13,10 @@ import {
 
 export interface NewsletterWelcomeEmailProps {
   email: string;
+  unsubscribeUrl: string;
 }
 
-export const NewsletterWelcomeEmail = ({ email }: NewsletterWelcomeEmailProps) => {
+export const NewsletterWelcomeEmail = ({ email, unsubscribeUrl }: NewsletterWelcomeEmailProps) => {
   return (
     <Html>
       <Head />
@@ -48,6 +49,10 @@ export const NewsletterWelcomeEmail = ({ email }: NewsletterWelcomeEmailProps) =
             <br />
             <Link href="https://yadcambodia.org" style={link}>
               yadcambodia.org
+            </Link>
+            <br />
+            <Link href={unsubscribeUrl} style={link}>
+              Unsubscribe
             </Link>
           </Text>
         </Container>

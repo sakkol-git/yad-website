@@ -84,7 +84,7 @@ export default function Navbar() {
 
   const navRef = useRef<HTMLElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
-  
+
   const { isScrolled, isHidden } = useScrollHide(isMenuOpen);
   useLockBodyScroll(isMenuOpen);
   useFocusTrap(drawerRef, isMenuOpen);
@@ -107,12 +107,9 @@ export default function Navbar() {
     return () => clearTimeout(timer);
   }, [ctaRef]);
 
-
-
   // Automatically close mobile menu and desktop dropdowns when navigating to a new route
   useEffect(() => {
     if (isMenuOpen) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setIsMenuOpen(false);
     }
 
@@ -123,8 +120,6 @@ export default function Navbar() {
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
-
-
 
   const handleLogout = async () => {
     const supabase = createClient();

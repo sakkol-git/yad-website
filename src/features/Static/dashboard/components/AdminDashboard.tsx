@@ -47,14 +47,6 @@ export function AdminDashboard({ initialData }: { initialData?: any }) {
             Here&apos;s what&apos;s happening with YAD Cambodia today.
           </p>
         </div>
-        <div className="flex gap-3">
-          <button className="bg-surface-container border border-outline-variant/30 text-on-surface px-5 py-2.5 rounded-md kicker-label hover:bg-surface-container-high transition-colors flex items-center gap-2 cursor-not-allowed opacity-70">
-            <span className="material-symbols-outlined text-lg">calendar_today</span> Last 30 Days
-          </button>
-          <button className="bg-primary text-white px-5 py-2.5 rounded-md kicker-label hover:bg-primary/90 transition-colors flex items-center gap-2 cursor-not-allowed opacity-70">
-            <span className="material-symbols-outlined text-lg">download</span> Export Report
-          </button>
-        </div>
       </div>
 
       {/* KPI Cards Grid */}
@@ -161,9 +153,6 @@ export function AdminDashboard({ initialData }: { initialData?: any }) {
               <span className="material-symbols-outlined text-secondary">history</span>
               Recent Activity
             </h3>
-            <button className="text-sm font-bold text-secondary hover:text-primary transition-colors flex items-center gap-1">
-              View All <span className="material-symbols-outlined text-lg">arrow_forward</span>
-            </button>
           </div>
           <div className="space-y-1">
             {/* Activity Items */}
@@ -171,7 +160,7 @@ export function AdminDashboard({ initialData }: { initialData?: any }) {
             {users.map((user: any) => (
               <div
                 key={user.id}
-                className="flex items-start gap-4 p-3 rounded-md hover:bg-surface-container/50 transition-colors group cursor-pointer"
+                className="flex items-start gap-4 p-3 rounded-md hover:bg-surface-container/50 transition-colors group"
               >
                 <div className="mt-1 w-10 h-10 rounded-full bg-primary-container/20 text-primary flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
                   <span className="material-symbols-outlined text-xl">person_add</span>
@@ -198,7 +187,7 @@ export function AdminDashboard({ initialData }: { initialData?: any }) {
             {donations.map((donation: any) => (
               <div
                 key={donation.id}
-                className="flex items-start gap-4 p-3 rounded-md hover:bg-surface-container/50 transition-colors group cursor-pointer"
+                className="flex items-start gap-4 p-3 rounded-md hover:bg-surface-container/50 transition-colors group"
               >
                 <div className="mt-1 w-10 h-10 rounded-full bg-secondary-container/30 text-secondary flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
                   <span className="material-symbols-outlined text-xl">volunteer_activism</span>
@@ -216,9 +205,8 @@ export function AdminDashboard({ initialData }: { initialData?: any }) {
                     </span>
                   </div>
                   <p className="text-sm text-on-surface-variant mt-1">
-                    From{" "}
-                    {donation.donor_name || "anonymous donor"}{" "}
-                    via {donation.method?.toUpperCase()}
+                    From {donation.donor_name || "anonymous donor"} via{" "}
+                    {donation.method?.toUpperCase()}
                   </p>
                 </div>
               </div>

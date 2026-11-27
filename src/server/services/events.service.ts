@@ -20,10 +20,7 @@ export class EventsService {
     this.repository = new EventsRepository();
   }
 
-  async getEvents(
-    supabase: SupabaseClient<Database>,
-    input: GetEventsInput,
-  ) {
+  async getEvents(supabase: SupabaseClient<Database>, input: GetEventsInput) {
     await requireAdminOrManager(supabase);
     const validatedInput = getEventsSchema.parse(input);
     return this.repository.getPaginated(

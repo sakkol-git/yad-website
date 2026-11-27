@@ -16,7 +16,7 @@ export function DormitoryProgram() {
                 <Image
                   alt="Students gathered in the dormitory common area"
                   className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  src="/assets/images/yad-6.png"
+                  src="/assets/images/yad-6.webp"
                   fill
                   sizes="(max-width: 1024px) 100vw, 60vw"
                 />

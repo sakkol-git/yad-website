@@ -1,9 +1,6 @@
-import { MembersRepository } from "@/server/repositories/members";
-import { createClient } from "@/shared/lib/supabase/server";
+import { getMembersByCategory } from "@/server/public-data";
 import { OrgChartTree } from "./OrgChartTree";
 import type { TeamMember } from "@/features/Entities/members/types/member.types";
-
-const membersRepo = new MembersRepository();
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function mapToTeamMember(row: any): TeamMember {
@@ -21,11 +18,7 @@ function mapToTeamMember(row: any): TeamMember {
 }
 
 export async function CommunityStructureGovernance() {
-  const supabase = await createClient();
-
-  const [dbFounders] = await Promise.all([
-    membersRepo.getPublicMembersByCategory(supabase, "Founder"),
-  ]);
+  const [dbFounders] = await Promise.all([getMembersByCategory("Founder")]);
 
   const allFounders = dbFounders.map(mapToTeamMember);
   // Re-split founders into founder and co-founder based on slug or role

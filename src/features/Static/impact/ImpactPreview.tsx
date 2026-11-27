@@ -13,7 +13,7 @@ export function ImpactPreview() {
             <Image
               alt="Cambodian youth collaborating"
               className="w-full h-full object-cover"
-              src="/assets/images/yad-6.png"
+              src="/assets/images/yad-6.webp"
               fill
               sizes="(max-width: 1024px) 100vw, 58vw"
             />

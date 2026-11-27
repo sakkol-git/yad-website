@@ -1,6 +1,5 @@
 import { Metadata } from "next";
 import { Suspense } from "react";
-import { createClient } from "@/shared/lib/supabase/server";
 import {
   Card,
   CardContent,
@@ -17,42 +16,18 @@ export const metadata: Metadata = {
   description: "Review our annual reports, fund allocations, and financial transparency.",
 };
 
-import { SupabaseClient } from "@supabase/supabase-js";
-import { Database } from "@/shared/types/supabase";
+import { getReports } from "@/server/public-data";
 
 async function AnnualReportsList() {
-  const supabase = new SupabaseClient<Database>(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-  );
+  const reports = await getReports().catch(() => null);
 
-  {
-    /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
-  }
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let reports: any[] | null = null;
-  try {
-    const { data, error } = await supabase
-      .from("annual_reports")
-      .select("*")
-      .order("year", { ascending: false });
-
-    if (!error) {
-      reports = data;
-    } else {
-      console.error("Supabase fetch error:", error);
-    }
-  } catch (err) {
-    console.error("Database connection failed:", err);
-  }
-
-  if (reports === null) return <p role="status">Annual reports could not be loaded. Please try again later.</p>;
+  if (reports === null)
+    return <p role="status">Annual reports could not be loaded. Please try again later.</p>;
 
   if (reports.length > 0) {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-        {reports.map((report: any) => (
+        {reports.map((report) => (
           <Card
             key={report.id}
             className="bg-surface-container-low border border-outline-variant/30 hover:border-outline transition-colors shadow-none rounded-none"
@@ -66,10 +41,18 @@ async function AnnualReportsList() {
             <CardContent>
               {report.file_url ? (
                 <Button asChild variant="outline">
-                  <a href={report.file_url} target="_blank" rel="noopener noreferrer"
-                    aria-label={`Download ${report.title}, FY ${report.year} (PDF)`}>Download PDF</a>
+                  <a
+                    href={report.file_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Download ${report.title}, FY ${report.year} (PDF)`}
+                  >
+                    Download PDF
+                  </a>
                 </Button>
-              ) : <p>PDF unavailable</p>}
+              ) : (
+                <p>PDF unavailable</p>
+              )}
             </CardContent>
           </Card>
         ))}

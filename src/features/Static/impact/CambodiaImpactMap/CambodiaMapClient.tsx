@@ -3,7 +3,6 @@
 import { ComposableMap, Geographies, Geography, Marker, ZoomableGroup } from "react-simple-maps";
 import { MAP_TOKENS, type ImpactNode } from "@/shared/constants/infographic-tokens";
 import { ImpactNodeMarker } from "./ImpactNode";
-import { useCallback } from "react";
 
 const GEO_URL = "/assets/data/cambodia.topo.json";
 
@@ -47,11 +46,7 @@ export default function CambodiaMapClient({
                 <Geography
                   key={geo.rsmKey}
                   geography={geo}
-                  fill={
-                    isActiveProvince
-                      ? MAP_TOKENS.cambodiaFillActive
-                      : MAP_TOKENS.cambodiaFill
-                  }
+                  fill={isActiveProvince ? MAP_TOKENS.cambodiaFillActive : MAP_TOKENS.cambodiaFill}
                   stroke={MAP_TOKENS.cambodiaStroke}
                   strokeWidth={0.8}
                   style={{

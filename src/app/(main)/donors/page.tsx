@@ -1,6 +1,4 @@
-import { SupabaseClient } from "@supabase/supabase-js";
-import { Database } from "@/shared/types/supabase";
-import { donorsService } from "@/server/services/donors.service";
+import { getDonors } from "@/server/public-data";
 import { Button } from "@/shared/components/ui/Button";
 import Link from "next/link";
 import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
@@ -13,17 +11,9 @@ export const metadata = {
     "Recognizing the generous individuals and organizations that make our mission possible.",
 };
 
-export const revalidate = 3600; // Revalidate every hour
-
 export default async function DonorsShowcasePage() {
-  const supabase = new SupabaseClient<Database>(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-  );
-
-  // Fetch active, public donors via service layer with a hard limit of 100
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const validDonors = (await donorsService.getPublicDonors(supabase, 100)) as any[];
+  // An unavailable database shows the empty state rather than an error page.
+  const validDonors = await getDonors().catch(() => []);
 
   return (
     <main className="min-h-screen bg-surface-container-lowest pb-24">
@@ -71,7 +61,7 @@ export default async function DonorsShowcasePage() {
             <div className="lg:col-span-7 relative h-[50vh] lg:h-[60vh] max-h-[600px] min-h-[400px] w-full mt-10 lg:mt-0">
               <RevealOnScroll delay={0.3} className="w-full h-full relative">
                 <img
-                  src="/assets/images/yad-5.png"
+                  src="/assets/images/yad-5.webp"
                   alt="Cambodian students and supporters"
                   className="w-full h-full object-cover object-center"
                 />

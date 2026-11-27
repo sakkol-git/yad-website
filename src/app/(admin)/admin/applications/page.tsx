@@ -1,3 +1,5 @@
+import { parsePage } from "@/lib/query";
+import { requireAdminPage } from "@/server/permissions/page-guards";
 import { createClient } from "@/shared/lib/supabase/server";
 import { ApplicationsTable } from "./ApplicationsTable";
 import { Metadata } from "next";
@@ -9,9 +11,10 @@ export const metadata: Metadata = {
 export default async function AdminApplicationsPage(props: {
   searchParams: Promise<{ page?: string }>;
 }) {
+  await requireAdminPage();
   const supabase = await createClient();
   const searchParams = await props.searchParams;
-  const page = parseInt(searchParams.page || "1", 10);
+  const page = parsePage(searchParams.page);
   const pageSize = 10;
   const from = (page - 1) * pageSize;
   const to = from + pageSize - 1;

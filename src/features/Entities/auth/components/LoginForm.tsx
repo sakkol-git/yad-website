@@ -189,7 +189,7 @@ export function LoginForm() {
             >
               <div className="text-right mt-2">
                 <a
-                  href="#"
+                  href="/auth/forgot-password"
                   className="text-sm font-semibold text-primary hover:text-primary/80 transition-colors"
                 >
                   Forgot password?

@@ -423,6 +423,7 @@ export interface Database {
       };
       donations: {
         Row: {
+          refunded_amount: number | null;
           id: string;
           donor_name: string;
           donor_id: string | null;
@@ -433,13 +434,23 @@ export interface Database {
           donation_type: "One-Time" | "Monthly";
           is_anonymous: boolean;
           message: string | null;
-          method: "card" | "khqr" | "cash" | "bank_transfer" | null;
+          method:
+            | "Stripe"
+            | "KHQR"
+            | "Cash"
+            | "Other"
+            | "card"
+            | "khqr"
+            | "cash"
+            | "bank_transfer"
+            | null;
           status: "Draft" | "Pending Payment" | "Processing" | "Completed" | "Failed" | "Refunded";
           reference_id: string | null;
           created_at: string;
           updated_at: string;
         };
         Insert: {
+          refunded_amount?: number | null;
           id?: string;
           donor_name: string;
           donor_id?: string | null;
@@ -450,13 +461,23 @@ export interface Database {
           donation_type?: "One-Time" | "Monthly";
           is_anonymous?: boolean;
           message?: string | null;
-          method?: "card" | "khqr" | "cash" | "bank_transfer" | null;
+          method?:
+            | "Stripe"
+            | "KHQR"
+            | "Cash"
+            | "Other"
+            | "card"
+            | "khqr"
+            | "cash"
+            | "bank_transfer"
+            | null;
           status?: "Draft" | "Pending Payment" | "Processing" | "Completed" | "Failed" | "Refunded";
           reference_id?: string | null;
           created_at?: string;
           updated_at?: string;
         };
         Update: {
+          refunded_amount?: number | null;
           id?: string;
           donor_name?: string;
           donor_id?: string | null;
@@ -467,7 +488,16 @@ export interface Database {
           donation_type?: "One-Time" | "Monthly";
           is_anonymous?: boolean;
           message?: string | null;
-          method?: "card" | "khqr" | "cash" | "bank_transfer" | null;
+          method?:
+            | "Stripe"
+            | "KHQR"
+            | "Cash"
+            | "Other"
+            | "card"
+            | "khqr"
+            | "cash"
+            | "bank_transfer"
+            | null;
           status?: "Draft" | "Pending Payment" | "Processing" | "Completed" | "Failed" | "Refunded";
           reference_id?: string | null;
           created_at?: string;
@@ -502,8 +532,39 @@ export interface Database {
         };
         Relationships: [];
       };
+      stripe_webhook_events: {
+        Row: { id: string; type: string; processed_at: string };
+        Insert: { id: string; type: string; processed_at?: string };
+        Update: { id?: string; type?: string; processed_at?: string };
+        Relationships: [];
+      };
+      newsletter_subscribers: {
+        Row: {
+          id: string;
+          email: string;
+          subscribed_at: string;
+          confirmed_at: string | null;
+          token: string;
+        };
+        Insert: {
+          id?: string;
+          email: string;
+          subscribed_at?: string;
+          confirmed_at?: string | null;
+          token?: string;
+        };
+        Update: {
+          id?: string;
+          email?: string;
+          subscribed_at?: string;
+          confirmed_at?: string | null;
+          token?: string;
+        };
+        Relationships: [];
+      };
       bookings: {
         Row: {
+          refunded_amount: number | null;
           reference_id: string | null;
           id: string;
           guest_name: string;
@@ -536,6 +597,7 @@ export interface Database {
           updated_at: string;
         };
         Insert: {
+          refunded_amount?: number | null;
           reference_id?: string | null;
           id?: string;
           guest_name: string;
@@ -568,6 +630,7 @@ export interface Database {
           updated_at?: string;
         };
         Update: {
+          refunded_amount?: number | null;
           reference_id?: string | null;
           id?: string;
           guest_name?: string;

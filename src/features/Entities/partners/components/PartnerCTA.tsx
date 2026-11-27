@@ -40,14 +40,6 @@ export function PartnerCTA() {
               >
                 <Link href="/get-involved">Partner Inquiry</Link>
               </Button>
-              <Button
-                variant="outline"
-                size="lg"
-                className="rounded-md border-white/50 text-white hover:bg-white hover:text-primary h-14 px-8 text-sm uppercase tracking-wider font-bold transition-all duration-300 ease-in-out hover:-translate-y-1"
-                asChild
-              >
-                <Link href="#">View Partnership Prospectus</Link>
-              </Button>
             </div>
           </RevealOnScroll>
         </div>

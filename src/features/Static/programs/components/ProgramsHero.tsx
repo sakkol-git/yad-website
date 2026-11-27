@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
 import { TextReveal } from "@/shared/components/animations/TextReveal";
-import heroImg from "../../../../../public/assets/images/yad-2.png";
+import heroImg from "../../../../../public/assets/images/yad-2.webp";
 import { Button } from "@/shared/components/ui/Button";
 import Link from "next/link";
 
@@ -55,7 +55,10 @@ export function ProgramsHero() {
 
           {/* Right Column: Cinematic Image */}
           <div className="lg:col-span-7 relative h-[50vh] lg:h-[60vh] max-h-[600px] min-h-[400px] w-full mt-10 lg:mt-0">
-            <RevealOnScroll delay={0.3} className="w-full h-full relative rounded-2xl overflow-hidden shadow-ambient border border-outline-variant/20">
+            <RevealOnScroll
+              delay={0.3}
+              className="w-full h-full relative rounded-2xl overflow-hidden shadow-ambient border border-outline-variant/20"
+            >
               <Image
                 src={heroImg}
                 alt="Students participating in an educational program"

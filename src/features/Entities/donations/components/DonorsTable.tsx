@@ -53,7 +53,7 @@ export function DonorsTable({
       const result = await deleteDonor({ id });
       if (!result.success || result.error) throw new Error(result.error || "Failed to delete");
       toast.success("Donor deleted successfully");
-    } catch (error) {
+    } catch {
       toast.error("Failed to delete donor");
     } finally {
       setIsDeleting(null);

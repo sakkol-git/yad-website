@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
 import { TextReveal } from "@/shared/components/animations/TextReveal";
-import heroImg from "../../../../public/assets/images/yad-7.png";
+import heroImg from "../../../../public/assets/images/yad-7.webp";
 
 export function GetInvolvedHero() {
   return (
@@ -34,7 +34,8 @@ export function GetInvolvedHero() {
             {/* Subtext */}
             <RevealOnScroll delay={0.3}>
               <p className="text-base md:text-lg text-on-surface-variant font-light leading-relaxed max-w-sm mb-10">
-                Volunteer your time, partner with a program or help fund education and housing for young people in Cambodia.
+                Volunteer your time, partner with a program or help fund education and housing for
+                young people in Cambodia.
               </p>
               <div className="flex flex-wrap gap-4">
                 <Link
@@ -49,7 +50,10 @@ export function GetInvolvedHero() {
 
           {/* Right Column: Cinematic Image */}
           <div className="lg:col-span-7 relative h-[50vh] lg:h-[60vh] max-h-[600px] min-h-[400px] w-full mt-10 lg:mt-0">
-            <RevealOnScroll delay={0.3} className="w-full h-full relative rounded-2xl overflow-hidden shadow-ambient border border-outline-variant/20">
+            <RevealOnScroll
+              delay={0.3}
+              className="w-full h-full relative rounded-2xl overflow-hidden shadow-ambient border border-outline-variant/20"
+            >
               <Image
                 src={heroImg}
                 alt="Volunteers engaged in community work"

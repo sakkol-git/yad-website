@@ -37,7 +37,7 @@ export function DonationImpact() {
         </div>
         <Link
           className="inline-flex items-center gap-2 text-primary hover:text-primary/80 font-bold uppercase tracking-widest text-xs transition-colors pb-1 border-b border-primary/20 hover:border-primary"
-          href="#"
+          href="/about/financials"
         >
           View Annual Reports for Financial Transparency
           <span className="material-symbols-outlined text-sm">arrow_forward</span>

@@ -36,7 +36,10 @@ export function PartnerFormModal({ isOpen, onClose, mode, initialData }: Partner
         const result = await createPartner(formData);
         if (result.error) throw new Error(result.error);
       } else if (mode === "edit" && initialData) {
-        const result = await updatePartner({ id: initialData.id, data: Object.fromEntries(formData) });
+        const result = await updatePartner({
+          id: initialData.id,
+          data: Object.fromEntries(formData),
+        });
         if (result.error) throw new Error(result.error);
       }
       onClose();

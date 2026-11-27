@@ -6,18 +6,19 @@ This document provides critical operational context for maintaining and scaling 
 
 The Supabase PostgreSQL database is secured using explicit Row Level Security (RLS) policies.
 
-- **Public Traffic**: The browser client is restricted to `SELECT` operations on public tables (like `programs` and `events`) and `INSERT` on application forms (like `student_applications`).
+- **Public Traffic**: Anonymous visitors can only read public content. Every form is written by a server action; there are no anonymous insert policies.
 - **Admin Traffic**: Next.js Server Actions utilize the Service Role Key via `createAdminClient()` to bypass RLS entirely for administrative CRUD operations. **Never expose the Service Role Key to the client.**
+- **Roles**: `admin` has full access. `manager` edits members, programs, events and partners, and reads the dashboard, donations and bookings. See `src/server/permissions/roles.ts`.
 - **Migrations**: The schema, RLS policies and indexes live only in `supabase/migrations/`. Apply them in order (`supabase db push`).
+- **Database checks**: `DATABASE_URL=<empty database> supabase/tests/run.sh` applies all migrations and tests access rules. CI runs it.
 - **Public views**: The public site reads `public_members`, `public_partners` and `public_donors`. The base tables are staff-only; add a column to a view only if it is safe to publish.
 
-## 2. Stripe Integration
+## 2. Payments
 
-The platform uses Stripe for processing donations.
-
-- **Webhooks**: Stripe webhooks (`/api/stripe/webhook`) must be configured to point to your production domain to update the `donations` table from `pending` to `succeeded`.
-- **Testing**: Use the Stripe CLI to forward events to your local environment during development:
-  `stripe listen --forward-to localhost:3000/api/stripe/webhook`
+- **Stripe webhook**: point `/api/stripe/webhook` at the production domain and subscribe to `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `charge.refunded` and `charge.dispute.created`.
+- **Testing**: `stripe listen --forward-to localhost:3000/api/stripe/webhook`
+- **Bank/KHQR**: offered only when the `LOCAL_PAYMENT_*` variables are set. Staff verify each transfer under Admin > Donations or Bookings.
+- **Homestay flow**: guest request > admin approves with a room and price > guest receives a payment link > booking confirmed.
 
 ## 3. Playwright E2E Testing
 
@@ -34,10 +35,17 @@ The foundation for `next-intl` is configured via `src/i18n/`.
 
 ## 5. Audit Logging
 
-Sensitive administrative actions automatically log to the `audit_logs` table.
+Staff changes are recorded in `audit_logs` and shown under Admin > Audit Log.
 
-- When creating a new server action that modifies state, always import and execute `auditLog('ACTION', 'table_name', id)`.
+- In a server action that changes data, call `recordAudit(user.id, "ACTION", "table_name", id)` from `src/server/services/audit.service.ts`.
 
-## 6. Sentry Monitoring
+## 6. Monitoring and Email
 
-Errors are captured via `@sentry/nextjs`. Check the Sentry dashboard to view production exceptions. The global error boundary (`app/global-error.tsx`) catches unhandled exceptions and displays a fallback UI.
+- Sentry starts from `src/instrumentation.ts` and `src/instrumentation-client.ts` when `NEXT_PUBLIC_SENTRY_DSN` is set. Session replay runs only after cookie consent.
+- Set `RESEND_API_KEY`, `EMAIL_FROM` (a verified domain) and `STAFF_NOTIFICATION_EMAIL`.
+- Password reset needs `<site>/auth/callback` in the Supabase Auth redirect allow list.
+- Set `UPSTASH_REDIS_REST_URL` and token so rate limits are shared between instances.
+
+## 7. Cached public data
+
+Public reads go through `src/server/public-data.ts`. Admin actions expire the matching tag; edits made directly in the database appear within an hour.

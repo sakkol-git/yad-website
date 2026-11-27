@@ -1,7 +1,9 @@
 "use server";
 
 import { createSafeAction } from "@/shared/lib/safe-action";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { recordAudit } from "../services/audit.service";
+import { CACHE_TAGS } from "@/server/cache-tags";
 import { donorsService } from "../services/donors.service";
 import {
   getDonorsSchema,
@@ -27,7 +29,7 @@ export const getDonors = createSafeAction(
 
 export const createDonor = createSafeAction(
   { schema: donorDataSchema, role: "admin" },
-  async (parsedData, { sessionClient }) => {
+  async (parsedData, { sessionClient, user }) => {
     const dataToSubmit = {
       name: parsedData.name,
       email: parsedData.email || null,
@@ -40,15 +42,17 @@ export const createDonor = createSafeAction(
       status: parsedData.status,
     };
 
-    await donorsService.create(sessionClient, dataToSubmit);
+    const created = await donorsService.create(sessionClient, dataToSubmit);
+    await recordAudit(user!.id, "CREATE", "donors", created.id);
     revalidatePath("/admin/donors");
+    updateTag(CACHE_TAGS.donors);
     return true;
   },
 );
 
 export const updateDonor = createSafeAction(
   { schema: updateDonorSchema, role: "admin" },
-  async ({ id, data: parsedData }, { sessionClient }) => {
+  async ({ id, data: parsedData }, { sessionClient, user }) => {
     const dataToSubmit = {
       name: parsedData.name,
       email: parsedData.email || null,
@@ -62,16 +66,20 @@ export const updateDonor = createSafeAction(
     };
 
     await donorsService.update(sessionClient, id, dataToSubmit);
+    await recordAudit(user!.id, "UPDATE", "donors", id);
     revalidatePath("/admin/donors");
+    updateTag(CACHE_TAGS.donors);
     return true;
   },
 );
 
 export const deleteDonor = createSafeAction(
   { schema: deleteDonorSchema, role: "admin" },
-  async ({ id }, { sessionClient }) => {
+  async ({ id }, { sessionClient, user }) => {
     await donorsService.delete(sessionClient, id);
+    await recordAudit(user!.id, "DELETE", "donors", id);
     revalidatePath("/admin/donors");
+    updateTag(CACHE_TAGS.donors);
     return true;
   },
 );

@@ -32,14 +32,13 @@ export class DonorsService {
   async getPublicDonors(supabase: SupabaseClient<Database>, limit: number = 100) {
     const { data, error } = await supabase
       .from("public_donors")
-      .select("*")
+      .select("id, name, amount, donation_date, description, avatar_url, country, created_at")
       .order("amount", { ascending: false, nullsFirst: false })
       .order("donation_date", { ascending: false })
       .limit(limit);
 
     if (error) {
-      console.error("Failed to fetch public donors:", error);
-      return [];
+      throw error;
     }
     return data;
   }

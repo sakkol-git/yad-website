@@ -1,12 +1,13 @@
 "use client";
 
 import { useTransition } from "react";
+import { Honeypot } from "@/shared/components/ui/Honeypot";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { FormInput } from "@/shared/components/ui/FormInput";
 import { Button } from "@/shared/components/ui/Button";
-import { quickFormSchema } from "@/server/validations/contact.schema";
+import { quickFormSchema } from "@/server/validators/contact.schema";
 import { submitQuickFormAction } from "@/server/actions/contact.actions";
 import type { z } from "zod";
 
@@ -43,7 +44,7 @@ export function ContactForm() {
 
         toast.success("Message sent successfully! We'll be in touch soon.");
         reset();
-      } catch (error) {
+      } catch {
         toast.error("Failed to send message. Please try again.");
       }
     });
@@ -51,54 +52,52 @@ export function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
+      <Honeypot {...register("website")} />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="flex flex-col gap-2">
-          <label
-            htmlFor="firstName"
-            className="kicker-label text-on-surface"
-          >
+          <label htmlFor="firstName" className="kicker-label text-on-surface">
             First Name <span className="text-primary">*</span>
           </label>
           <FormInput
             id="firstName"
             {...register("firstName")}
-          aria-invalid={!!errors.firstName}
-          aria-describedby={errors.firstName ? "firstName-error" : undefined}
+            aria-invalid={!!errors.firstName}
+            aria-describedby={errors.firstName ? "firstName-error" : undefined}
             required
             aria-required="true"
             placeholder="John"
             className="border-outline-variant/50 focus:border-primary focus:ring-1 focus:ring-primary h-12"
           />
           {errors.firstName && (
-            <span role="alert" id="firstName-error" className="text-error text-xs">{errors.firstName.message}</span>
+            <span role="alert" id="firstName-error" className="text-error text-xs">
+              {errors.firstName.message}
+            </span>
           )}
         </div>
         <div className="flex flex-col gap-2">
-          <label
-            htmlFor="lastName"
-            className="kicker-label text-on-surface"
-          >
+          <label htmlFor="lastName" className="kicker-label text-on-surface">
             Last Name <span className="text-primary">*</span>
           </label>
           <FormInput
             id="lastName"
             {...register("lastName")}
-          aria-invalid={!!errors.lastName}
-          aria-describedby={errors.lastName ? "lastName-error" : undefined}
+            aria-invalid={!!errors.lastName}
+            aria-describedby={errors.lastName ? "lastName-error" : undefined}
             required
             aria-required="true"
             placeholder="Doe"
             className="border-outline-variant/50 focus:border-primary focus:ring-1 focus:ring-primary h-12"
           />
-          {errors.lastName && <span role="alert" id="lastName-error" className="text-error text-xs">{errors.lastName.message}</span>}
+          {errors.lastName && (
+            <span role="alert" id="lastName-error" className="text-error text-xs">
+              {errors.lastName.message}
+            </span>
+          )}
         </div>
       </div>
 
       <div className="flex flex-col gap-2">
-        <label
-          htmlFor="email"
-          className="kicker-label text-on-surface"
-        >
+        <label htmlFor="email" className="kicker-label text-on-surface">
           Email Address <span className="text-primary">*</span>
         </label>
         <FormInput
@@ -112,14 +111,15 @@ export function ContactForm() {
           placeholder="john@example.com"
           className="border-outline-variant/50 focus:border-primary focus:ring-1 focus:ring-primary h-12"
         />
-        {errors.email && <span role="alert" id="email-error" className="text-error text-xs">{errors.email.message}</span>}
+        {errors.email && (
+          <span role="alert" id="email-error" className="text-error text-xs">
+            {errors.email.message}
+          </span>
+        )}
       </div>
 
       <div className="flex flex-col gap-2">
-        <label
-          htmlFor="subject"
-          className="kicker-label text-on-surface"
-        >
+        <label htmlFor="subject" className="kicker-label text-on-surface">
           Subject <span className="text-primary">*</span>
         </label>
         <select
@@ -138,14 +138,15 @@ export function ContactForm() {
           <option value="media">Media & Press</option>
           <option value="other">Other</option>
         </select>
-        {errors.interest && <span role="alert" id="interest-error" className="text-error text-xs">{errors.interest.message}</span>}
+        {errors.interest && (
+          <span role="alert" id="interest-error" className="text-error text-xs">
+            {errors.interest.message}
+          </span>
+        )}
       </div>
 
       <div className="flex flex-col gap-2">
-        <label
-          htmlFor="message"
-          className="kicker-label text-on-surface"
-        >
+        <label htmlFor="message" className="kicker-label text-on-surface">
           Message <span className="text-primary">*</span>
         </label>
         <textarea
@@ -159,7 +160,11 @@ export function ContactForm() {
           placeholder="How can we help you?"
           className="w-full bg-transparent border border-outline-variant/50 px-4 py-3 text-sm font-light text-on-surface focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-colors duration-150 resize-y"
         />
-        {errors.message && <span role="alert" id="message-error" className="text-error text-xs">{errors.message.message}</span>}
+        {errors.message && (
+          <span role="alert" id="message-error" className="text-error text-xs">
+            {errors.message.message}
+          </span>
+        )}
       </div>
 
       <Button

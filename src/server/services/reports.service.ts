@@ -10,7 +10,6 @@ import {
   validateReportFile,
 } from "../validators/report.schema";
 
-import { createClient } from "@/shared/lib/supabase/server";
 import { createAdminClient } from "@/shared/lib/supabase/admin";
 
 const STORAGE_BUCKET = "reports";
@@ -32,19 +31,6 @@ export class ReportsService {
   ) {
     await requireAdmin(supabase);
     return this.repository.getPaginated(supabase, page, limit, search);
-  }
-
-  /**
-   * Public: Cached list of all reports, ordered by year DESC.
-   * No auth required. ISR-revalidated via the 'reports' cache tag.
-   */
-  async getPublicReports(): Promise<Report[]> {
-    // Use an anonymous server-side client to avoid opting into dynamic rendering (cookies)
-    const supabase = new SupabaseClient<Database>(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    );
-    return this.repository.getAllPublic(supabase);
   }
 
   /**
@@ -111,7 +97,9 @@ export class ReportsService {
       // Best-effort: try to remove the orphaned file from storage
       await adminClient.storage.from(STORAGE_BUCKET).remove([filePath]);
       console.error("[ReportsService] DB insert error:", dbError);
-      throw new UserFacingError("Failed to save report record. The uploaded file has been removed.");
+      throw new UserFacingError(
+        "Failed to save report record. The uploaded file has been removed.",
+      );
     }
 
     await recordAudit(user.id, "UPLOAD", "annual_reports", report.id, { year: validated.year });

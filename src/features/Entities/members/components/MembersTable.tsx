@@ -51,7 +51,7 @@ export function MembersTable({
       const result = await deleteMember({ id });
       if (!result.success || result.error) throw new Error(result.error || "Failed to delete");
       toast.success("Member deleted successfully");
-    } catch (error) {
+    } catch {
       toast.error("Failed to delete member");
     } finally {
       setIsDeleting(null);

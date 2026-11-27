@@ -1,7 +1,5 @@
 "use client";
 
-import { Button } from "@/shared/components/ui/Button";
-
 export default function GlobalError({
   error,
   reset,

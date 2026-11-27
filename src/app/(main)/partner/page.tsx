@@ -2,8 +2,7 @@ import { PartnerHero } from "@/features/Entities/partners/components/PartnerHero
 import { PartnerGrid } from "@/features/Entities/partners/components/PartnerGrid";
 import { PartnerCTA } from "@/features/Entities/partners/components/PartnerCTA";
 import { Metadata } from "next";
-import { PartnersRepository } from "@/server/repositories/partners";
-import { createClient } from "@/shared/lib/supabase/server";
+import { getPartners } from "@/server/public-data";
 import type { PartnerItem } from "@/features/Entities/partners/types/partner.types";
 
 export const metadata: Metadata = {
@@ -11,11 +10,8 @@ export const metadata: Metadata = {
   description: "Driving Change Through Strategic Partnerships.",
 };
 
-const partnersRepo = new PartnersRepository();
-
 export default async function PartnerPage() {
-  const supabase = await createClient();
-  const dbPartners = await partnersRepo.getAllPublic(supabase);
+  const dbPartners = await getPartners();
 
   const partners: PartnerItem[] = dbPartners.map((row) => ({
     id: row.id,
