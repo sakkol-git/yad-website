@@ -7,10 +7,10 @@ interface AdminPageLayoutProps {
 
 export function AdminPageLayout({ children, className = "" }: AdminPageLayoutProps) {
   return (
-    <main
-      className={`flex-1 p-6 lg:p-10 max-w-[1600px] w-full mx-auto animate-fade-in ${className}`}
+    <div
+      className={`min-w-0 flex-1 p-gutter lg:p-10 max-w-[1600px] w-full mx-auto animate-fade-in ${className}`}
     >
       {children}
-    </main>
+    </div>
   );
 }
