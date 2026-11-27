@@ -1,3 +1,4 @@
+import { SkipToContent } from "@/shared/components/layout/SkipToContent";
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Playfair_Display, Kantumruy_Pro } from "next/font/google";
 import { getLocale } from "next-intl/server";
@@ -173,12 +174,7 @@ export default async function RootLayout({
         style={{ fontFamily: "var(--font-plus-jakarta-sans), system-ui, sans-serif" }}
         suppressHydrationWarning
       >
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-primary focus:text-on-primary focus:rounded-md"
-        >
-          Skip to main content
-        </a>
+        <SkipToContent />
         <AuthProvider>
           {children}
           <CookieConsent />
