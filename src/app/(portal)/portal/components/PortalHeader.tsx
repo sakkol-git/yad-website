@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/shared/lib/supabase/client";
 
 export function PortalHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const pathname = usePathname();
   const router = useRouter();
 
   const toggleMenu = () => setMobileMenuOpen(!mobileMenuOpen);
@@ -33,28 +34,32 @@ export function PortalHeader() {
             </Link>
 
             {/* Desktop Navigation */}
-            <nav className="hidden md:flex items-center gap-1">
+            <nav aria-label="Member portal" className="hidden md:flex items-center gap-1">
               <Link
                 href="/portal/dashboard"
-                className="px-4 py-2 rounded-md text-sm font-medium text-on-surface hover:bg-surface-container transition-colors duration-300 min-h-[44px] flex items-center"
+                aria-current={pathname === "/portal/dashboard" ? "page" : undefined}
+                className="aria-[current=page]:bg-primary aria-[current=page]:text-on-primary px-4 py-2 rounded-md text-sm font-medium text-on-surface hover:bg-surface-container transition-colors duration-300 min-h-[44px] flex items-center"
               >
                 Overview
               </Link>
               <Link
                 href="/portal/bookings"
-                className="px-4 py-2 rounded-md text-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-300 min-h-[44px] flex items-center"
+                aria-current={pathname === "/portal/bookings" ? "page" : undefined}
+                className="aria-[current=page]:bg-primary aria-[current=page]:text-on-primary px-4 py-2 rounded-md text-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-300 min-h-[44px] flex items-center"
               >
                 My Bookings
               </Link>
               <Link
                 href="/portal/donations"
-                className="px-4 py-2 rounded-md text-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-300 min-h-[44px] flex items-center"
+                aria-current={pathname === "/portal/donations" ? "page" : undefined}
+                className="aria-[current=page]:bg-primary aria-[current=page]:text-on-primary px-4 py-2 rounded-md text-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-300 min-h-[44px] flex items-center"
               >
                 My Donations
               </Link>
               <Link
                 href="/portal/volunteer"
-                className="px-4 py-2 rounded-md text-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-300 min-h-[44px] flex items-center"
+                aria-current={pathname === "/portal/volunteer" ? "page" : undefined}
+                className="aria-[current=page]:bg-primary aria-[current=page]:text-on-primary px-4 py-2 rounded-md text-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-300 min-h-[44px] flex items-center"
               >
                 Volunteer
               </Link>
@@ -71,9 +76,6 @@ export function PortalHeader() {
               <span className="hidden lg:inline">Website</span>
             </Link>
 
-            <button className="relative p-2 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-secondary transition-colors duration-300 min-h-[44px] min-w-[44px] flex items-center justify-center">
-              <span className="material-symbols-outlined text-xl">notifications</span>
-            </button>
 
             <button
               title="Sign Out"
@@ -88,6 +90,7 @@ export function PortalHeader() {
             <button
               onClick={toggleMenu}
               className="md:hidden p-2 rounded-md text-on-surface-variant hover:bg-surface-container transition-colors duration-300 focus:outline-none min-h-[44px] min-w-[44px] flex items-center justify-center"
+              aria-label="Portal navigation"
               aria-expanded={mobileMenuOpen}
             >
               <span className="material-symbols-outlined">{mobileMenuOpen ? "close" : "menu"}</span>
@@ -103,28 +106,32 @@ export function PortalHeader() {
             <Link
               onClick={() => setMobileMenuOpen(false)}
               href="/portal/dashboard"
-              className="block px-3 py-2 rounded-md text-base font-medium text-on-surface hover:bg-surface-container transition-colors duration-300 min-h-[44px]"
+              aria-current={pathname === "/portal/dashboard" ? "page" : undefined}
+              className="aria-[current=page]:bg-primary aria-[current=page]:text-on-primary block px-3 py-2 rounded-md text-base font-medium text-on-surface hover:bg-surface-container transition-colors duration-300 min-h-[44px]"
             >
               Overview
             </Link>
             <Link
               onClick={() => setMobileMenuOpen(false)}
               href="/portal/bookings"
-              className="block px-3 py-2 rounded-md text-base font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-300 min-h-[44px]"
+              aria-current={pathname === "/portal/bookings" ? "page" : undefined}
+              className="aria-[current=page]:bg-primary aria-[current=page]:text-on-primary block px-3 py-2 rounded-md text-base font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-300 min-h-[44px]"
             >
               My Bookings
             </Link>
             <Link
               onClick={() => setMobileMenuOpen(false)}
               href="/portal/donations"
-              className="block px-3 py-2 rounded-md text-base font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-300 min-h-[44px]"
+              aria-current={pathname === "/portal/donations" ? "page" : undefined}
+              className="aria-[current=page]:bg-primary aria-[current=page]:text-on-primary block px-3 py-2 rounded-md text-base font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-300 min-h-[44px]"
             >
               My Donations
             </Link>
             <Link
               onClick={() => setMobileMenuOpen(false)}
               href="/portal/volunteer"
-              className="block px-3 py-2 rounded-md text-base font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-300 min-h-[44px]"
+              aria-current={pathname === "/portal/volunteer" ? "page" : undefined}
+              className="aria-[current=page]:bg-primary aria-[current=page]:text-on-primary block px-3 py-2 rounded-md text-base font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-300 min-h-[44px]"
             >
               Volunteer
             </Link>

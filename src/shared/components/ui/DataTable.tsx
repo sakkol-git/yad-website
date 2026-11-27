@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./Table";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 
 export interface ColumnDef<T> {
   id?: string;
@@ -29,6 +30,13 @@ export function DataTable<T>({
   count,
   page = 1,
 }: DataTableProps<T>) {
+  const searchParams = useSearchParams();
+  function pageHref(nextPage: number) {
+    const query = new URLSearchParams(searchParams.toString());
+    query.set("page", String(nextPage));
+    return `?${query}`;
+  }
+
   const totalPages = count ? Math.ceil(count / 10) : 1;
 
   // Derive an ID for each column for the visibility toggle
@@ -153,7 +161,10 @@ export function DataTable<T>({
             </div>
             <div className="flex gap-2 items-center">
               <Link
-                href={`?page=${Math.max(1, page - 1)}`}
+                aria-label="Previous page"
+                aria-disabled={page === 1}
+                tabIndex={page === 1 ? -1 : undefined}
+                href={pageHref(Math.max(1, page - 1))}
                 className={`p-1 rounded-md hover:bg-surface-container transition-colors ${page === 1 ? "opacity-50 pointer-events-none" : ""}`}
               >
                 <span className="material-symbols-outlined text-xl">chevron_left</span>
@@ -163,7 +174,8 @@ export function DataTable<T>({
               </div>
               {page + 1 <= totalPages && (
                 <Link
-                  href={`?page=${Math.min(totalPages, page + 1)}`}
+                  aria-label="Next page"
+                  href={pageHref(page + 1)}
                   className={`p-1 rounded-md hover:bg-surface-container transition-colors ${page >= totalPages ? "opacity-50 pointer-events-none" : ""}`}
                 >
                   <span className="material-symbols-outlined text-xl">chevron_right</span>
