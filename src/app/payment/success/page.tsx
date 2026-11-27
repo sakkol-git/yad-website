@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ShareDonationLink } from "@/features/Entities/donations/components/ShareDonationLink";
 import { Button } from "@/shared/components/ui/Button";
 import { stripe } from "@/lib/stripe";
 import { getPaymentTargetAction } from "@/server/actions/payment.actions";
@@ -103,7 +104,7 @@ export default async function PaymentSuccessPage({ searchParams }: SuccessPagePr
                 ? "Donation Pending Verification"
                 : isValidSession
                   ? "Thank You for Your Impact!"
-                  : "Donation Received"}
+                  : "Payment status unavailable"}
             </h1>
             <p className="text-base text-on-surface-variant font-light mb-10 animate-fade-up delay-200 leading-relaxed">
               {isPending ? (
@@ -127,7 +128,7 @@ export default async function PaymentSuccessPage({ searchParams }: SuccessPagePr
                   provide safe housing and education support for a student in Cambodia.
                 </>
               ) : (
-                "We have received your donation intent, but we couldn't automatically verify the payment status. If you completed the payment, you will receive an email confirmation shortly."
+                "We could not verify a payment from this link. If you paid, contact YAD before attempting another payment."
               )}
             </p>
           </>
@@ -139,7 +140,7 @@ export default async function PaymentSuccessPage({ searchParams }: SuccessPagePr
                 ? "Booking Payment Pending"
                 : isValidSession
                   ? "Booking Payment Successful!"
-                  : "Booking Reservation Received"}
+                  : "Booking status unavailable"}
             </h1>
             <p className="text-base text-on-surface-variant font-light mb-10 animate-fade-up delay-200 leading-relaxed">
               {isPending ? (
@@ -164,7 +165,7 @@ export default async function PaymentSuccessPage({ searchParams }: SuccessPagePr
                   complete. Your reservation is now officially confirmed.
                 </>
               ) : (
-                "We received your booking details, but we are awaiting payment confirmation. You will receive an email confirmation once the invoice is cleared."
+                "We could not verify a booking payment from this link. Contact YAD to check your reservation."
               )}
             </p>
           </>
@@ -192,40 +193,7 @@ export default async function PaymentSuccessPage({ searchParams }: SuccessPagePr
           )}
         </div>
 
-        {/* Social Share for Donations only */}
-        {type === "donation" && (
-          <div className="pt-8 border-t border-outline-variant/30 animate-fade-up delay-400">
-            <p className="kicker-label text-on-surface-variant mb-4">
-              Share Your Impact
-            </p>
-            <div className="flex justify-center gap-4">
-              <Button
-                aria-label="Share on Facebook"
-                variant="outline"
-                size="icon"
-                className="w-12 h-12 rounded-md border border-outline-variant/30 bg-surface text-primary hover:bg-primary hover:text-white transition-colors"
-              >
-                <span className="material-symbols-outlined text-xl">share</span>
-              </Button>
-              <Button
-                aria-label="Share on Twitter"
-                variant="outline"
-                size="icon"
-                className="w-12 h-12 rounded-md border border-outline-variant/30 bg-surface text-primary hover:bg-primary hover:text-white transition-colors"
-              >
-                <span className="material-symbols-outlined text-xl">chat_bubble</span>
-              </Button>
-              <Button
-                aria-label="Copy Link"
-                variant="outline"
-                size="icon"
-                className="w-12 h-12 rounded-md border border-outline-variant/30 bg-surface text-primary hover:bg-primary hover:text-white transition-colors"
-              >
-                <span className="material-symbols-outlined text-xl">link</span>
-              </Button>
-            </div>
-          </div>
-        )}
+        {type === "donation" && isValidSession && !isPending && <ShareDonationLink />}
       </div>
     </main>
   );
