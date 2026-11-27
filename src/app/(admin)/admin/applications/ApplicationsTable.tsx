@@ -1,180 +1,186 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/shared/components/ui/Table";
+import { useState } from "react";
+import { DataTable, ColumnDef } from "@/shared/components/ui/DataTable";
 import { Button } from "@/shared/components/ui/Button";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/shared/components/ui/Dialog";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/shared/components/ui/Pagination";
 import { updateApplicationStatusAction } from "@/server/actions/apply.actions";
-import { toast } from "sonner";
+import { FilterBar } from "@/shared/components/admin/data/FilterBar";
+import { StatusBadge } from "@/shared/components/admin/data/StatusBadge";
+import { RowActions } from "@/shared/components/admin/ui/RowActions";
+import { useStatusChange } from "@/shared/hooks/useStatusChange";
+import { formatDate } from "@/shared/lib/format";
+import { statusLabel } from "@/shared/lib/status";
 import { Database } from "@/shared/types/supabase";
 
 type Application = Database["public"]["Tables"]["student_applications"]["Row"];
+type Status = Application["status"];
+
+const STATUSES: Status[] = ["pending", "reviewed", "accepted", "rejected"];
+const STATUS_OPTIONS = STATUSES.map((value) => ({ value, label: statusLabel(value) }));
+const nameOf = (app: Application) => `${app.first_name} ${app.last_name}`.trim();
 
 export function ApplicationsTable({
-  initialApplications,
-  currentPage = 1,
-  totalPages = 1,
+  applications,
+  count,
+  page,
+  pageSize,
+  isFiltered = false,
 }: {
-  initialApplications: Application[];
-  currentPage?: number;
-  totalPages?: number;
+  applications: Application[];
+  count: number;
+  page: number;
+  pageSize: number;
+  isFiltered?: boolean;
 }) {
-  const [applications, setApplications] = useState(initialApplications);
-  const [isPending, startTransition] = useTransition();
+  const status = useStatusChange<Application>((id, newStatus) =>
+    updateApplicationStatusAction({ id, newStatus: newStatus as Status }),
+  );
+  const [reading, setReading] = useState<Application | null>(null);
 
-  const handleStatusChange = (id: string, newStatus: Application["status"]) => {
-    startTransition(async () => {
-      const result = await updateApplicationStatusAction({ id, newStatus });
-      if (!result.success || result.error) {
-        toast.error(result.error || "Failed to update");
-      } else {
-        toast.success(`Application marked as ${newStatus}`);
-        setApplications((prev) =>
-          prev.map((app) => (app.id === id ? { ...app, status: newStatus } : app)),
+  const columns: ColumnDef<Application>[] = [
+    {
+      id: "applicant",
+      header: "Applicant",
+      cell: (app) => (
+        <div className="space-y-0.5">
+          <p className="font-semibold">{nameOf(app)}</p>
+          <p className="text-xs text-on-surface-variant">{app.email}</p>
+          {app.phone && <p className="text-xs text-on-surface-variant">{app.phone}</p>}
+        </div>
+      ),
+    },
+    { id: "education", header: "Education", cell: (app) => app.education_level },
+    {
+      id: "date",
+      header: "Applied",
+      sortKey: "created_at",
+      cell: (app) => formatDate(app.created_at),
+    },
+    {
+      id: "status",
+      header: "Status",
+      cell: (app) => <StatusBadge domain="application" value={status.statusOf(app)} />,
+    },
+    {
+      id: "actions",
+      header: <span className="sr-only">Actions</span>,
+      align: "right",
+      enableHiding: false,
+      cell: (app) => {
+        const current = status.statusOf(app);
+        return (
+          <RowActions
+            name={nameOf(app)}
+            disabled={status.pendingId === app.id}
+            primary={{
+              label: "Read essay",
+              onClick: () => setReading(app),
+              ariaLabel: `Read essay by ${nameOf(app)}`,
+            }}
+            groups={[
+              {
+                label: "Set status",
+                items: STATUSES.map((value) => ({
+                  label: statusLabel(value),
+                  checked: value === current,
+                  onSelect: () => status.change(app, value),
+                })),
+              },
+            ]}
+          />
         );
-      }
-    });
+      },
+    },
+  ];
+
+  const decide = (next: Status, message: string) => {
+    if (!reading) return;
+    void status.change(reading, next, message);
+    setReading(null);
   };
 
   return (
-    <div className="p-6">
-      {applications.length === 0 ? (
-        <div className="text-center p-8 text-on-surface-variant bg-surface-container/30 rounded-md">
-          No applications found.
-        </div>
-      ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Date</TableHead>
-              <TableHead>Applicant</TableHead>
-              <TableHead>Education</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {applications.map((app) => (
-              <TableRow key={app.id}>
-                <TableCell className="font-medium">
-                  {new Date(app.created_at).toLocaleDateString()}
-                </TableCell>
-                <TableCell>
-                  <p className="font-bold">
-                    {app.first_name} {app.last_name}
-                  </p>
-                  <p className="text-xs text-on-surface-variant">{app.email}</p>
-                  <p className="text-xs text-on-surface-variant">{app.phone}</p>
-                </TableCell>
-                <TableCell>{app.education_level}</TableCell>
-                <TableCell>
-                  <span
-                    className={`inline-block px-2 py-1 rounded-md text-xs font-bold ${
-                      app.status === "accepted"
-                        ? "bg-secondary-container text-on-secondary-container"
-                        : app.status === "rejected"
-                          ? "bg-error-container text-on-error-container"
-                          : app.status === "reviewed"
-                            ? "bg-tertiary-container text-on-tertiary-container"
-                            : "bg-surface-variant text-on-surface-variant"
-                    }`}
-                  >
-                    {app.status.toUpperCase()}
-                  </span>
-                </TableCell>
-                <TableCell className="text-right">
-                  <div className="flex justify-end gap-2">
-                    <Dialog>
-                      <DialogTrigger asChild>
-                        <Button variant="outline" size="sm">
-                          Read Essay
-                        </Button>
-                      </DialogTrigger>
-                      <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
-                        <DialogHeader>
-                          <DialogTitle>
-                            Essay by {app.first_name} {app.last_name}
-                          </DialogTitle>
-                          <DialogDescription>{app.email}</DialogDescription>
-                        </DialogHeader>
-                        <div className="mt-4 text-sm text-on-surface whitespace-pre-wrap leading-relaxed">
-                          {app.essay}
-                        </div>
-                      </DialogContent>
-                    </Dialog>
-                    <select
-                      className="text-sm border border-surface-variant rounded-md px-2 py-1 bg-surface disabled:opacity-50"
-                      value={app.status}
-                      disabled={isPending}
-                      onChange={(e) =>
-                        handleStatusChange(app.id, e.target.value as Application["status"])
-                      }
-                    >
-                      <option value="pending">Pending</option>
-                      <option value="reviewed">Reviewed</option>
-                      <option value="accepted">Accepted</option>
-                      <option value="rejected">Rejected</option>
-                    </select>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      )}
+    <>
+      <DataTable
+        label="Applications"
+        noun="applications"
+        columns={columns}
+        data={applications}
+        keyExtractor={(app) => app.id}
+        count={count}
+        page={page}
+        pageSize={pageSize}
+        isFiltered={isFiltered}
+        onRowClick={setReading}
+        rowClassName={status.rowClassName}
+        toolbar={
+          <FilterBar
+            bare
+            searchLabel="Search applications"
+            searchPlaceholder="Search by name or email"
+            filters={[
+              {
+                param: "status",
+                label: "Application status",
+                allLabel: "All statuses",
+                options: STATUS_OPTIONS,
+              },
+            ]}
+          />
+        }
+        empty={{ title: "No applications yet." }}
+        noResults={{ title: "No applications match these filters." }}
+      />
 
-      {totalPages > 1 && (
-        <div className="mt-6 border-t border-surface-variant pt-4">
-          <Pagination>
-            <PaginationContent>
-              <PaginationItem>
-                <PaginationPrevious
-                  href={currentPage > 1 ? `/admin/applications?page=${currentPage - 1}` : "#"}
-                  aria-disabled={currentPage <= 1}
-                  className={currentPage <= 1 ? "pointer-events-none opacity-50" : ""}
-                />
-              </PaginationItem>
-
-              <PaginationItem>
-                <span className="text-sm text-on-surface-variant px-4">
-                  Page {currentPage} of {totalPages}
-                </span>
-              </PaginationItem>
-
-              <PaginationItem>
-                <PaginationNext
-                  href={
-                    currentPage < totalPages ? `/admin/applications?page=${currentPage + 1}` : "#"
-                  }
-                  aria-disabled={currentPage >= totalPages}
-                  className={currentPage >= totalPages ? "pointer-events-none opacity-50" : ""}
-                />
-              </PaginationItem>
-            </PaginationContent>
-          </Pagination>
-        </div>
-      )}
-    </div>
+      <Dialog open={!!reading} onOpenChange={(open) => !open && setReading(null)}>
+        <DialogContent size="lg">
+          {reading && (
+            <>
+              <DialogHeader>
+                <DialogTitle>Essay by {nameOf(reading)}</DialogTitle>
+                <DialogDescription>
+                  {reading.education_level}, applied {formatDate(reading.created_at)}
+                </DialogDescription>
+              </DialogHeader>
+              <DialogBody>
+                <p className="max-w-prose whitespace-pre-wrap leading-relaxed">{reading.essay}</p>
+              </DialogBody>
+              <DialogFooter>
+                <Button
+                  size="md"
+                  variant="danger-outline"
+                  onClick={() => decide("rejected", "Application rejected")}
+                >
+                  Reject
+                </Button>
+                <Button
+                  size="md"
+                  variant="neutral"
+                  onClick={() => decide("reviewed", "Marked as reviewed")}
+                >
+                  Mark as reviewed
+                </Button>
+                <Button
+                  size="md"
+                  variant="primary"
+                  onClick={() => decide("accepted", "Application accepted")}
+                >
+                  Accept
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

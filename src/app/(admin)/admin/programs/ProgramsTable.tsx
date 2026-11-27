@@ -1,14 +1,18 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { useRouter, useSearchParams } from "next/navigation";
-import { Button } from "@/shared/components/ui/Button";
 import { DataTable, ColumnDef } from "@/shared/components/ui/DataTable";
 import { deleteProgramAction } from "@/server/actions/program.actions";
 import { ProgramFormModal } from "./ProgramFormModal";
 import { ConfirmationDialog } from "@/shared/components/admin/feedback/ConfirmationDialog";
 import { FilterBar } from "@/shared/components/admin/data/FilterBar";
+import { StatusBadge } from "@/shared/components/admin/data/StatusBadge";
+import { RowActions } from "@/shared/components/admin/ui/RowActions";
+import { AddRecordButton } from "@/shared/components/admin/ui/AddRecordButton";
+import { useCreateParam } from "@/shared/hooks/useUrlParams";
+import { formatCount, formatDate } from "@/shared/lib/format";
 
 interface Program {
   id: string;
@@ -23,189 +27,151 @@ interface Program {
   created_at: string;
 }
 
+const STATUS_OPTIONS = ["Upcoming", "Active", "Completed", "Archived"].map((value) => ({
+  value,
+  label: value,
+}));
+
 export function ProgramsTable({
   initialData,
   count,
   page,
+  pageSize,
+  isFiltered = false,
 }: {
   initialData: Program[];
   count?: number | null;
   page?: number;
+  pageSize?: number;
+  isFiltered?: boolean;
 }) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const currentSearch = searchParams.get("search") || "";
-  const [searchTerm, setSearchTerm] = useState(currentSearch);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      if (searchTerm !== currentSearch) {
-        const params = new URLSearchParams(searchParams);
-        if (searchTerm) params.set("search", searchTerm);
-        else params.delete("search");
-        params.delete("page");
-        router.push(`?${params.toString()}`);
-      }
-    }, 400);
-    return () => clearTimeout(timer);
-  }, [searchTerm, currentSearch, searchParams, router]);
-
-  const [data, setData] = useState<Program[]>(initialData);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedProgram, setSelectedProgram] = useState<Program | null>(null);
-
-  const [deleteDialog, setDeleteDialog] = useState<{ isOpen: boolean; programId: string | null }>({
-    isOpen: false,
-    programId: null,
-  });
+  const create = useCreateParam();
+  const [editing, setEditing] = useState<Program | null>(null);
+  const [deleting, setDeleting] = useState<Program | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const confirmDelete = (programId: string) => setDeleteDialog({ isOpen: true, programId });
-  const closeDeleteDialog = () => setDeleteDialog({ isOpen: false, programId: null });
-
   const handleDelete = async () => {
-    if (!deleteDialog.programId) return;
+    if (!deleting) return;
     setIsDeleting(true);
-    const result = await deleteProgramAction({ id: deleteDialog.programId });
-    if (result.success) {
-      toast.success("Program deleted successfully");
-      setData((prev) => prev.filter((p) => p.id !== deleteDialog.programId));
-      closeDeleteDialog();
-    } else {
-      toast.error("Failed to delete program: " + result.error);
+    try {
+      const result = await deleteProgramAction({ id: deleting.id });
+      if (!result.success) {
+        toast.error(
+          result.error || "Couldn't delete this program. Refresh the page and try again.",
+        );
+        return;
+      }
+      toast.success("Program deleted");
+      setDeleting(null);
+      router.refresh();
+    } catch {
+      toast.error("Couldn't delete this program. Check your connection and try again.");
+    } finally {
+      setIsDeleting(false);
     }
-    setIsDeleting(false);
-  };
-
-  const openEditModal = (program: Program) => {
-    setSelectedProgram(program);
-    setIsModalOpen(true);
-  };
-
-  const openCreateModal = () => {
-    setSelectedProgram(null);
-    setIsModalOpen(true);
   };
 
   const columns: ColumnDef<Program>[] = [
     {
       id: "title",
-      header: "Title",
-      accessorKey: "title",
-      cell: (row) => <span className="font-bold">{row.title}</span>,
+      header: "Program",
+      cell: (row) => <span className="font-semibold">{row.title}</span>,
     },
-    {
-      id: "category",
-      header: "Category",
-      accessorKey: "category",
-      cell: (row) => <span className="capitalize">{row.category}</span>,
-    },
+    { id: "category", header: "Category", cell: (row) => row.category },
     {
       id: "status",
       header: "Status",
-      accessorKey: "status",
-      cell: (row) => {
-        const colors = {
-          Upcoming: "bg-secondary-container text-on-secondary-container",
-          Active: "bg-primary-container text-on-primary-container",
-          Completed: "bg-surface-variant text-on-surface-variant",
-          Archived: "bg-surface-variant text-on-surface-variant",
-        };
-        return (
-          <span className={`px-2 py-1 text-xs font-bold rounded-full ${colors[row.status]}`}>
-            {row.status.toUpperCase()}
-          </span>
-        );
-      },
+      cell: (row) => <StatusBadge domain="program" value={row.status} />,
     },
     {
       id: "start_date",
-      header: "Start Date",
-      accessorKey: "start_date",
-      cell: (row) => (
-        <span className="text-on-surface-variant">
-          {row.start_date ? new Date(row.start_date).toLocaleDateString() : "—"}
-        </span>
-      ),
+      header: "Starts",
+      cell: (row) =>
+        row.start_date ? (
+          formatDate(row.start_date)
+        ) : (
+          <span className="text-on-surface-variant">—</span>
+        ),
     },
     {
       id: "beneficiaries",
-      header: "Beneficiaries",
-      accessorKey: "beneficiaries_count",
+      header: "People reached",
+      align: "right",
+      cell: (row) => formatCount(row.beneficiaries_count),
     },
     {
       id: "actions",
-      header: <div className="text-right">Actions</div>,
+      header: <span className="sr-only">Actions</span>,
+      align: "right",
       enableHiding: false,
       cell: (row) => (
-        <div className="flex justify-end gap-2">
-          <button
-            onClick={() => openEditModal(row)}
-            className="p-2 text-on-surface-variant hover:text-primary hover:bg-primary/10 rounded-full transition-colors flex items-center justify-center"
-            title="Edit Program"
-          >
-            <span className="material-symbols-outlined text-lg">edit</span>
-          </button>
-          <button
-            onClick={() => confirmDelete(row.id)}
-            disabled={isDeleting && deleteDialog.programId === row.id}
-            className="p-2 text-on-surface-variant hover:text-error hover:bg-error-container/50 rounded-full transition-colors flex items-center justify-center disabled:opacity-50"
-            title="Delete Program"
-          >
-            <span className="material-symbols-outlined text-lg">delete</span>
-          </button>
-        </div>
+        <RowActions
+          name={row.title}
+          primary={{
+            label: "Edit",
+            onClick: () => setEditing(row),
+            ariaLabel: `Edit ${row.title}`,
+          }}
+          items={[{ label: "Delete program", tone: "danger", onSelect: () => setDeleting(row) }]}
+        />
       ),
     },
   ];
 
-  return (
-    <div className="space-y-4">
-      <FilterBar
-        searchValue={searchTerm}
-        onSearchChange={setSearchTerm}
-        searchPlaceholder="Search programs..."
-      >
-        <Button
-          variant="default"
-          onClick={openCreateModal}
-          className="shadow-md flex items-center gap-2 hover:scale-105 transition-transform"
-        >
-          <span className="material-symbols-outlined text-xl">add</span>
-          Add Program
-        </Button>
-      </FilterBar>
+  const formOpen = create.isOpen || !!editing;
 
+  return (
+    <>
       <DataTable
+        label="Programs"
+        noun="programs"
         columns={columns}
-        data={data}
+        data={initialData}
         keyExtractor={(row) => row.id}
         count={count}
         page={page}
-        emptyMessage="No programs found."
+        pageSize={pageSize}
+        isFiltered={isFiltered}
+        onRowClick={setEditing}
+        toolbar={
+          <FilterBar
+            bare
+            searchLabel="Search programs"
+            searchPlaceholder="Search by program title"
+            filters={[
+              {
+                param: "status",
+                label: "Program status",
+                allLabel: "All statuses",
+                options: STATUS_OPTIONS,
+              },
+            ]}
+          />
+        }
+        empty={{ title: "No programs yet.", action: <AddRecordButton label="Add program" /> }}
+        noResults={{ title: "No programs match these filters." }}
       />
 
-      {isModalOpen && (
+      {formOpen && (
         <ProgramFormModal
-          initialData={selectedProgram}
-          onClose={() => setIsModalOpen(false)}
-          onSuccess={() => {
-            setIsModalOpen(false);
-            window.location.reload();
-          }}
+          key={editing?.id ?? "new"}
+          initialData={editing}
+          onClose={() => (editing ? setEditing(null) : create.close())}
         />
       )}
 
       <ConfirmationDialog
-        isOpen={deleteDialog.isOpen}
-        onClose={closeDeleteDialog}
+        isOpen={!!deleting}
+        onClose={() => setDeleting(null)}
         onConfirm={handleDelete}
-        title="Delete Program"
-        description="Are you sure you want to permanently delete this program? This action cannot be undone."
-        confirmText="Delete"
-        isDestructive={true}
+        title={`Delete ${deleting?.title ?? "this program"}?`}
+        description="The program is removed from the website and from staff records. This can't be undone."
+        confirmText="Delete program"
+        pendingText="Deleting…"
+        isDestructive
         isLoading={isDeleting}
       />
-    </div>
+    </>
   );
 }

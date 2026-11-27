@@ -1,12 +1,23 @@
 "use client";
 
-import { useState, useTransition, useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { Button } from "@/shared/components/ui/Button";
+import { useState } from "react";
 import { DataTable, ColumnDef } from "@/shared/components/ui/DataTable";
 import { updateInquiryStatusAction } from "@/server/actions/inquiry.actions";
-import { toast } from "sonner";
 import { FilterBar } from "@/shared/components/admin/data/FilterBar";
+import { StatusBadge } from "@/shared/components/admin/data/StatusBadge";
+import { RowActions } from "@/shared/components/admin/ui/RowActions";
+import { useStatusChange } from "@/shared/hooks/useStatusChange";
+import { Button } from "@/shared/components/ui/Button";
+import {
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/shared/components/ui/Dialog";
+import { formatDate, formatDateTime, sentenceCase as sentence } from "@/shared/lib/format";
 
 interface Inquiry {
   id: string;
@@ -19,153 +30,174 @@ interface Inquiry {
   created_at: string;
 }
 
+type Status = Inquiry["status"];
+const STATUSES: Status[] = ["Pending", "Reviewed", "Contacted", "Closed"];
+const STATUS_OPTIONS = STATUSES.map((value) => ({ value, label: value }));
+const NEXT: Partial<Record<Status, { status: Status; label: string }>> = {
+  Pending: { status: "Reviewed", label: "Mark as reviewed" },
+  Reviewed: { status: "Contacted", label: "Mark as contacted" },
+  Contacted: { status: "Closed", label: "Mark as closed" },
+};
+
+const nameOf = (row: Inquiry) => `${row.first_name} ${row.last_name}`.trim();
+
 export function InquiriesTable({
   initialData,
   count,
   page,
+  pageSize,
+  isFiltered = false,
 }: {
   initialData: Inquiry[];
   count?: number | null;
   page?: number;
+  pageSize?: number;
+  isFiltered?: boolean;
 }) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const currentSearch = searchParams.get("search") || "";
-  const [searchTerm, setSearchTerm] = useState(currentSearch);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      if (searchTerm !== currentSearch) {
-        const params = new URLSearchParams(searchParams);
-        if (searchTerm) params.set("search", searchTerm);
-        else params.delete("search");
-        params.delete("page");
-        router.push(`?${params.toString()}`);
-      }
-    }, 400);
-    return () => clearTimeout(timer);
-  }, [searchTerm, currentSearch, searchParams, router]);
-
-  const [data, setData] = useState<Inquiry[]>(initialData);
-  const [isPending, startTransition] = useTransition();
-
-  const handleStatusChange = (id: string, newStatus: Inquiry["status"]) => {
-    startTransition(async () => {
-      const result = await updateInquiryStatusAction({ id, status: newStatus });
-      if (!result.success || result.error) {
-        toast.error(result.error || "Failed to update");
-      } else {
-        setData((prev) => prev.map((v) => (v.id === id ? { ...v, status: newStatus } : v)));
-        toast.success(`Inquiry marked as ${newStatus}`);
-      }
-    });
-  };
+  const status = useStatusChange<Inquiry>((id, next) =>
+    updateInquiryStatusAction({ id, status: next as Status }),
+  );
+  const [reading, setReading] = useState<Inquiry | null>(null);
+  const readingNext = reading ? NEXT[status.statusOf(reading) as Status] : undefined;
 
   const columns: ColumnDef<Inquiry>[] = [
     {
       id: "name",
       header: "Name",
-      accessorKey: "first_name",
-      cell: (row) => `${row.first_name} ${row.last_name}`,
+      cell: (row) => (
+        <div className="space-y-0.5">
+          <p className="font-semibold">{nameOf(row)}</p>
+          <p className="text-xs text-on-surface-variant">{row.email}</p>
+        </div>
+      ),
     },
-    {
-      id: "email",
-      header: "Email",
-      accessorKey: "email",
-    },
-    {
-      id: "interest",
-      header: "Interest",
-      accessorKey: "interest",
-      cell: (row) => <span className="capitalize">{row.interest}</span>,
-    },
+    { id: "interest", header: "Interested in", cell: (row) => sentence(row.interest) },
     {
       id: "message",
       header: "Message",
-      accessorKey: "message",
-      cell: (row) => {
-        if (!row.message) return <span className="text-on-surface-variant italic">No message</span>;
-        const isLong = row.message.length > 50;
-        return (
-          <div className="max-w-[200px]" title={row.message}>
-            {isLong ? `${row.message.substring(0, 50)}...` : row.message}
-          </div>
-        );
-      },
+      cell: (row) =>
+        row.message ? (
+          <p className="line-clamp-2 max-w-[18rem]">{row.message}</p>
+        ) : (
+          <span className="text-on-surface-variant">No message</span>
+        ),
     },
-    {
-      id: "submitted",
-      header: "Submitted",
-      accessorKey: "created_at",
-      cell: (row) => new Date(row.created_at).toLocaleDateString(),
-    },
+    { id: "submitted", header: "Sent", cell: (row) => formatDate(row.created_at) },
     {
       id: "status",
       header: "Status",
-      accessorKey: "status",
-      cell: (row) => {
-        const colors = {
-          Pending: "bg-tertiary-container text-on-tertiary-container",
-          Reviewed: "bg-secondary-container text-on-secondary-container",
-          Contacted: "bg-primary-container text-on-primary-container",
-          Closed: "bg-surface-variant text-on-surface-variant",
-        };
-        return (
-          <span
-            className={`px-2 py-1 text-xs font-bold rounded-full ${colors[row.status] || "bg-surface-variant text-on-surface-variant"}`}
-          >
-            {row.status.toUpperCase()}
-          </span>
-        );
-      },
+      cell: (row) => <StatusBadge domain="inquiry" value={status.statusOf(row)} />,
     },
     {
       id: "actions",
-      header: <div className="text-right">Actions</div>,
-      accessorKey: "id",
+      header: <span className="sr-only">Actions</span>,
+      align: "right",
       enableHiding: false,
-      cell: (row) => (
-        <div className="flex justify-end gap-2">
-          {row.status === "Pending" && (
-            <Button
-              variant="default"
-              size="sm"
-              onClick={() => handleStatusChange(row.id, "Reviewed")}
-              disabled={isPending}
-            >
-              Mark Reviewed
-            </Button>
-          )}
-          {row.status === "Reviewed" && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => handleStatusChange(row.id, "Contacted")}
-              disabled={isPending}
-            >
-              Mark Contacted
-            </Button>
-          )}
-        </div>
-      ),
+      cell: (row) => {
+        const current = status.statusOf(row);
+        return (
+          <RowActions
+            name={nameOf(row)}
+            disabled={status.pendingId === row.id}
+            primary={{
+              label: "Read",
+              onClick: () => setReading(row),
+              ariaLabel: `Read message from ${nameOf(row)}`,
+            }}
+            groups={[
+              {
+                label: "Set status",
+                items: STATUSES.map((value) => ({
+                  label: value,
+                  checked: value === current,
+                  onSelect: () => status.change(row, value),
+                })),
+              },
+            ]}
+          />
+        );
+      },
     },
   ];
 
   return (
-    <div className="space-y-4">
-      <FilterBar
-        searchValue={searchTerm}
-        onSearchChange={setSearchTerm}
-        searchPlaceholder="Search inquiries..."
-      />
+    <>
       <DataTable
+        label="Inquiries"
+        noun="inquiries"
         columns={columns}
-        data={data}
+        data={initialData}
         keyExtractor={(row) => row.id}
         count={count}
         page={page}
-        emptyMessage="No inquiries found."
+        pageSize={pageSize}
+        isFiltered={isFiltered}
+        onRowClick={setReading}
+        rowClassName={status.rowClassName}
+        toolbar={
+          <FilterBar
+            bare
+            searchLabel="Search inquiries"
+            searchPlaceholder="Search by name or email"
+            filters={[
+              {
+                param: "status",
+                label: "Inquiry status",
+                allLabel: "All statuses",
+                options: STATUS_OPTIONS,
+              },
+            ]}
+          />
+        }
+        empty={{ title: "No inquiries yet." }}
+        noResults={{ title: "No inquiries match these filters." }}
       />
-    </div>
+
+      <Dialog open={!!reading} onOpenChange={(open) => !open && setReading(null)}>
+        <DialogContent size="md">
+          {reading && (
+            <>
+              <DialogHeader>
+                <DialogTitle>Message from {nameOf(reading)}</DialogTitle>
+                <DialogDescription>
+                  Sent {formatDateTime(reading.created_at)} from {reading.email}
+                </DialogDescription>
+              </DialogHeader>
+              <DialogBody className="space-y-4">
+                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
+                  <dt className="text-on-surface-variant">Interested in</dt>
+                  <dd>{sentence(reading.interest)}</dd>
+                  <dt className="text-on-surface-variant">Status</dt>
+                  <dd>
+                    <StatusBadge domain="inquiry" value={status.statusOf(reading)} />
+                  </dd>
+                </dl>
+                <p className="max-w-prose whitespace-pre-wrap leading-relaxed">
+                  {reading.message || "No message was written."}
+                </p>
+              </DialogBody>
+              <DialogFooter>
+                <Button asChild size="md" variant="neutral">
+                  <a href={`mailto:${reading.email}`}>Reply by email</a>
+                </Button>
+                {readingNext && (
+                  <Button
+                    size="md"
+                    variant="primary"
+                    disabled={status.pendingId === reading.id}
+                    onClick={() => {
+                      void status.change(reading, readingNext.status);
+                      setReading(null);
+                    }}
+                  >
+                    {readingNext.label}
+                  </Button>
+                )}
+              </DialogFooter>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

@@ -3,8 +3,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AdminSidebar } from "./AdminSidebar";
 import { AdminHeader } from "./AdminHeader";
+import type { AttentionCounts } from "./nav";
 
-export function AdminLayoutClient({ children, role }: { children: React.ReactNode; role: string }) {
+export function AdminLayoutClient({
+  children,
+  role,
+  email,
+  counts,
+}: {
+  children: React.ReactNode;
+  role: string;
+  email: string | null;
+  counts: AttentionCounts | null;
+}) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -23,12 +34,18 @@ export function AdminLayoutClient({ children, role }: { children: React.ReactNod
   }, []);
 
   return (
-    <div className="flex min-h-screen bg-surface-container-low font-body-md text-body-md">
-      <AdminSidebar role={role} isOpen={isSidebarOpen} onClose={closeSidebar} />
+    <div className="flex min-h-screen bg-surface-container-low font-body-md text-sm text-on-surface">
+      <AdminSidebar
+        role={role}
+        email={email}
+        counts={counts}
+        isOpen={isSidebarOpen}
+        onClose={closeSidebar}
+      />
 
       <div
         inert={isSidebarOpen}
-        className="flex-1 flex flex-col min-h-screen w-full lg:ml-72 lg:w-[calc(100%-18rem)] transition-colors duration-150"
+        className="flex min-h-screen w-full flex-1 flex-col lg:ml-72 lg:w-[calc(100%-18rem)]"
       >
         <AdminHeader
           sidebarTriggerRef={triggerRef}
@@ -38,7 +55,7 @@ export function AdminLayoutClient({ children, role }: { children: React.ReactNod
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 flex flex-col overflow-x-hidden max-w-full"
+          className="flex max-w-full flex-1 flex-col overflow-x-hidden focus:outline-none"
         >
           {children}
         </main>

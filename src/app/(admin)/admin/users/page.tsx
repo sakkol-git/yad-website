@@ -1,59 +1,43 @@
-import { parsePage } from "@/lib/query";
+import { currentHref, parsePage, parsePageSize } from "@/lib/query";
 import { requireAdminPage } from "@/server/permissions/page-guards";
-import { CreateUserButton } from "@/features/Entities/users/components/CreateUserButton";
 import { getUsers } from "@/server/actions/user.actions";
 import { UsersTable } from "@/features/Entities/users/components/UsersTable";
-import { Suspense } from "react";
 import { AdminPageLayout } from "@/shared/components/admin/layout/AdminPageLayout";
 import { AdminPageHeader } from "@/shared/components/admin/layout/AdminPageHeader";
-import { StatCard } from "@/shared/components/admin/data/StatCard";
-import { StatsGrid } from "@/shared/components/admin/data/StatsGrid";
+import { AddRecordButton } from "@/shared/components/admin/ui/AddRecordButton";
+import { LoadError } from "@/shared/components/admin/feedback/LoadError";
 
-export const metadata = {
-  title: "User Management - YAD Admin",
-};
+export const metadata = { title: "Users" };
 
 export default async function UsersPage(props: {
-  searchParams: Promise<{ page?: string; search?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   await requireAdminPage();
   const searchParams = await props.searchParams;
   const page = parsePage(searchParams.page);
-  const search = searchParams.search;
+  const size = parsePageSize(searchParams.size);
+  const search = typeof searchParams.search === "string" ? searchParams.search : undefined;
 
-  const result = await getUsers({ page, limit: 10, search });
-
-  if (!result.success || !result.data) {
-    return <div className="p-8 text-center text-error">Failed to load users: {result.error}</div>;
-  }
-
-  const { data: users, count, adminsCount } = result.data;
-
-  const headerActions = <CreateUserButton />;
+  const result = await getUsers({ page, limit: size, search });
 
   return (
     <AdminPageLayout>
       <AdminPageHeader
-        title="User Management"
-        description="Manage system users, their roles, and access permissions."
-        actions={headerActions}
+        title="Users"
+        description="Accounts that can sign in, and what each one can reach."
+        actions={<AddRecordButton label="Add user" />}
       />
-
-      <StatsGrid>
-        <StatCard title="Total Users" value={count || 0} icon="group" colorVariant="primary" />
-        <StatCard
-          title="Admins"
-          value={adminsCount || 0}
-          icon="admin_panel_settings"
-          colorVariant="secondary"
+      {result.success && result.data ? (
+        <UsersTable
+          users={result.data.data}
+          count={result.data.count}
+          page={page}
+          pageSize={size}
+          isFiltered={!!search}
         />
-      </StatsGrid>
-
-      <Suspense
-        fallback={<div className="p-8 text-center text-on-surface-variant">Loading users...</div>}
-      >
-        <UsersTable users={users} count={count} page={page} />
-      </Suspense>
+      ) : (
+        <LoadError what="Users" retryHref={currentHref("/admin/users", searchParams)} />
+      )}
     </AdminPageLayout>
   );
 }

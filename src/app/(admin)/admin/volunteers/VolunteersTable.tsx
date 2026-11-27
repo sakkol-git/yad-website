@@ -1,12 +1,14 @@
 "use client";
 
-import { useState, useTransition, useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { Button } from "@/shared/components/ui/Button";
+import { useState } from "react";
 import { DataTable, ColumnDef } from "@/shared/components/ui/DataTable";
 import { updateVolunteerStatusAction } from "@/server/actions/volunteer.actions";
-import { toast } from "sonner";
 import { FilterBar } from "@/shared/components/admin/data/FilterBar";
+import { StatusBadge } from "@/shared/components/admin/data/StatusBadge";
+import { RowActions } from "@/shared/components/admin/ui/RowActions";
+import { ConfirmationDialog } from "@/shared/components/admin/feedback/ConfirmationDialog";
+import { useStatusChange } from "@/shared/hooks/useStatusChange";
+import { formatDate } from "@/shared/lib/format";
 
 interface Volunteer {
   id: string;
@@ -18,142 +20,129 @@ interface Volunteer {
   createdAt: string;
 }
 
+type Status = Volunteer["status"];
+const STATUSES: Status[] = ["Pending", "Approved", "Rejected", "Completed"];
+const STATUS_OPTIONS = STATUSES.map((value) => ({ value, label: value }));
+
 export function VolunteersTable({
   initialData,
   count,
   page,
+  pageSize,
+  isFiltered = false,
 }: {
   initialData: Volunteer[];
   count?: number | null;
   page?: number;
+  pageSize?: number;
+  isFiltered?: boolean;
 }) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const currentSearch = searchParams.get("search") || "";
-  const [searchTerm, setSearchTerm] = useState(currentSearch);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      if (searchTerm !== currentSearch) {
-        const params = new URLSearchParams(searchParams);
-        if (searchTerm) params.set("search", searchTerm);
-        else params.delete("search");
-        params.delete("page");
-        router.push(`?${params.toString()}`);
-      }
-    }, 400);
-    return () => clearTimeout(timer);
-  }, [searchTerm, currentSearch, searchParams, router]);
-
-  const [data, setData] = useState<Volunteer[]>(initialData);
-  const [isPending, startTransition] = useTransition();
-
-  const handleStatusChange = (id: string, newStatus: Volunteer["status"]) => {
-    startTransition(async () => {
-      const result = await updateVolunteerStatusAction({ id, newStatus });
-      if (!result.success || result.error) {
-        toast.error(result.error || "Failed to update");
-      } else {
-        setData((prev) => prev.map((v) => (v.id === id ? { ...v, status: newStatus } : v)));
-        toast.success(`Volunteer status updated to ${newStatus}`);
-      }
-    });
-  };
+  const status = useStatusChange<Volunteer>((id, newStatus) =>
+    updateVolunteerStatusAction({ id, newStatus: newStatus as Status }),
+  );
+  const [declining, setDeclining] = useState<Volunteer | null>(null);
 
   const columns: ColumnDef<Volunteer>[] = [
     {
       id: "applicant",
-      header: "Applicant",
-      accessorKey: "userEmail",
+      header: "Volunteer",
+      cell: (row) => <span className="font-semibold">{row.userEmail}</span>,
     },
-    {
-      id: "event",
-      header: "Event",
-      accessorKey: "eventTitle",
-    },
-    {
-      id: "applied_on",
-      header: "Applied On",
-      accessorKey: "createdAt",
-      cell: (row) => new Date(row.createdAt).toLocaleDateString(),
-    },
+    { id: "event", header: "Event", accessorKey: "eventTitle" },
+    { id: "applied_on", header: "Asked on", cell: (row) => formatDate(row.createdAt) },
     {
       id: "status",
       header: "Status",
-      accessorKey: "status",
-      cell: (row) => {
-        const colors = {
-          Pending: "bg-tertiary-container text-on-tertiary-container",
-          Approved: "bg-primary-container text-on-primary-container",
-          Rejected: "bg-error-container text-error",
-          Completed: "bg-surface-variant text-on-surface-variant",
-        };
-        return (
-          <span className={`px-2 py-1 text-xs font-bold rounded-full ${colors[row.status]}`}>
-            {row.status}
-          </span>
-        );
-      },
+      cell: (row) => <StatusBadge domain="volunteer" value={status.statusOf(row)} />,
     },
     {
       id: "actions",
-      header: <div className="text-right">Actions</div>,
-      accessorKey: "id",
+      header: <span className="sr-only">Actions</span>,
+      align: "right",
       enableHiding: false,
-      cell: (row) => (
-        <div className="flex justify-end gap-2">
-          {row.status === "Pending" && (
-            <>
-              <Button
-                variant="default"
-                size="sm"
-                onClick={() => handleStatusChange(row.id, "Approved")}
-                disabled={isPending}
-              >
-                Approve
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handleStatusChange(row.id, "Rejected")}
-                disabled={isPending}
-                className="text-error border-error/50 hover:bg-error/10"
-              >
-                Reject
-              </Button>
-            </>
-          )}
-          {row.status === "Approved" && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => handleStatusChange(row.id, "Completed")}
-              disabled={isPending}
-            >
-              Mark Completed
-            </Button>
-          )}
-        </div>
-      ),
+      cell: (row) => {
+        const current = status.statusOf(row);
+        const busy = status.pendingId === row.id;
+        const primary =
+          current === "Pending"
+            ? {
+                label: "Approve",
+                onClick: () => status.change(row, "Approved", "Request approved"),
+              }
+            : current === "Approved"
+              ? { label: "Mark as completed", onClick: () => status.change(row, "Completed") }
+              : undefined;
+        return (
+          <RowActions
+            name={row.userEmail}
+            disabled={busy}
+            primary={primary}
+            items={
+              current === "Pending"
+                ? [{ label: "Decline request", tone: "danger", onSelect: () => setDeclining(row) }]
+                : []
+            }
+            groups={[
+              {
+                label: "Set status",
+                items: STATUSES.map((value) => ({
+                  label: value,
+                  checked: value === current,
+                  onSelect: () =>
+                    value === "Rejected" ? setDeclining(row) : status.change(row, value),
+                })),
+              },
+            ]}
+          />
+        );
+      },
     },
   ];
 
   return (
-    <div className="space-y-4">
-      <FilterBar
-        searchValue={searchTerm}
-        onSearchChange={setSearchTerm}
-        searchPlaceholder="Search volunteers..."
-      />
-
+    <>
       <DataTable
+        label="Volunteer requests"
+        noun="requests"
         columns={columns}
-        data={data}
+        data={initialData}
         keyExtractor={(row) => row.id}
         count={count}
         page={page}
-        emptyMessage="No volunteers found."
+        pageSize={pageSize}
+        isFiltered={isFiltered}
+        rowClassName={status.rowClassName}
+        toolbar={
+          <FilterBar
+            bare
+            searchLabel="Search volunteer requests"
+            searchPlaceholder="Search by email or event"
+            filters={[
+              {
+                param: "status",
+                label: "Request status",
+                allLabel: "All statuses",
+                options: STATUS_OPTIONS,
+              },
+            ]}
+          />
+        }
+        empty={{ title: "No volunteer requests yet." }}
+        noResults={{ title: "No volunteer requests match these filters." }}
       />
-    </div>
+
+      <ConfirmationDialog
+        isOpen={!!declining}
+        onClose={() => setDeclining(null)}
+        onConfirm={() => {
+          if (declining) void status.change(declining, "Rejected", "Request declined");
+          setDeclining(null);
+        }}
+        title={`Decline ${declining?.userEmail ?? "this request"}?`}
+        description={`The request to volunteer at ${declining?.eventTitle ?? "this event"} is marked as rejected.`}
+        confirmText="Decline request"
+        isDestructive
+      />
+    </>
   );
 }

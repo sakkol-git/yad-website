@@ -22,8 +22,13 @@ export const getEventStats = createSafeAction(
 
 export const getEvents = createSafeAction(
   { schema: getEventsSchema, role: "manager" },
-  async ({ page, limit, search }, { sessionClient }) => {
-    const { data, count } = await eventsService.getEvents(sessionClient, { page, limit, search });
+  async ({ page, limit, search, status }, { sessionClient }) => {
+    const { data, count } = await eventsService.getEvents(sessionClient, {
+      page,
+      limit,
+      search,
+      status,
+    });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return { data: data as any[], count };
   },

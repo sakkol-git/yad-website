@@ -1,13 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil, Trash2 } from "lucide-react";
-import { ConfirmationDialog } from "@/shared/components/admin/feedback/ConfirmationDialog";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Button } from "@/shared/components/ui/Button";
+import { ConfirmationDialog } from "@/shared/components/admin/feedback/ConfirmationDialog";
 import { MemberFormModal } from "./MemberFormModal";
 import { deleteMember } from "@/server/actions/member.actions";
 import { DataTable, ColumnDef } from "@/shared/components/ui/DataTable";
+import { FilterBar } from "@/shared/components/admin/data/FilterBar";
+import { StatusBadge } from "@/shared/components/admin/data/StatusBadge";
+import { RowActions } from "@/shared/components/admin/ui/RowActions";
+import { AddRecordButton } from "@/shared/components/admin/ui/AddRecordButton";
+import { useCreateParam } from "@/shared/hooks/useUrlParams";
 
 interface Member {
   id: string;
@@ -20,45 +24,43 @@ interface Member {
   avatar_url?: string | null;
 }
 
+const option = (value: string) => ({ value, label: value });
+
 export function MembersTable({
   members,
   count,
   page,
+  pageSize,
   filtered = false,
 }: {
   members: Member[];
   count?: number | null;
   page?: number;
+  pageSize?: number;
   filtered?: boolean;
 }) {
-  const [modalState, setModalState] = useState<{
-    isOpen: boolean;
-    mode: "create" | "edit";
-    member: Member | null;
-  }>({
-    isOpen: false,
-    mode: "create",
-    member: null,
-  });
-
+  const router = useRouter();
+  const create = useCreateParam();
+  const [editing, setEditing] = useState<Member | null>(null);
+  const [deleting, setDeleting] = useState<Member | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [memberToDelete, setMemberToDelete] = useState<Member | null>(null);
-
-  const openCreate = () => setModalState({ isOpen: true, mode: "create", member: null });
-  const openEdit = (member: Member) => setModalState({ isOpen: true, mode: "edit", member });
-  const closeModal = () => setModalState({ ...modalState, isOpen: false });
+  const fullName = (member: Member | null) =>
+    member ? `${member.first_name} ${member.last_name}`.trim() : "";
 
   async function handleDelete() {
-    if (!memberToDelete || isDeleting) return;
-
+    if (!deleting || isDeleting) return;
     setIsDeleting(true);
     try {
-      const result = await deleteMember({ id: memberToDelete.id });
-      if (!result.success || result.error) throw new Error(result.error || "Failed to delete");
-      setMemberToDelete(null);
-      toast.success("Member deleted successfully");
+      const result = await deleteMember({ id: deleting.id });
+      if (!result.success) {
+        toast.error(result.error || "Couldn't delete this member. Refresh the page and try again.");
+        return;
+      }
+      toast.success("Member deleted");
+      setDeleting(null);
+      router.refresh();
     } catch {
-      toast.error("Failed to delete member");
+      toast.error("Couldn't delete this member. Check your connection and try again.");
     } finally {
       setIsDeleting(false);
     }
@@ -66,108 +68,96 @@ export function MembersTable({
 
   const columns: ColumnDef<Member>[] = [
     {
+      id: "name",
       header: "Name",
-      cell: (member) => (
-        <span className="font-bold">
-          {member.first_name} {member.last_name}
-        </span>
-      ),
+      cell: (member) => <span className="font-semibold">{fullName(member)}</span>,
     },
     {
+      id: "email",
       header: "Email",
-      accessorKey: "email",
+      cell: (member) => member.email || <span className="text-on-surface-variant">—</span>,
     },
+    { id: "type", header: "Type", accessorKey: "type" },
     {
-      header: "Type",
-      accessorKey: "type",
-    },
-    {
+      id: "status",
       header: "Status",
-      cell: (member) => (
-        <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider
-          ${
-            member.status === "Active"
-              ? "bg-primary-container text-on-primary-container"
-              : member.status === "Pending"
-                ? "bg-secondary-container text-on-secondary-container"
-                : member.status === "Inactive"
-                  ? "bg-surface-variant text-on-surface-variant"
-                  : "bg-error-container text-on-error-container"
-          }`}
-        >
-          {member.status}
-        </span>
-      ),
+      cell: (member) => <StatusBadge domain="member" value={member.status} />,
     },
     {
-      header: <div className="text-right">Actions</div>,
+      id: "actions",
+      header: <span className="sr-only">Actions</span>,
+      align: "right",
+      enableHiding: false,
       cell: (member) => (
-        <div className="flex justify-end gap-2">
-          <button
-            onClick={() => openEdit(member)}
-            className="p-2 text-on-surface-variant hover:text-primary hover:bg-primary/10 rounded-full transition-colors flex items-center justify-center"
-            aria-label={`Edit ${member.first_name} ${member.last_name}`}
-          >
-            <Pencil aria-hidden="true" className="size-5" />
-          </button>
-          <button
-            onClick={() => setMemberToDelete(member)}
-            disabled={isDeleting}
-            className="p-2 text-on-surface-variant hover:text-error hover:bg-error-container/50 rounded-full transition-colors flex items-center justify-center disabled:opacity-50"
-            aria-label={`Delete ${member.first_name} ${member.last_name}`}
-          >
-            <Trash2 aria-hidden="true" className="size-5" />
-          </button>
-        </div>
+        <RowActions
+          name={fullName(member)}
+          primary={{
+            label: "Edit",
+            onClick: () => setEditing(member),
+            ariaLabel: `Edit ${fullName(member)}`,
+          }}
+          items={[{ label: "Delete member", tone: "danger", onSelect: () => setDeleting(member) }]}
+        />
       ),
     },
   ];
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
-        <div>
-          <h1 className="text-3xl font-headline-lg font-bold text-on-surface">Members</h1>
-          <p className="text-on-surface-variant font-medium mt-1">
-            Manage organization members and alumni.
-          </p>
-        </div>
-        <Button
-          variant="default"
-          className=" shadow-md flex items-center gap-2 hover:scale-105"
-          onClick={openCreate}
-        >
-          <span className="material-symbols-outlined text-xl">person_add</span>
-          Add Member
-        </Button>
-      </div>
-
       <DataTable
+        label="Members"
+        noun="members"
         columns={columns}
         data={members}
         keyExtractor={(m) => m.id}
-        emptyMessage={filtered ? "No members match this search." : "No members have been added."}
         count={count}
         page={page}
+        pageSize={pageSize}
+        isFiltered={filtered}
+        onRowClick={setEditing}
+        toolbar={
+          <FilterBar
+            bare
+            searchLabel="Search members"
+            searchPlaceholder="Search by name or email"
+            filters={[
+              {
+                param: "type",
+                label: "Member type",
+                allLabel: "All types",
+                options: ["Founder", "Resident", "Alumni"].map(option),
+              },
+              {
+                param: "status",
+                label: "Member status",
+                allLabel: "All statuses",
+                options: ["Pending", "Active", "Inactive", "Archived"].map(option),
+              },
+            ]}
+          />
+        }
+        empty={{ title: "No members yet.", action: <AddRecordButton label="Add member" /> }}
+        noResults={{ title: "No members match these filters." }}
       />
 
       <ConfirmationDialog
-        isOpen={!!memberToDelete}
-        onClose={() => setMemberToDelete(null)}
+        isOpen={!!deleting}
+        onClose={() => setDeleting(null)}
         onConfirm={handleDelete}
-        title="Delete member?"
-        description={`Permanently remove ${memberToDelete?.first_name ?? ""} ${memberToDelete?.last_name ?? ""} from the member records.`}
+        title={`Delete ${fullName(deleting) || "this member"}?`}
+        description="The member is removed from the team pages and from staff records. This can't be undone."
         confirmText="Delete member"
+        pendingText="Deleting…"
         isDestructive
         isLoading={isDeleting}
       />
 
       <MemberFormModal
-        isOpen={modalState.isOpen}
-        onClose={closeModal}
-        mode={modalState.mode}
-        initialData={modalState.member}
+        key={editing?.id ?? "new"}
+        isOpen={create.isOpen || !!editing}
+        mode={editing ? "edit" : "create"}
+        initialData={editing}
+        onClose={() => (editing ? setEditing(null) : create.close())}
       />
     </>
   );

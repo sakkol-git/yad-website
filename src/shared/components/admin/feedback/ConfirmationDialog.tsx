@@ -1,11 +1,14 @@
+"use client";
+
 import { useRef } from "react";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
-  DialogHeader,
-  DialogFooter,
-  DialogTitle,
   DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/shared/components/ui/Dialog";
 import { Button } from "@/shared/components/ui/Button";
 
@@ -13,30 +16,41 @@ interface ConfirmationDialogProps {
   isOpen: boolean;
   onClose: () => void;
   onConfirm: () => void;
+  /** A question naming the record: "Delete Sokha Chan?" */
   title: string;
+  /** What will happen, in plain words. */
   description: string;
-  confirmText?: string;
+  /** Repeats the verb: "Delete donor", not "Confirm". */
+  confirmText: string;
+  /** Shown while working: "Deleting…". */
+  pendingText?: string;
   cancelText?: string;
   isDestructive?: boolean;
   isLoading?: boolean;
+  children?: React.ReactNode;
 }
 
+/** Confirms every delete, reject, cancel or money action. Cancel has focus when the action is destructive. */
 export function ConfirmationDialog({
   isOpen,
   onClose,
   onConfirm,
   title,
   description,
-  confirmText = "Confirm",
+  confirmText,
+  pendingText = "Working…",
   cancelText = "Cancel",
   isDestructive = false,
   isLoading = false,
+  children,
 }: ConfirmationDialogProps) {
   const openerRef = useRef<HTMLElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && !isLoading && onClose()}>
       <DialogContent
+        size="sm"
+        role="alertdialog"
         onOpenAutoFocus={(event) => {
           openerRef.current =
             document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -53,20 +67,30 @@ export function ConfirmationDialog({
         }}
       >
         <DialogHeader>
-          <DialogTitle className={isDestructive ? "text-error" : ""}>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
+          <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
-        <DialogFooter className="mt-6">
-          <Button ref={cancelRef} variant="outline" onClick={onClose} disabled={isLoading}>
+        <DialogBody className="space-y-3">
+          <DialogDescription className="text-on-surface">{description}</DialogDescription>
+          {children}
+        </DialogBody>
+        <DialogFooter>
+          <Button
+            ref={cancelRef}
+            size="md"
+            variant="neutral"
+            onClick={onClose}
+            disabled={isLoading}
+          >
             {cancelText}
           </Button>
           <Button
-            variant="default"
+            size="md"
+            variant={isDestructive ? "danger" : "primary"}
             onClick={onConfirm}
             disabled={isLoading}
-            className={isDestructive ? "bg-error text-on-error hover:bg-error/90" : ""}
+            aria-busy={isLoading || undefined}
           >
-            {isLoading ? "Processing..." : confirmText}
+            {isLoading ? pendingText : confirmText}
           </Button>
         </DialogFooter>
       </DialogContent>

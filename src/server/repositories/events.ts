@@ -60,6 +60,6 @@ export class EventsRepository extends BaseRepository<"events"> {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const totalCapacity = data.reduce((acc: number, e: any) => acc + (e.capacity || 0), 0) || 0;
 
-    return { upcomingCount, totalCapacity };
+    return { totalCount: data.length as number, upcomingCount, totalCapacity };
   }
 }

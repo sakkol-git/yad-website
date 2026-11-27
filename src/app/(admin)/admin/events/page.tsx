@@ -1,61 +1,57 @@
-import { parsePage } from "@/lib/query";
+import { currentHref, matchOption, parsePage, parsePageSize } from "@/lib/query";
 import { getEvents, getEventStats } from "@/server/actions/event.actions";
 import { EventsTable } from "@/features/Entities/events/components/EventsTable";
-import { Suspense } from "react";
 import { AdminPageLayout } from "@/shared/components/admin/layout/AdminPageLayout";
 import { AdminPageHeader } from "@/shared/components/admin/layout/AdminPageHeader";
-import { StatCard } from "@/shared/components/admin/data/StatCard";
-import { StatsGrid } from "@/shared/components/admin/data/StatsGrid";
+import { AddRecordButton } from "@/shared/components/admin/ui/AddRecordButton";
+import { StatStrip } from "@/shared/components/admin/data/StatStrip";
+import { LoadError } from "@/shared/components/admin/feedback/LoadError";
 
-export const metadata = {
-  title: "Events Management - YAD Admin",
-};
+export const metadata = { title: "Events" };
+
+const STATUSES = ["Upcoming", "Ongoing", "Completed", "Cancelled"] as const;
 
 export default async function EventsPage(props: {
-  searchParams: Promise<{ page?: string; search?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const searchParams = await props.searchParams;
   const page = parsePage(searchParams.page);
-  const search = searchParams.search;
+  const size = parsePageSize(searchParams.size);
+  const search = typeof searchParams.search === "string" ? searchParams.search : undefined;
+  const status = matchOption(searchParams.status, STATUSES);
 
-  const result = await getEvents({ page, limit: 10, search });
-  const events = result.success && result.data ? result.data.data : [];
-  const count = result.success && result.data ? result.data.count : 0;
-
-  const statsResult = await getEventStats({});
-  const upcomingCount =
-    statsResult.success && statsResult.data ? statsResult.data.upcomingCount : 0;
-  const totalCapacity =
-    statsResult.success && statsResult.data ? statsResult.data.totalCapacity : 0;
+  const [result, stats] = await Promise.all([
+    getEvents({ page, limit: size, search, status }),
+    getEventStats({}),
+  ]);
 
   return (
     <AdminPageLayout>
       <AdminPageHeader
-        title="Events Management"
-        description="Create, update, and manage upcoming and past events."
+        title="Events"
+        description="Events shown on the website, from planning to completion."
+        actions={<AddRecordButton label="Add event" />}
       />
-
-      <StatsGrid>
-        <StatCard title="Total Events" value={count || 0} icon="event" colorVariant="primary" />
-        <StatCard
-          title="Upcoming Events"
-          value={upcomingCount}
-          icon="event_available"
-          colorVariant="secondary"
+      {stats.success && stats.data && (
+        <StatStrip
+          label="Event figures"
+          stats={[
+            { label: "All events", value: stats.data.totalCount },
+            { label: "Dated from today", value: stats.data.upcomingCount },
+          ]}
         />
-        <StatCard
-          title="Total Capacity"
-          value={totalCapacity}
-          icon="people"
-          colorVariant="tertiary"
+      )}
+      {result.success && result.data ? (
+        <EventsTable
+          events={result.data.data}
+          count={result.data.count}
+          page={page}
+          pageSize={size}
+          isFiltered={!!(search || status)}
         />
-      </StatsGrid>
-
-      <Suspense
-        fallback={<div className="p-8 text-center text-on-surface-variant">Loading events...</div>}
-      >
-        <EventsTable events={events} count={count} page={page} />
-      </Suspense>
+      ) : (
+        <LoadError what="Events" retryHref={currentHref("/admin/events", searchParams)} />
+      )}
     </AdminPageLayout>
   );
 }

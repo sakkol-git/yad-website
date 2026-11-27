@@ -3,6 +3,7 @@ import { paginationShape } from "./pagination.schema";
 
 export const getEventsSchema = z.object({
   ...paginationShape,
+  status: z.enum(["Upcoming", "Ongoing", "Completed", "Cancelled"]).optional(),
 });
 
 export const eventDataSchema = z.object({

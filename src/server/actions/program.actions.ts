@@ -16,7 +16,7 @@ export type ProgramFormData = z.infer<typeof programDataSchema>;
 
 export const getProgramsAction = createSafeAction(
   { schema: getProgramsSchema, role: "manager" },
-  async ({ page, limit, search }, { adminClient: supabaseAdmin }) => {
+  async ({ page, limit, search, status }, { adminClient: supabaseAdmin }) => {
     let query = supabaseAdmin
       .from("programs")
       .select("*", { count: "exact" })
@@ -25,6 +25,9 @@ export const getProgramsAction = createSafeAction(
     const term = sanitizeSearch(search);
     if (term) {
       query = query.ilike("title", `%${term}%`);
+    }
+    if (status) {
+      query = query.eq("status", status);
     }
 
     const from = (page - 1) * limit;

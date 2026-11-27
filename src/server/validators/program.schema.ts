@@ -3,6 +3,7 @@ import { paginationShape } from "./pagination.schema";
 
 export const getProgramsSchema = z.object({
   ...paginationShape,
+  status: z.enum(["Upcoming", "Active", "Completed", "Archived"]).optional(),
 });
 
 export const programDataSchema = z.object({

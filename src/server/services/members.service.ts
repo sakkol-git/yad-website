@@ -21,6 +21,7 @@ export class MembersService {
       validatedInput.limit,
       validatedInput.search,
       validatedInput.role,
+      validatedInput.status,
     );
   }
 

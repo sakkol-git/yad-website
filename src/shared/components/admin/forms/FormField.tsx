@@ -4,42 +4,91 @@ import { cn } from "@/shared/lib/utils";
 
 interface FormFieldProps {
   label: string;
+  /** The field's id; FormField gives it to the single child control. */
   htmlFor?: string;
+  /** A hint under the label, e.g. a format. */
   description?: string;
   error?: string;
+  /** Shows " *" (with "required" for screen readers). Use when most fields in the form are optional. */
   required?: boolean;
+  /** Shows "(optional)". Use when most fields in the form are required. */
+  optional?: boolean;
   children: React.ReactNode;
   className?: string;
 }
 
+/**
+ * Label, hint and error for one control. The child control receives the id, `aria-describedby` and
+ * `aria-invalid`, so screen readers announce the hint and the error with the field.
+ */
 export function FormField({
   label,
   htmlFor,
   description,
   error,
   required,
+  optional,
   children,
   className,
 }: FormFieldProps) {
+  const generatedId = React.useId();
+  const id = htmlFor ?? generatedId;
+  const hintId = description ? `${id}-hint` : undefined;
+  const errorId = error ? `${id}-error` : undefined;
+  const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
+
+  const control = React.isValidElement<Record<string, unknown>>(children)
+    ? React.cloneElement(children, {
+        id,
+        "aria-describedby": describedBy,
+        "aria-invalid": error ? true : undefined,
+      })
+    : children;
+
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <FormLabel
-        htmlFor={htmlFor}
-        className={cn("mb-0", error ? "text-error" : "text-on-surface-variant")}
-      >
+      <FormLabel htmlFor={id} className="mb-0 font-body-md text-sm font-semibold text-on-surface">
         {label}
-        {required && <span className="text-error ml-1">*</span>}
+        {required && (
+          <span className="text-error">
+            <span aria-hidden="true"> *</span>
+            <span className="sr-only"> (required)</span>
+          </span>
+        )}
+        {optional && <span className="font-normal text-on-surface-variant"> (optional)</span>}
       </FormLabel>
       {description && (
-        <p className="text-[13px] text-on-surface-variant/80 mb-1 leading-snug">{description}</p>
+        <p id={hintId} className="-mt-0.5 text-xs text-on-surface-variant">
+          {description}
+        </p>
       )}
-      {children}
+      {control}
       {error && (
-        <p className="text-[13px] font-medium text-error flex items-center gap-1 mt-0.5 animate-in fade-in slide-in-from-top-1">
-          <span className="material-symbols-outlined text-sm">error</span>
+        <p id={errorId} className="flex items-start gap-1 text-xs font-medium text-error">
+          <span aria-hidden="true" className="material-symbols-outlined text-[16px]">
+            error
+          </span>
           {error}
         </p>
       )}
     </div>
+  );
+}
+
+/** A titled group of fields inside a long form. */
+export function FormSection({
+  title,
+  children,
+  className,
+}: {
+  title: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <fieldset className={cn("space-y-4", className)}>
+      <legend className="mb-3 text-base font-bold text-on-surface">{title}</legend>
+      {children}
+    </fieldset>
   );
 }

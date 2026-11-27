@@ -12,8 +12,14 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
     | "outline"
     | "ghost"
     | "link"
-    | "danger";
-  size?: "default" | "sm" | "lg" | "icon";
+    | "danger"
+    | "neutral"
+    | "danger-outline";
+  /**
+   * Public site: default, sm, lg, icon (spaced capitals).
+   * Staff portal: md, compact, icon-md (sentence case, see docs/ADMIN_UI.md).
+   */
+  size?: "default" | "sm" | "lg" | "icon" | "md" | "compact" | "icon-md";
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
@@ -30,6 +36,11 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       ghost: "text-on-surface-variant hover:text-primary hover:bg-surface-container/50",
       link: "text-primary underline-offset-4 hover:underline",
       danger: "bg-error text-on-error border border-transparent hover:bg-error/90",
+      // Staff portal: Cancel and other secondary actions; a quieter "no" next to a primary action.
+      neutral:
+        "bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container-low",
+      "danger-outline":
+        "bg-surface-container-lowest text-error border border-error/60 hover:bg-error-container hover:text-on-error-container",
     };
 
     const sizeClasses = {
@@ -37,6 +48,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       sm: "h-10 px-6 kicker-label rounded-control",
       lg: "h-14 px-10 kicker-label rounded-control",
       icon: "h-12 w-12 rounded-control flex items-center justify-center",
+      md: "h-11 md:h-10 gap-2 px-4 text-sm font-semibold rounded-control",
+      compact: "h-11 md:h-8 gap-1.5 px-3 text-sm font-semibold rounded-control",
+      "icon-md": "size-11 md:size-10 rounded-control flex items-center justify-center",
     };
 
     const baseClasses =

@@ -1,72 +1,47 @@
-import Link from "next/link";
-import { parsePage } from "@/lib/query";
+import { currentHref, matchOption, parsePage, parsePageSize } from "@/lib/query";
 import { getMembers } from "@/server/actions/member.actions";
 import { MembersTable } from "@/features/Entities/members/components/MembersTable";
-import { Button } from "@/shared/components/ui/Button";
+import { AdminPageLayout } from "@/shared/components/admin/layout/AdminPageLayout";
+import { AdminPageHeader } from "@/shared/components/admin/layout/AdminPageHeader";
+import { AddRecordButton } from "@/shared/components/admin/ui/AddRecordButton";
+import { LoadError } from "@/shared/components/admin/feedback/LoadError";
 
-export const metadata = {
-  title: "Members Management - YAD Admin",
-};
+export const metadata = { title: "Members" };
 
-export default async function MembersPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ page?: string | string[]; search?: string | string[] }>;
+const TYPES = ["Founder", "Resident", "Alumni"] as const;
+const STATUSES = ["Pending", "Active", "Inactive", "Archived"] as const;
+
+export default async function MembersPage(props: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const params = await searchParams;
-  const page = parsePage(params.page);
-  const search = typeof params.search === "string" ? params.search.trim().slice(0, 200) : "";
-  const result = await getMembers({ page, limit: 10, search: search || undefined });
+  const searchParams = await props.searchParams;
+  const page = parsePage(searchParams.page);
+  const size = parsePageSize(searchParams.size);
+  const search =
+    typeof searchParams.search === "string" ? searchParams.search.trim().slice(0, 200) : "";
+  const role = matchOption(searchParams.type, TYPES);
+  const status = matchOption(searchParams.status, STATUSES);
+
+  const result = await getMembers({ page, limit: size, search: search || undefined, role, status });
 
   return (
-    <div className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-gutter">
-      <form
-        action="/admin/members"
-        role="search"
-        aria-label="Find members"
-        className="flex flex-wrap items-end gap-3"
-      >
-        <label className="min-w-0 grow text-sm font-medium">
-          Search members
-          <input
-            type="search"
-            name="search"
-            key={search}
-            defaultValue={search}
-            maxLength={200}
-            className="mt-1 block min-h-11 w-full rounded-control border border-outline bg-surface px-3"
-          />
-        </label>
-        <Button type="submit">Search</Button>
-        {search && (
-          <Button asChild variant="outline">
-            <Link href="/admin/members">Clear search</Link>
-          </Button>
-        )}
-      </form>
-      {search && <p className="text-sm wrap-anywhere">Search results for “{search}”</p>}
+    <AdminPageLayout>
+      <AdminPageHeader
+        title="Members"
+        description="Founders, residents and alumni shown on the team pages."
+        actions={<AddRecordButton label="Add member" />}
+      />
       {result.success && result.data ? (
         <MembersTable
           members={result.data.data}
           count={result.data.count}
           page={page}
-          filtered={!!search}
+          pageSize={size}
+          filtered={!!(search || role || status)}
         />
       ) : (
-        <p role="status">
-          Members could not be loaded.{" "}
-          <Link
-            className="underline"
-            href={
-              search
-                ? `/admin/members?${new URLSearchParams({ search, page: String(page) })}`
-                : "/admin/members"
-            }
-          >
-            Try again
-          </Link>
-        </p>
+        <LoadError what="Members" retryHref={currentHref("/admin/members", searchParams)} />
       )}
-    </div>
+    </AdminPageLayout>
   );
 }

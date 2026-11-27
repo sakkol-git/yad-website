@@ -1,306 +1,181 @@
 import Link from "next/link";
+import type { AttentionCounts } from "@/shared/components/admin/nav";
+import type { DashboardActivity } from "@/server/actions/dashboard.actions";
+import { StatStrip } from "@/shared/components/admin/data/StatStrip";
+import { LoadError } from "@/shared/components/admin/feedback/LoadError";
+import { PAYMENT_METHOD_GROUPS, methodGroup } from "@/shared/constants/payment-methods";
+import { formatCount, formatMoney, formatRelative } from "@/shared/lib/format";
+import { cn } from "@/shared/lib/utils";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function AdminDashboard({ initialData }: { initialData?: any }) {
-  const formatCurrency = (amount: number) =>
-    new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount);
+export interface DashboardData {
+  role: string;
+  metrics: { activeMembers: number; activePrograms: number; receivedThisMonth: number };
+  /** null when the counts could not be loaded. */
+  attention: AttentionCounts | null;
+  activity: DashboardActivity[];
+}
 
-  const formatTimeAgo = (dateString: string) => {
-    const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
-    const daysDifference = Math.round(
-      (new Date(dateString).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24),
-    );
+const QUEUES: { key: keyof AttentionCounts; label: string; href: string }[] = [
+  {
+    key: "applications",
+    label: "Applications to review",
+    href: "/admin/applications?status=pending",
+  },
+  {
+    key: "volunteers",
+    label: "Volunteer requests to answer",
+    href: "/admin/volunteers?status=Pending",
+  },
+  { key: "inquiries", label: "Inquiries to reply to", href: "/admin/inquiries?status=Pending" },
+  { key: "bookingRequests", label: "New booking requests", href: "/admin/bookings?status=Inquiry" },
+  {
+    key: "bookingsInReview",
+    label: "Bookings in review",
+    href: "/admin/bookings?status=Availability+Review",
+  },
+  {
+    key: "bookingPayments",
+    label: "Booking payments to confirm",
+    href: "/admin/bookings?status=Pending+Confirmation",
+  },
+  {
+    key: "transfers",
+    label: "Donation transfers to verify",
+    href: "/admin/donations?status=Processing",
+  },
+];
 
-    if (daysDifference === 0) {
-      const hoursDifference = Math.round(
-        (new Date(dateString).getTime() - new Date().getTime()) / (1000 * 60 * 60),
-      );
-      if (hoursDifference === 0) {
-        const minDiff = Math.round(
-          (new Date(dateString).getTime() - new Date().getTime()) / (1000 * 60),
-        );
-        return rtf.format(minDiff, "minute");
-      }
-      return rtf.format(hoursDifference, "hour");
-    }
-    return rtf.format(daysDifference, "day");
-  };
+const ROLE_NAMES: Record<string, string> = {
+  admin: "an administrator",
+  manager: "a manager",
+  user: "a user",
+};
 
-  const metrics = initialData?.metrics || {
-    totalMembers: 0,
-    activePrograms: 0,
-    monthlyDonations: 0,
-    pendingHomestays: 0,
-  };
-
-  const { users = [], donations = [] } = initialData?.recentActivities || {};
-
+/** The work queue comes first: it is what staff open the portal to clear. */
+function WaitingOnYou({ counts }: { counts: AttentionCounts }) {
+  const waiting = QUEUES.filter((queue) => counts[queue.key] > 0);
   return (
-    <div className="flex-1">
-      {/* Page Header */}
-      <div className="mb-8 flex flex-col md:flex-row md:justify-between md:items-end gap-4">
-        <div>
-          <h2 className="text-4xl md:text-5xl font-light text-primary tracking-tighter leading-[1.0] mb-2">
-            Welcome back, Admin.
-          </h2>
-          <p className="text-sm font-light text-on-surface-variant">
-            Here&apos;s what&apos;s happening with YAD Cambodia today.
+    <section
+      aria-labelledby="waiting-heading"
+      className="overflow-hidden rounded-control border border-outline-variant bg-surface-container-lowest"
+    >
+      <div aria-hidden="true" className="krama h-1.5 [--krama-ink:rgb(224_140_0/0.55)]" />
+      <div className="flex items-baseline justify-between gap-4 border-b border-outline-variant/60 px-5 py-4">
+        <h2 id="waiting-heading" className="text-base font-bold text-on-surface">
+          Waiting on you
+        </h2>
+        {waiting.length > 0 && (
+          <p className="text-sm text-on-surface-variant tabular-nums">
+            {formatCount(waiting.reduce((sum, queue) => sum + counts[queue.key], 0))} in all
           </p>
-        </div>
+        )}
       </div>
-
-      {/* KPI Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <div className="bg-surface-container-lowest border border-outline-variant/30 rounded-md p-6   hover:-translate-y-1 transition-transform duration-300">
-          <div className="flex justify-between items-start mb-4">
-            <div className="w-12 h-12 rounded-md bg-primary-container/30 text-primary-container flex items-center justify-center">
-              <span
-                className="material-symbols-outlined text-2xl"
-                style={{ fontVariationSettings: "'FILL' 1" }}
+      {waiting.length === 0 ? (
+        <p className="px-5 py-8 text-sm text-on-surface-variant">
+          Nothing is waiting. New applications, requests and transfers will appear here.
+        </p>
+      ) : (
+        <ul>
+          {waiting.map((queue) => (
+            <li key={queue.key} className="border-b border-outline-variant/40 last:border-b-0">
+              <Link
+                href={queue.href}
+                className="group flex min-h-14 items-center gap-4 px-5 py-3 hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
               >
-                groups
-              </span>
-            </div>
-            <span className="bg-secondary-container/50 text-secondary px-2.5 py-1 rounded-sm text-xs font-bold flex items-center gap-1">
-              <span className="material-symbols-outlined text-sm">trending_up</span> +12%
-            </span>
-          </div>
-          <p className="text-sm font-medium text-on-surface-variant mb-1">Total Members</p>
-          <h3 className="text-3xl font-bold text-primary">
-            {metrics.totalMembers.toLocaleString()}
-          </h3>
-        </div>
+                <span className="w-12 text-right text-xl font-bold tabular-nums text-on-warning-container">
+                  {formatCount(counts[queue.key])}
+                </span>
+                <span className="flex-1 text-sm font-medium text-on-surface">{queue.label}</span>
+                <span className="text-sm font-semibold text-primary group-hover:underline">
+                  Open
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
 
-        <div className="bg-surface-container-lowest border border-outline-variant/30 rounded-md p-6   hover:-translate-y-1 transition-transform duration-300">
-          <div className="flex justify-between items-start mb-4">
-            <div className="w-12 h-12 rounded-md bg-tertiary-container/30 text-tertiary-container flex items-center justify-center">
-              <span
-                className="material-symbols-outlined text-2xl"
-                style={{ fontVariationSettings: "'FILL' 1" }}
-              >
-                account_tree
-              </span>
-            </div>
-            <span className="bg-surface-variant text-on-surface-variant px-2.5 py-1 rounded-sm text-xs font-bold flex items-center gap-1">
-              <span className="material-symbols-outlined text-sm">horizontal_rule</span> 0%
-            </span>
-          </div>
-          <p className="text-sm font-medium text-on-surface-variant mb-1">Active Programs</p>
-          <h3 className="text-3xl font-bold text-primary">{metrics.activePrograms}</h3>
-        </div>
+function ActivityItem({ item }: { item: DashboardActivity }) {
+  const text =
+    item.kind === "user" ? (
+      <>
+        <span className="font-semibold">{item.email}</span> joined as{" "}
+        {ROLE_NAMES[item.role ?? "user"] ?? item.role}
+      </>
+    ) : (
+      <>
+        <span className="font-semibold">{formatMoney(item.amount, item.currency)}</span> from{" "}
+        {item.donorName || "an anonymous donor"} by{" "}
+        {PAYMENT_METHOD_GROUPS[methodGroup(item.method)].label.toLowerCase()}
+      </>
+    );
+  return (
+    <li className="flex items-start justify-between gap-4 border-b border-outline-variant/40 px-5 py-3 last:border-b-0">
+      <p className="text-sm text-on-surface">{text}</p>
+      <time dateTime={item.at} className="shrink-0 text-xs text-on-surface-variant">
+        {formatRelative(item.at)}
+      </time>
+    </li>
+  );
+}
 
-        <div className="bg-surface-container-lowest border border-outline-variant/30 rounded-md p-6   hover:-translate-y-1 transition-transform duration-300">
-          <div className="flex justify-between items-start mb-4">
-            <div className="w-12 h-12 rounded-md bg-secondary-container/30 text-secondary-container flex items-center justify-center">
-              <span
-                className="material-symbols-outlined text-2xl"
-                style={{ fontVariationSettings: "'FILL' 1" }}
-              >
-                payments
-              </span>
-            </div>
-            <span className="bg-secondary-container/50 text-secondary px-2.5 py-1 rounded-sm text-xs font-bold flex items-center gap-1">
-              <span className="material-symbols-outlined text-sm">trending_up</span> +5.4%
-            </span>
-          </div>
-          <p className="text-sm font-medium text-on-surface-variant mb-1">Monthly Donations</p>
-          <h3 className="text-3xl font-bold text-primary">
-            {formatCurrency(metrics.monthlyDonations)}
-          </h3>
-        </div>
-
-        <div className="bg-surface-container-lowest border border-outline-variant/30 rounded-md p-6   hover:-translate-y-1 transition-transform duration-300 relative overflow-hidden">
-          {metrics.pendingHomestays > 0 && (
-            <div className="absolute right-0 top-0 w-2 h-full bg-error"></div>
-          )}
-          <div className="flex justify-between items-start mb-4">
-            <div
-              className={`w-12 h-12 rounded-md ${metrics.pendingHomestays > 0 ? "bg-error-container/50 text-error" : "bg-surface-variant text-on-surface-variant"} flex items-center justify-center`}
-            >
-              <span
-                className="material-symbols-outlined text-2xl"
-                style={{ fontVariationSettings: "'FILL' 1" }}
-              >
-                home_work
-              </span>
-            </div>
-            {metrics.pendingHomestays > 0 ? (
-              <span className="bg-error/10 text-error px-2.5 py-1 rounded-sm text-xs font-bold flex items-center gap-1">
-                <span className="material-symbols-outlined text-sm">priority_high</span> Action
-                Needed
-              </span>
-            ) : (
-              <span className="bg-surface-variant text-on-surface-variant px-2.5 py-1 rounded-sm text-xs font-bold flex items-center gap-1">
-                <span className="material-symbols-outlined text-sm">check</span> All Clear
-              </span>
-            )}
-          </div>
-          <p className="text-sm font-medium text-on-surface-variant mb-1">Pending Homestays</p>
-          <h3
-            className={`text-3xl font-bold ${metrics.pendingHomestays > 0 ? "text-error" : "text-primary"}`}
-          >
-            {metrics.pendingHomestays}
-          </h3>
-        </div>
+export function AdminDashboard({ data }: { data: DashboardData }) {
+  const isAdmin = data.role === "admin";
+  return (
+    <div className={cn("grid gap-6", isAdmin && "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]")}>
+      <div className="space-y-6">
+        {isAdmin &&
+          (data.attention ? (
+            <WaitingOnYou counts={data.attention} />
+          ) : (
+            <LoadError what="Waiting work" retryHref="/admin/dashboard" />
+          ))}
+        <StatStrip
+          label="Figures"
+          stats={[
+            {
+              label: "Active members",
+              value: data.metrics.activeMembers,
+              href: "/admin/members?status=Active",
+            },
+            {
+              label: "Active programs",
+              value: data.metrics.activePrograms,
+              href: "/admin/programs?status=Active",
+            },
+            {
+              label: "Received this month",
+              value: formatMoney(data.metrics.receivedThisMonth),
+              href: "/admin/donations",
+            },
+          ]}
+        />
       </div>
-
-      {/* Two Column Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Left Side: Recent Activity */}
-        <div className="lg:col-span-2 bg-surface-container-lowest border border-outline-variant/30 rounded-md p-7  ">
-          <div className="flex justify-between items-center mb-6 pb-4 border-b border-outline-variant/20">
-            <h3 className="text-xl font-bold text-primary flex items-center gap-2">
-              <span className="material-symbols-outlined text-secondary">history</span>
-              Recent Activity
-            </h3>
-          </div>
-          <div className="space-y-1">
-            {/* Activity Items */}
-            {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-            {users.map((user: any) => (
-              <div
-                key={user.id}
-                className="flex items-start gap-4 p-3 rounded-md hover:bg-surface-container/50 transition-colors group"
-              >
-                <div className="mt-1 w-10 h-10 rounded-full bg-primary-container/20 text-primary flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
-                  <span className="material-symbols-outlined text-xl">person_add</span>
-                </div>
-                <div className="flex-1">
-                  <div className="flex justify-between items-start">
-                    <p className="text-sm font-medium text-on-surface">
-                      New member registration:{" "}
-                      <span className="font-bold text-primary">{user.email}</span>
-                    </p>
-                    <span className="text-xs font-medium text-on-surface-variant bg-surface px-2 py-0.5 rounded-md">
-                      {formatTimeAgo(user.created_at)}
-                    </span>
-                  </div>
-                  <p className="text-sm text-on-surface-variant mt-1">
-                    Assigned role:{" "}
-                    <span className="font-medium text-secondary capitalize">{user.role}</span>
-                  </p>
-                </div>
-              </div>
+      <section
+        aria-labelledby="activity-heading"
+        className="self-start overflow-hidden rounded-control border border-outline-variant bg-surface-container-lowest"
+      >
+        <h2
+          id="activity-heading"
+          className="border-b border-outline-variant/60 px-5 py-4 text-base font-bold text-on-surface"
+        >
+          Recent activity
+        </h2>
+        {data.activity.length === 0 ? (
+          <p className="px-5 py-8 text-sm text-on-surface-variant">
+            No donations or new accounts yet.
+          </p>
+        ) : (
+          <ul>
+            {data.activity.map((item) => (
+              <ActivityItem key={`${item.kind}-${item.id}`} item={item} />
             ))}
-
-            {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-            {donations.map((donation: any) => (
-              <div
-                key={donation.id}
-                className="flex items-start gap-4 p-3 rounded-md hover:bg-surface-container/50 transition-colors group"
-              >
-                <div className="mt-1 w-10 h-10 rounded-full bg-secondary-container/30 text-secondary flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
-                  <span className="material-symbols-outlined text-xl">volunteer_activism</span>
-                </div>
-                <div className="flex-1">
-                  <div className="flex justify-between items-start">
-                    <p className="text-sm font-medium text-on-surface">
-                      Donation received:{" "}
-                      <span className="font-bold text-secondary">
-                        {formatCurrency(donation.amount)}
-                      </span>
-                    </p>
-                    <span className="text-xs font-medium text-on-surface-variant bg-surface px-2 py-0.5 rounded-md">
-                      {formatTimeAgo(donation.created_at)}
-                    </span>
-                  </div>
-                  <p className="text-sm text-on-surface-variant mt-1">
-                    From {donation.donor_name || "anonymous donor"} via{" "}
-                    {donation.method?.toUpperCase()}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Right Side: Quick Actions */}
-        <div className="flex flex-col gap-6">
-          <div className="bg-surface-container-lowest border border-outline-variant/30 rounded-md p-7  ">
-            <h3 className="text-lg font-bold text-primary mb-5 flex items-center gap-2">
-              <span className="material-symbols-outlined text-secondary">bolt</span>
-              Quick Actions
-            </h3>
-            <div className="grid grid-cols-2 gap-3">
-              <Link
-                href="/admin/members"
-                className="bg-surface border border-outline-variant/30 rounded-md p-4 flex flex-col items-center justify-center gap-2 hover:border-primary hover:bg-surface-container-low transition-[transform,box-shadow,border-color] duration-300 ease-out group"
-              >
-                <span
-                  className="material-symbols-outlined text-[28px] text-primary group-hover:-translate-y-1 transition-transform"
-                  style={{ fontVariationSettings: "'FILL' 1" }}
-                >
-                  group_add
-                </span>
-                <span className="text-xs font-bold text-on-surface">Add Member</span>
-              </Link>
-              <Link
-                href="/admin/events"
-                className="bg-surface border border-outline-variant/30 rounded-md p-4 flex flex-col items-center justify-center gap-2 hover:border-tertiary hover:bg-surface-container-low transition-[transform,box-shadow,border-color] duration-300 ease-out group"
-              >
-                <span
-                  className="material-symbols-outlined text-[28px] text-tertiary group-hover:-translate-y-1 transition-transform"
-                  style={{ fontVariationSettings: "'FILL' 1" }}
-                >
-                  event_note
-                </span>
-                <span className="text-xs font-bold text-on-surface">Create Event</span>
-              </Link>
-              <Link
-                href="/admin/donors"
-                className="bg-surface border border-outline-variant/30 rounded-md p-4 flex flex-col items-center justify-center gap-2 hover:border-secondary hover:bg-surface-container-low transition-[transform,box-shadow,border-color] duration-300 ease-out group"
-              >
-                <span
-                  className="material-symbols-outlined text-[28px] text-secondary group-hover:-translate-y-1 transition-transform"
-                  style={{ fontVariationSettings: "'FILL' 1" }}
-                >
-                  diversity_1
-                </span>
-                <span className="text-xs font-bold text-on-surface">Manage Donors</span>
-              </Link>
-              <Link
-                href="/admin/homestays"
-                className="bg-error/5 border border-error/20 rounded-md p-4 flex flex-col items-center justify-center gap-2 hover:bg-error/10 transition-[transform,box-shadow,border-color] duration-300 ease-out group relative"
-              >
-                <span className="absolute top-2 right-2 w-2 h-2 bg-error rounded-full animate-pulse"></span>
-                <span
-                  className="material-symbols-outlined text-[28px] text-error group-hover:-translate-y-1 transition-transform"
-                  style={{ fontVariationSettings: "'FILL' 1" }}
-                >
-                  fact_check
-                </span>
-                <span className="text-xs font-bold text-error">Approvals</span>
-              </Link>
-            </div>
-          </div>
-
-          <div className="bg-surface-container-lowest border border-outline-variant/30 rounded-md p-6   flex-1">
-            <h3 className="text-base font-bold text-on-surface mb-4">System Status</h3>
-            <div className="space-y-4">
-              <div>
-                <div className="flex justify-between text-xs font-medium mb-1">
-                  <span className="text-on-surface-variant">Storage Quota</span>
-                  <span className="text-primary">68%</span>
-                </div>
-                <div className="w-full bg-surface-variant rounded-none h-1.5">
-                  <div className="bg-primary h-1.5 rounded-none" style={{ width: "68%" }}></div>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 pt-2">
-                <div className="w-8 h-8 rounded-md bg-secondary-container/50 flex items-center justify-center">
-                  <span className="material-symbols-outlined text-base text-secondary">
-                    check_circle
-                  </span>
-                </div>
-                <div>
-                  <p className="text-sm font-bold text-on-surface">All systems operational</p>
-                  <p className="text-xs text-on-surface-variant">Last synced 2 mins ago</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

@@ -1,14 +1,19 @@
 import React from "react";
+import { cn } from "@/shared/lib/utils";
 
 interface AdminPageLayoutProps {
   children: React.ReactNode;
   className?: string;
 }
 
-export function AdminPageLayout({ children, className = "" }: AdminPageLayoutProps) {
+/** The one content width and gutter for every staff page. */
+export function AdminPageLayout({ children, className }: AdminPageLayoutProps) {
   return (
     <div
-      className={`min-w-0 flex-1 p-gutter lg:p-10 max-w-[1600px] w-full mx-auto animate-fade-in ${className}`}
+      className={cn(
+        "mx-auto flex w-full min-w-0 max-w-[1440px] flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8",
+        className,
+      )}
     >
       {children}
     </div>

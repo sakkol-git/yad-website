@@ -1,10 +1,16 @@
 "use client";
 
-import React, { useState, useMemo, useId, useRef } from "react";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./Table";
+import React, { useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Columns3, Inbox } from "lucide-react";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./Table";
+import { EmptyState } from "@/shared/components/admin/data/EmptyState";
+import { IconButton } from "@/shared/components/admin/ui/IconButton";
+import { Button } from "./Button";
+import { FormSelect } from "./FormSelect";
+import { PAGE_SIZES } from "@/lib/query";
+import { formatCount } from "@/shared/lib/format";
+import { cn } from "@/shared/lib/utils";
 
 export interface ColumnDef<T> {
   id?: string;
@@ -12,220 +18,357 @@ export interface ColumnDef<T> {
   accessorKey?: keyof T;
   cell?: (item: T) => React.ReactNode;
   enableHiding?: boolean;
+  /** Numbers and row actions are right-aligned. */
+  align?: "left" | "right";
+  /** The `?sort=` value this column sorts by; the page must honour it. */
+  sortKey?: string;
 }
 
 interface DataTableProps<T> {
   data: T[];
   columns: ColumnDef<T>[];
   keyExtractor: (item: T) => string;
+  /** Short form of `empty.title`. */
   emptyMessage?: string;
+  /** Shown when there are no records at all: a title and the action that adds one. */
+  empty?: { title: string; action?: React.ReactNode };
+  /** Shown when a search or filter matches nothing; a "Clear filters" link is added. */
+  noResults?: { title: string };
+  isFiltered?: boolean;
   density?: "comfortable" | "compact";
   count?: number | null;
   page?: number;
+  /** Rows per page. When given, staff can choose 10, 25 or 50 (the page must read `?size=`). */
+  pageSize?: number;
+  /** Plural noun for the footer: "Showing 1–10 of 134 bookings". */
+  noun?: string;
+  /** Accessible name of the scroll area. */
+  label?: string;
+  /** Search and filters shown above the table, inside the same surface. */
+  toolbar?: React.ReactNode;
+  /** Opens a record when its row is clicked (buttons and links in the row still work). */
+  onRowClick?: (item: T) => void;
+  rowClassName?: (item: T) => string | undefined;
 }
+
+const INTERACTIVE = "a, button, input, select, textarea, label, [role='menuitem'], [role='menu']";
 
 export function DataTable<T>({
   data,
   columns,
   keyExtractor,
-  emptyMessage = "Nothing here yet — check back soon.",
+  emptyMessage = "No records yet.",
+  empty,
+  noResults,
+  isFiltered = false,
   density = "comfortable",
   count,
   page = 1,
+  pageSize,
+  noun = "results",
+  label = "Results table",
+  toolbar,
+  onRowClick,
+  rowClassName,
 }: DataTableProps<T>) {
   const searchParams = useSearchParams();
-  function pageHref(nextPage: number) {
+  const pathname = usePathname();
+  const router = useRouter();
+
+  function hrefWith(updates: Record<string, string | null>) {
     const query = new URLSearchParams(searchParams.toString());
-    query.set("page", String(nextPage));
-    return `?${query}`;
+    for (const [key, value] of Object.entries(updates)) {
+      if (value === null) query.delete(key);
+      else query.set(key, value);
+    }
+    const text = query.toString();
+    return text ? `?${text}` : (pathname ?? "?");
+  }
+  const pageHref = (nextPage: number) => hrefWith({ page: String(nextPage) });
+  /** Keeps only how the table is shown (size and sort), dropping search and filters. */
+  function clearFiltersHref() {
+    const query = new URLSearchParams();
+    for (const key of ["size", "sort", "dir"]) {
+      const value = searchParams.get(key);
+      if (value) query.set(key, value);
+    }
+    const text = query.toString();
+    return text ? `?${text}` : (pathname ?? "?");
   }
 
-  const pageSize = 10;
-  const totalPages = count ? Math.ceil(count / pageSize) : 1;
+  const size = pageSize ?? 10;
+  const totalPages = count ? Math.max(1, Math.ceil(count / size)) : 1;
   const pageUnavailable = count != null && count > 0 && data.length === 0;
 
-  // Derive an ID for each column for the visibility toggle
-  const colsWithId = useMemo(() => {
-    return columns.map((col, i) => ({
-      ...col,
-      id: col.id || (typeof col.header === "string" ? col.header : `col-${i}`),
-    }));
-  }, [columns]);
+  const colsWithId = useMemo(
+    () =>
+      columns.map((col, i) => ({
+        ...col,
+        id: col.id || (typeof col.header === "string" ? col.header : `col-${i}`),
+      })),
+    [columns],
+  );
 
   const [visibleColumns, setVisibleColumns] = useState<Record<string, boolean>>({});
-
   const [showColumnToggle, setShowColumnToggle] = useState(false);
-
   const choicesId = useId();
   const toggleRef = useRef<HTMLButtonElement>(null);
-
-  const toggleColumn = (id: string) => {
-    setVisibleColumns((prev) => ({ ...prev, [id]: prev[id] === false }));
-  };
+  const hideable = colsWithId.filter((c, index) => index > 0 && c.enableHiding !== false);
 
   const activeColumns = colsWithId.filter(
     (col, index) => index === 0 || visibleColumns[col.id] !== false,
   );
 
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="flex justify-end">
-        <div
-          className="relative"
-          onKeyDown={(event) => {
-            if (showColumnToggle && event.key === "Escape") {
-              event.stopPropagation();
-              setShowColumnToggle(false);
-              toggleRef.current?.focus();
-            }
-          }}
-        >
-          <button
-            ref={toggleRef}
-            aria-controls={showColumnToggle ? choicesId : undefined}
-            aria-expanded={showColumnToggle}
-            onClick={() => setShowColumnToggle(!showColumnToggle)}
-            className="flex min-h-11 items-center gap-2 px-3 py-1.5 text-sm font-medium text-on-surface border border-outline-variant/50 rounded-md bg-surface-container-lowest hover:bg-surface-container transition-colors shadow-sm"
-          >
-            <Columns3 aria-hidden="true" className="size-5" />
-            Columns
-          </button>
+  const currentSort = searchParams.get("sort");
+  const currentDir = searchParams.get("dir") === "asc" ? "asc" : "desc";
 
-          {showColumnToggle && (
+  const emptyState = isFiltered ? (
+    <EmptyState
+      title={noResults?.title ?? "Nothing matches this search."}
+      action={
+        <Button asChild size="md" variant="neutral">
+          <Link href={clearFiltersHref()}>Clear filters</Link>
+        </Button>
+      }
+    />
+  ) : (
+    <EmptyState title={empty?.title ?? emptyMessage} action={empty?.action} />
+  );
+
+  return (
+    <div className="flex min-w-0 flex-col overflow-hidden rounded-control border border-outline-variant bg-surface-container-lowest">
+      {(toolbar || hideable.length > 1) && (
+        <div className="flex flex-col gap-3 border-b border-outline-variant/60 p-3 sm:flex-row sm:items-center">
+          <div className="min-w-0 flex-1">{toolbar}</div>
+          {hideable.length > 1 && (
             <div
-              id={choicesId}
-              className="absolute right-0 top-full mt-2 w-48 bg-surface-container-lowest border border-outline-variant/30 rounded-md shadow-lg z-10 p-2 animate-in fade-in zoom-in-95"
+              className="relative self-end sm:self-auto"
+              onKeyDown={(event) => {
+                if (showColumnToggle && event.key === "Escape") {
+                  event.stopPropagation();
+                  setShowColumnToggle(false);
+                  toggleRef.current?.focus();
+                }
+              }}
             >
-              <div className="text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-2 px-2">
-                Toggle Columns
-              </div>
-              {colsWithId
-                .filter((c, index) => index > 0 && c.enableHiding !== false)
-                .map((col) => (
-                  <label
-                    key={col.id}
-                    className="flex items-center gap-2 px-2 py-1.5 hover:bg-surface rounded-md cursor-pointer text-sm text-on-surface"
+              <Button
+                ref={toggleRef}
+                type="button"
+                size="md"
+                variant="ghost"
+                aria-controls={showColumnToggle ? choicesId : undefined}
+                aria-expanded={showColumnToggle}
+                onClick={() => setShowColumnToggle(!showColumnToggle)}
+              >
+                <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
+                  view_column
+                </span>
+                Columns
+              </Button>
+              {showColumnToggle && (
+                <fieldset
+                  id={choicesId}
+                  className="motion-surface-in absolute right-0 top-full z-20 mt-1 w-56 rounded-control border border-outline-variant bg-surface-container-lowest p-2 shadow-md"
+                >
+                  <legend className="sr-only">Show columns</legend>
+                  <p
+                    aria-hidden="true"
+                    className="px-2 pb-1 text-xs font-semibold text-on-surface-variant"
                   >
-                    <input
-                      type="checkbox"
-                      checked={visibleColumns[col.id] !== false}
-                      onChange={() => toggleColumn(col.id)}
-                      className="rounded-md border-outline-variant text-primary focus:ring-primary"
-                    />
-                    <span className="truncate">
-                      {typeof col.header === "string" ? col.header : col.id}
-                    </span>
-                  </label>
-                ))}
+                    Show columns
+                  </p>
+                  {hideable.map((col) => (
+                    <label
+                      key={col.id}
+                      className="flex min-h-11 md:min-h-9 cursor-pointer items-center gap-2 rounded-control px-2 text-sm text-on-surface hover:bg-surface-container-low"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={visibleColumns[col.id] !== false}
+                        onChange={() =>
+                          setVisibleColumns((prev) => ({
+                            ...prev,
+                            [col.id]: prev[col.id] === false,
+                          }))
+                        }
+                        className="size-4 accent-primary"
+                      />
+                      <span className="truncate">
+                        {typeof col.header === "string" ? col.header : col.id}
+                      </span>
+                    </label>
+                  ))}
+                </fieldset>
+              )}
             </div>
           )}
         </div>
-      </div>
+      )}
 
-      <div className="rounded-md border border-surface-variant/50 overflow-hidden bg-surface shadow-sm flex flex-col relative">
-        <div className="overflow-x-auto">
-          <Table scrollLabel="Results table">
-            <TableHeader className="bg-surface-container-lowest sticky top-0 z-10 shadow-sm">
-              <TableRow className="hover:bg-transparent">
-                {activeColumns.map((col) => (
-                  <TableHead
+      <Table
+        scrollLabel={label}
+        wrapperClassName="max-h-[min(72vh,52rem)]"
+        className="border-separate border-spacing-0"
+      >
+        <TableHeader className="sticky top-0 z-10 border-0 bg-surface-container-low">
+          <TableRow className="border-0 hover:bg-transparent">
+            {activeColumns.map((col, index) => {
+              const sorted = col.sortKey && currentSort === col.sortKey;
+              return (
+                <TableHead
+                  key={col.id}
+                  scope="col"
+                  aria-sort={
+                    sorted ? (currentDir === "asc" ? "ascending" : "descending") : undefined
+                  }
+                  className={cn(
+                    "h-11 whitespace-nowrap border-b border-outline-variant/60 bg-surface-container-low px-4 text-xs font-semibold text-on-surface-variant",
+                    col.align === "right" && "text-right",
+                    index === 0 && "max-md:sticky max-md:left-0 max-md:z-[1]",
+                  )}
+                >
+                  {col.sortKey ? (
+                    <Link
+                      href={hrefWith({
+                        sort: col.sortKey,
+                        dir: sorted && currentDir === "desc" ? "asc" : "desc",
+                        page: null,
+                      })}
+                      scroll={false}
+                      className={cn(
+                        "-mx-1 inline-flex min-h-11 md:min-h-8 items-center gap-1 rounded-control px-1 hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                        sorted && "text-on-surface",
+                      )}
+                    >
+                      {col.header}
+                      <span aria-hidden="true" className="material-symbols-outlined text-[16px]">
+                        {sorted
+                          ? currentDir === "asc"
+                            ? "arrow_upward"
+                            : "arrow_downward"
+                          : "unfold_more"}
+                      </span>
+                    </Link>
+                  ) : (
+                    col.header
+                  )}
+                </TableHead>
+              );
+            })}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {data.length === 0 ? (
+            <TableRow className="hover:bg-transparent">
+              <TableCell colSpan={Math.max(1, activeColumns.length)} className="p-0">
+                {pageUnavailable ? (
+                  <EmptyState
+                    title="No results on this page."
+                    action={
+                      <Button asChild size="md" variant="neutral">
+                        <Link href={pageHref(page > totalPages ? totalPages : 1)}>
+                          Go to a results page
+                        </Link>
+                      </Button>
+                    }
+                  />
+                ) : (
+                  emptyState
+                )}
+              </TableCell>
+            </TableRow>
+          ) : (
+            data.map((item) => (
+              <TableRow
+                key={keyExtractor(item)}
+                onClick={
+                  onRowClick
+                    ? (event) => {
+                        if ((event.target as HTMLElement).closest(INTERACTIVE)) return;
+                        onRowClick(item);
+                      }
+                    : undefined
+                }
+                className={cn(
+                  "group border-0 hover:bg-surface-container-low",
+                  onRowClick && "cursor-pointer",
+                  rowClassName?.(item),
+                )}
+              >
+                {activeColumns.map((col, index) => (
+                  <TableCell
                     key={col.id}
-                    scope="col"
-                    className="font-bold text-on-surface-variant whitespace-nowrap"
+                    className={cn(
+                      "border-b border-outline-variant/40 px-4 text-sm group-last:border-b-0",
+                      density === "compact" ? "py-2" : "py-3",
+                      col.align === "right" && "text-right tabular-nums",
+                      index === 0 &&
+                        "min-w-32 max-w-72 wrap-anywhere max-md:sticky max-md:left-0 max-md:z-[1] max-md:bg-surface-container-lowest max-md:group-hover:bg-surface-container-low",
+                    )}
                   >
-                    {col.header}
-                  </TableHead>
+                    {col.cell
+                      ? col.cell(item)
+                      : col.accessorKey
+                        ? String(item[col.accessorKey] ?? "—")
+                        : null}
+                  </TableCell>
                 ))}
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {data.length === 0 ? (
-                <TableRow>
-                  <TableCell
-                    colSpan={Math.max(1, activeColumns.length)}
-                    className="h-32 text-center"
-                  >
-                    <div className="flex flex-col items-center justify-center text-on-surface-variant">
-                      <Inbox aria-hidden="true" className="mb-2 size-8 opacity-50" />
-                      {pageUnavailable ? (
-                        <>
-                          <p>No results on this page.</p>
-                          <Link
-                            className="inline-flex min-h-11 items-center text-primary underline"
-                            href={pageHref(page > totalPages ? totalPages : 1)}
-                          >
-                            Go to a results page
-                          </Link>
-                        </>
-                      ) : (
-                        <p>{emptyMessage}</p>
-                      )}
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                data.map((item) => (
-                  <TableRow
-                    key={keyExtractor(item)}
-                    className="hover:bg-surface-container-lowest/50 transition-colors"
-                  >
-                    {activeColumns.map((col, index) => (
-                      <TableCell
-                        key={col.id}
-                        className={`${density === "compact" ? "sm:py-2" : ""} ${index === 0 ? "min-w-32 max-w-72 wrap-anywhere" : ""}`}
-                      >
-                        {col.cell
-                          ? col.cell(item)
-                          : col.accessorKey
-                            ? String(item[col.accessorKey])
-                            : null}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </div>
+            ))
+          )}
+        </TableBody>
+      </Table>
 
-        {count != null && count > 0 && data.length > 0 && (
-          <div className="p-4 border-t border-surface-variant/30 flex flex-col sm:flex-row items-center justify-between bg-surface-bright text-on-surface-variant font-bold text-sm mt-auto gap-4">
-            <div>
-              Showing <span className="text-on-surface">{(page - 1) * pageSize + 1}</span> to{" "}
-              <span className="text-on-surface">
-                {Math.min((page - 1) * pageSize + data.length, count)}
-              </span>{" "}
-              of <span className="text-on-surface">{count}</span>
-            </div>
-            <nav aria-label="Results pages" className="flex items-center gap-2">
-              {page > 1 && (
-                <Link
-                  aria-label="Previous page"
-                  href={pageHref(page - 1)}
-                  className="grid size-11 place-items-center rounded-control hover:bg-surface-container"
+      {count != null && count > 0 && data.length > 0 && (
+        <div className="flex flex-col items-center justify-between gap-3 border-t border-outline-variant/60 px-4 py-3 text-sm text-on-surface-variant sm:flex-row">
+          <p className="tabular-nums">
+            Showing{" "}
+            <span className="font-semibold text-on-surface">
+              {formatCount((page - 1) * size + 1)}–
+              {formatCount(Math.min((page - 1) * size + data.length, count))}
+            </span>{" "}
+            of <span className="font-semibold text-on-surface">{formatCount(count)}</span> {noun}
+          </p>
+          <div className="flex items-center gap-3">
+            {pageSize !== undefined && (
+              <label className="flex items-center gap-2 whitespace-nowrap">
+                Rows per page
+                <FormSelect
+                  inputSize="md"
+                  className="w-20"
+                  value={String(size)}
+                  onChange={(event) =>
+                    router.push(hrefWith({ size: event.target.value, page: null }), {
+                      scroll: false,
+                    })
+                  }
                 >
-                  <ChevronLeft aria-hidden="true" className="size-5" />
-                </Link>
+                  {PAGE_SIZES.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </FormSelect>
+              </label>
+            )}
+            <nav aria-label="Results pages" className="flex items-center gap-1">
+              {page > 1 ? (
+                <IconButton icon="chevron_left" label="Previous page" href={pageHref(page - 1)} />
+              ) : (
+                <span aria-hidden="true" className="size-11 md:size-10" />
               )}
-              <span
-                aria-current="page"
-                className="rounded-control bg-secondary-container px-3 py-2 tabular-nums text-on-secondary-container"
-              >
+              <span aria-current="page" className="px-2 tabular-nums text-on-surface">
                 Page {page} of {totalPages}
               </span>
-              {page < totalPages && (
-                <Link
-                  aria-label="Next page"
-                  href={pageHref(page + 1)}
-                  className="grid size-11 place-items-center rounded-control hover:bg-surface-container"
-                >
-                  <ChevronRight aria-hidden="true" className="size-5" />
-                </Link>
+              {page < totalPages ? (
+                <IconButton icon="chevron_right" label="Next page" href={pageHref(page + 1)} />
+              ) : (
+                <span aria-hidden="true" className="size-11 md:size-10" />
               )}
             </nav>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

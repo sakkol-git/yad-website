@@ -1,6 +1,7 @@
 "use server";
 
 import { createSafeAction } from "@/shared/lib/safe-action";
+import { sanitizeSearch } from "@/lib/query";
 import { revalidatePath } from "next/cache";
 import { recordAudit } from "../services/audit.service";
 import { listAllAuthUsers } from "../services/users.service";
@@ -8,16 +9,14 @@ import { getVolunteersSchema, updateVolunteerStatusSchema } from "../validators/
 
 export const getVolunteerRequestsAction = createSafeAction(
   { schema: getVolunteersSchema, role: "admin" },
-  async ({ page, limit }, { adminClient: supabaseAdmin }) => {
+  async ({ page, limit, search, status }, { adminClient: supabaseAdmin }) => {
     const from = (page - 1) * limit;
     const to = from + limit - 1;
+    // Emails live in auth, so a search filters after mapping and pages in memory.
+    const term = sanitizeSearch(search)?.toLowerCase();
 
     // 1. Fetch volunteers with their associated event
-    const {
-      data: volunteers,
-      count,
-      error,
-    } = await supabaseAdmin
+    let query = supabaseAdmin
       .from("event_volunteers")
       .select(
         `
@@ -32,8 +31,9 @@ export const getVolunteerRequestsAction = createSafeAction(
       `,
         { count: "exact" },
       )
-      .order("created_at", { ascending: false })
-      .range(from, to);
+      .order("created_at", { ascending: false });
+    if (status) query = query.eq("status", status);
+    const { data: volunteers, count, error } = await (term ? query : query.range(from, to));
 
     if (error) {
       console.error("[VolunteerAction] Fetch error:", error);
@@ -57,6 +57,14 @@ export const getVolunteerRequestsAction = createSafeAction(
         createdAt: v.created_at,
       };
     });
+
+    if (term) {
+      const matches = mappedData.filter(
+        (v) =>
+          v.userEmail.toLowerCase().includes(term) || v.eventTitle.toLowerCase().includes(term),
+      );
+      return { data: matches.slice(from, to + 1), count: matches.length };
+    }
 
     return { data: mappedData, count };
   },

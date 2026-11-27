@@ -5,6 +5,8 @@ import { DataTable } from "@/shared/components/ui/DataTable";
 
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams({ search: "active records", page: "2" }),
+  usePathname: () => "/admin/records",
+  useRouter: () => ({ push: vi.fn() }),
 }));
 
 interface Row {

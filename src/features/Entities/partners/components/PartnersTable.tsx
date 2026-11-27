@@ -1,11 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Button } from "@/shared/components/ui/Button";
 import { PartnerFormModal } from "./PartnerFormModal";
 import { deletePartner } from "@/server/actions/partner.actions";
 import { DataTable, ColumnDef } from "@/shared/components/ui/DataTable";
+import { FilterBar } from "@/shared/components/admin/data/FilterBar";
+import { RowActions } from "@/shared/components/admin/ui/RowActions";
+import { AddRecordButton } from "@/shared/components/admin/ui/AddRecordButton";
+import { ConfirmationDialog } from "@/shared/components/admin/feedback/ConfirmationDialog";
+import { useCreateParam } from "@/shared/hooks/useUrlParams";
 
 interface Partner {
   id: string;
@@ -22,134 +27,131 @@ export function PartnersTable({
   partners,
   count,
   page,
+  pageSize,
+  isFiltered = false,
 }: {
   partners: Partner[];
   count?: number | null;
   page?: number;
+  pageSize?: number;
+  isFiltered?: boolean;
 }) {
-  const [modalState, setModalState] = useState<{
-    isOpen: boolean;
-    mode: "create" | "edit";
-    partner: Partner | null;
-  }>({
-    isOpen: false,
-    mode: "create",
-    partner: null,
-  });
+  const router = useRouter();
+  const create = useCreateParam();
+  const [editing, setEditing] = useState<Partner | null>(null);
+  const [deleting, setDeleting] = useState<Partner | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
-  const [isDeleting, setIsDeleting] = useState<string | null>(null);
-
-  const openCreate = () => setModalState({ isOpen: true, mode: "create", partner: null });
-  const openEdit = (partner: Partner) => setModalState({ isOpen: true, mode: "edit", partner });
-  const closeModal = () => setModalState({ ...modalState, isOpen: false });
-
-  async function handleDelete(id: string) {
-    if (!confirm("Are you sure you want to permanently delete this partner?")) return;
-
-    setIsDeleting(id);
+  async function handleDelete() {
+    if (!deleting) return;
+    setIsDeleting(true);
     try {
-      const result = await deletePartner({ id });
+      const result = await deletePartner({ id: deleting.id });
       if (!result.success) {
-        toast.error(result.error || "Failed to delete partner");
+        toast.error(
+          result.error || "Couldn't delete this partner. Refresh the page and try again.",
+        );
         return;
       }
-      toast.success("Partner deleted successfully");
+      toast.success("Partner deleted");
+      setDeleting(null);
+      router.refresh();
     } catch {
-      toast.error("Failed to delete partner");
+      toast.error("Couldn't delete this partner. Check your connection and try again.");
     } finally {
-      setIsDeleting(null);
+      setIsDeleting(false);
     }
   }
 
   const columns: ColumnDef<Partner>[] = [
     {
-      header: "Organization",
-      cell: (partner) => <span className="font-bold">{partner.name}</span>,
+      id: "organisation",
+      header: "Organisation",
+      cell: (partner) => <span className="font-semibold">{partner.name}</span>,
     },
     {
+      id: "contact",
       header: "Contact",
-      cell: (partner) => (
-        <>
-          {partner.contact_person && (
-            <div className="font-medium text-on-surface">{partner.contact_person}</div>
-          )}
-          {partner.email && <div className="text-xs">{partner.email}</div>}
-          {partner.phone && <div className="text-xs">{partner.phone}</div>}
-          {!partner.contact_person && !partner.email && !partner.phone && "-"}
-        </>
-      ),
+      cell: (partner) =>
+        partner.contact_person || partner.email || partner.phone ? (
+          <div className="space-y-0.5">
+            {partner.contact_person && <p>{partner.contact_person}</p>}
+            {partner.email && <p className="text-xs text-on-surface-variant">{partner.email}</p>}
+            {partner.phone && <p className="text-xs text-on-surface-variant">{partner.phone}</p>}
+          </div>
+        ) : (
+          <span className="text-on-surface-variant">—</span>
+        ),
     },
     {
+      id: "type",
       header: "Type",
-      cell: (partner) => (
-        <>
-          {partner.partnership_type ? (
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-surface-variant text-on-surface-variant">
-              {partner.partnership_type}
-            </span>
-          ) : (
-            "-"
-          )}
-        </>
-      ),
+      cell: (partner) =>
+        partner.partnership_type || <span className="text-on-surface-variant">—</span>,
     },
     {
-      header: <div className="text-right">Actions</div>,
+      id: "actions",
+      header: <span className="sr-only">Actions</span>,
+      align: "right",
+      enableHiding: false,
       cell: (partner) => (
-        <div className="flex justify-end gap-2">
-          <button
-            onClick={() => openEdit(partner)}
-            className="p-2 text-on-surface-variant hover:text-primary hover:bg-primary/10 rounded-full transition-colors flex items-center justify-center"
-            title="Edit Partner"
-          >
-            <span className="material-symbols-outlined text-lg">edit</span>
-          </button>
-          <button
-            onClick={() => handleDelete(partner.id)}
-            disabled={isDeleting === partner.id}
-            className="p-2 text-on-surface-variant hover:text-error hover:bg-error-container/50 rounded-full transition-colors flex items-center justify-center disabled:opacity-50"
-            title="Delete Partner"
-          >
-            <span className="material-symbols-outlined text-lg">delete</span>
-          </button>
-        </div>
+        <RowActions
+          name={partner.name}
+          primary={{
+            label: "Edit",
+            onClick: () => setEditing(partner),
+            ariaLabel: `Edit ${partner.name}`,
+          }}
+          items={[
+            { label: "Delete partner", tone: "danger", onSelect: () => setDeleting(partner) },
+          ]}
+        />
       ),
     },
   ];
 
   return (
     <>
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="text-3xl font-headline-lg font-bold text-on-surface">Partners</h1>
-          <p className="text-on-surface-variant font-medium mt-1">
-            Manage sponsors, NGOs, and other partners.
-          </p>
-        </div>
-        <Button
-          variant="default"
-          className=" shadow-md flex items-center gap-2 hover:scale-105"
-          onClick={openCreate}
-        >
-          <span className="material-symbols-outlined text-xl">handshake</span>
-          Add Partner
-        </Button>
-      </div>
-
       <DataTable
+        label="Partners"
+        noun="partners"
         columns={columns}
         data={partners}
         keyExtractor={(p) => p.id}
-        emptyMessage='No partners found. Click "Add Partner" to create one.'
         count={count}
         page={page}
+        pageSize={pageSize}
+        isFiltered={isFiltered}
+        onRowClick={setEditing}
+        toolbar={
+          <FilterBar
+            bare
+            searchLabel="Search partners"
+            searchPlaceholder="Search by name, contact or email"
+          />
+        }
+        empty={{ title: "No partners yet.", action: <AddRecordButton label="Add partner" /> }}
+        noResults={{ title: "No partners match this search." }}
       />
 
       <PartnerFormModal
-        isOpen={modalState.isOpen}
-        onClose={closeModal}
-        mode={modalState.mode}
-        initialData={modalState.partner}
+        key={editing?.id ?? "new"}
+        isOpen={create.isOpen || !!editing}
+        mode={editing ? "edit" : "create"}
+        initialData={editing}
+        onClose={() => (editing ? setEditing(null) : create.close())}
+      />
+
+      <ConfirmationDialog
+        isOpen={!!deleting}
+        onClose={() => setDeleting(null)}
+        onConfirm={handleDelete}
+        title={`Delete ${deleting?.name ?? "this partner"}?`}
+        description="The partner is removed from the website and from staff records. This can't be undone."
+        confirmText="Delete partner"
+        pendingText="Deleting…"
+        isDestructive
+        isLoading={isDeleting}
       />
     </>
   );

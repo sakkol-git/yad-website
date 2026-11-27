@@ -41,8 +41,14 @@ function extractProfileData(rawData: any) {
 
 export const getMembers = createSafeAction(
   { schema: getMembersSchema, role: "manager" },
-  async ({ page, limit, search }, { sessionClient }) => {
-    const { data, count } = await membersService.getMembers(sessionClient, { page, limit, search });
+  async ({ page, limit, search, role, status }, { sessionClient }) => {
+    const { data, count } = await membersService.getMembers(sessionClient, {
+      page,
+      limit,
+      search,
+      role,
+      status,
+    });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return { data: data as any[], count };
   },

@@ -1,57 +1,45 @@
-import { parsePage } from "@/lib/query";
+import { currentHref, matchOption, parsePage, parsePageSize } from "@/lib/query";
 import { requireAdminPage } from "@/server/permissions/page-guards";
 import { Metadata } from "next";
-import { Suspense } from "react";
 import { getInquiriesAction } from "@/server/actions/inquiry.actions";
+import { INQUIRY_STATUSES } from "@/server/validators/inquiry.schema";
 import { InquiriesTable } from "./InquiriesTable";
 import { AdminPageLayout } from "@/shared/components/admin/layout/AdminPageLayout";
 import { AdminPageHeader } from "@/shared/components/admin/layout/AdminPageHeader";
-import { StatCard } from "@/shared/components/admin/data/StatCard";
-import { StatsGrid } from "@/shared/components/admin/data/StatsGrid";
+import { LoadError } from "@/shared/components/admin/feedback/LoadError";
 
-export const metadata: Metadata = {
-  title: "Inquiries | YAD Admin",
-};
+export const metadata: Metadata = { title: "Inquiries" };
 
 export default async function AdminInquiriesPage(props: {
-  searchParams: Promise<{ page?: string; search?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   await requireAdminPage();
   const searchParams = await props.searchParams;
   const page = parsePage(searchParams.page);
+  const size = parsePageSize(searchParams.size);
+  const search = typeof searchParams.search === "string" ? searchParams.search : undefined;
+  const status = matchOption(searchParams.status, INQUIRY_STATUSES);
 
-  const result = await getInquiriesAction({ page, pageSize: 10 });
-
-  if (!result.success || !result.data) {
-    return (
-      <AdminPageLayout>
-        <div className="p-8 text-center text-error">Failed to load inquiries. {result.error}</div>
-      </AdminPageLayout>
-    );
-  }
-
-  const inquiries = result.data.data || [];
-  const count = result.data.count || 0;
+  const result = await getInquiriesAction({ page, pageSize: size, search, status });
 
   return (
     <AdminPageLayout>
       <AdminPageHeader
         title="Inquiries"
-        description="Review and respond to messages submitted via the QuickForm."
+        description="Messages sent through the Get involved form. Reply, then mark each one."
       />
-
-      <StatsGrid>
-        <StatCard title="Total Inquiries" value={count} icon="forum" colorVariant="primary" />
-      </StatsGrid>
-
-      <Suspense
-        fallback={
-          <div className="p-8 text-center text-on-surface-variant">Loading inquiries...</div>
-        }
-      >
-        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-        <InquiriesTable initialData={inquiries as any} count={count} page={page} />
-      </Suspense>
+      {result.success && result.data ? (
+        <InquiriesTable
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          initialData={(result.data.data ?? []) as any}
+          count={result.data.count}
+          page={page}
+          pageSize={size}
+          isFiltered={!!(search || status)}
+        />
+      ) : (
+        <LoadError what="Inquiries" retryHref={currentHref("/admin/inquiries", searchParams)} />
+      )}
     </AdminPageLayout>
   );
 }

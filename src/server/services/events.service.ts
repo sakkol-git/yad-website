@@ -28,6 +28,7 @@ export class EventsService {
       validatedInput.page,
       validatedInput.limit,
       validatedInput.search,
+      validatedInput.status,
     );
   }
 

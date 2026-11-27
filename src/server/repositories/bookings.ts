@@ -1,9 +1,13 @@
 import { SupabaseClient } from "@supabase/supabase-js";
 import { Database } from "@/shared/types/supabase";
 import { BaseRepository } from "./base";
-import { sanitizeSearch } from "@/lib/query";
+import { sanitizeSearch, type SortOrder } from "@/lib/query";
 
 type Booking = Database["public"]["Tables"]["bookings"]["Row"];
+
+/** Columns staff can sort the bookings table by. */
+export const BOOKING_SORT_COLUMNS = ["check_in", "amount", "created_at"] as const;
+export type BookingSortColumn = (typeof BOOKING_SORT_COLUMNS)[number];
 
 export class BookingsRepository extends BaseRepository<"bookings"> {
   constructor() {
@@ -17,6 +21,7 @@ export class BookingsRepository extends BaseRepository<"bookings"> {
     search?: string,
     status?: Booking["status"],
     paymentStatus?: Booking["payment_status"],
+    sort: SortOrder<BookingSortColumn> = { column: "check_in", ascending: false },
   ) {
     let query = supabase.from("bookings").select("*, rooms(name)", { count: "exact" });
 
@@ -33,7 +38,7 @@ export class BookingsRepository extends BaseRepository<"bookings"> {
 
     const from = (page - 1) * limit;
     const { data, count, error } = await query
-      .order("check_in", { ascending: false })
+      .order(sort.column, { ascending: sort.ascending })
       .range(from, from + limit - 1);
 
     if (error) throw error;

@@ -1,61 +1,47 @@
-import { parsePage } from "@/lib/query";
+import { currentHref, matchOption, parsePage, parsePageSize } from "@/lib/query";
 import { requireAdminPage } from "@/server/permissions/page-guards";
 import { Metadata } from "next";
-import { Suspense } from "react";
 import { getVolunteerRequestsAction } from "@/server/actions/volunteer.actions";
+import { VOLUNTEER_STATUSES } from "@/server/validators/volunteer.schema";
 import { VolunteersTable } from "./VolunteersTable";
 import { AdminPageLayout } from "@/shared/components/admin/layout/AdminPageLayout";
 import { AdminPageHeader } from "@/shared/components/admin/layout/AdminPageHeader";
-import { StatCard } from "@/shared/components/admin/data/StatCard";
-import { StatsGrid } from "@/shared/components/admin/data/StatsGrid";
+import { LoadError } from "@/shared/components/admin/feedback/LoadError";
 
-export const metadata: Metadata = {
-  title: "Volunteer Management | YAD Admin",
-};
+export const metadata: Metadata = { title: "Volunteers" };
 
 export default async function AdminVolunteersPage(props: {
-  searchParams: Promise<{ page?: string; search?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   await requireAdminPage();
   const searchParams = await props.searchParams;
   const page = parsePage(searchParams.page);
+  const size = parsePageSize(searchParams.size);
+  const search = typeof searchParams.search === "string" ? searchParams.search : undefined;
+  const status = matchOption(searchParams.status, VOLUNTEER_STATUSES);
 
-  const result = await getVolunteerRequestsAction({ page, limit: 10 });
-
-  if (!result.success || !result.data) {
-    return (
-      <AdminPageLayout>
-        <div className="p-8 text-center text-error">Failed to load volunteers. {result.error}</div>
-      </AdminPageLayout>
-    );
-  }
-
-  const volunteers = result.data.data || [];
-  const count = result.data.count || 0;
+  const result = await getVolunteerRequestsAction({ page, limit: size, search, status });
 
   return (
     <AdminPageLayout>
       <AdminPageHeader
-        title="Volunteer Requests"
-        description="Review and approve event volunteer applications."
+        title="Volunteers"
+        description="People who asked to volunteer at an event. Approve or decline each request."
       />
-
-      <StatsGrid>
-        <StatCard
-          title="Total Requests"
-          value={count}
-          icon="volunteer_activism"
-          colorVariant="primary"
+      {result.success && result.data ? (
+        <VolunteersTable
+          initialData={result.data.data ?? []}
+          count={result.data.count}
+          page={page}
+          pageSize={size}
+          isFiltered={!!(search || status)}
         />
-      </StatsGrid>
-
-      <Suspense
-        fallback={
-          <div className="p-8 text-center text-on-surface-variant">Loading volunteers...</div>
-        }
-      >
-        <VolunteersTable initialData={volunteers} count={count} page={page} />
-      </Suspense>
+      ) : (
+        <LoadError
+          what="Volunteer requests"
+          retryHref={currentHref("/admin/volunteers", searchParams)}
+        />
+      )}
     </AdminPageLayout>
   );
 }

@@ -1,11 +1,14 @@
 import { AdminLayoutClient } from "@/shared/components/admin/AdminLayoutClient";
 import { Metadata } from "next";
 import { createClient } from "@/shared/lib/supabase/server";
+import { createAdminClient } from "@/shared/lib/supabase/admin";
 import { redirect } from "next/navigation";
 import { isStaff } from "@/server/permissions/roles";
+import { getAttentionCounts } from "@/server/services/attention.service";
+import { logger } from "@/lib/logger";
 
 export const metadata: Metadata = {
-  title: "Admin Dashboard | YAD",
+  title: { template: "%s | YAD staff", default: "YAD staff" },
   robots: "noindex, nofollow",
 };
 
@@ -30,5 +33,17 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     redirect("/portal/dashboard");
   }
 
-  return <AdminLayoutClient role={roleData.role}>{children}</AdminLayoutClient>;
+  // Badges are a convenience: if counting fails, the sidebar shows none rather than a wrong number.
+  const counts = await getAttentionCounts(createAdminClient(), roleData.role).catch(
+    (error: unknown) => {
+      logger.warn("Staff sidebar counts could not be loaded", { error: String(error) });
+      return null;
+    },
+  );
+
+  return (
+    <AdminLayoutClient role={roleData.role} email={user.email ?? null} counts={counts}>
+      {children}
+    </AdminLayoutClient>
+  );
 }

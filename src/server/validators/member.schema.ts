@@ -3,7 +3,8 @@ import { paginationShape } from "./pagination.schema";
 
 export const getMembersSchema = z.object({
   ...paginationShape,
-  role: z.string().optional(),
+  role: z.enum(["Founder", "Resident", "Alumni"]).optional(),
+  status: z.enum(["Pending", "Active", "Inactive", "Archived"]).optional(),
 });
 
 export const memberDataSchema = z.object({

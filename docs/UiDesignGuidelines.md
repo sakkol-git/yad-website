@@ -1,5 +1,8 @@
 # YAD Website UI Design Guidelines & Template
 
+> Staff portal (`/admin`): follow [`ADMIN_UI.md`](./ADMIN_UI.md) instead. The hover animations, glass panels
+> and glows below are for the public site only.
+
 Based on the recent UI updates and aesthetic shifts across the application, this document serves as a standard template and guideline for implementing new UI components. It ensures that any new feature perfectly matches the current premium, structured, and modern look.
 
 ## 1. Core Principles

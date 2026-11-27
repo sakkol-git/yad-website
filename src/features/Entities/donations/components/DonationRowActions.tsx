@@ -1,35 +1,75 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { reviewLocalDonationAction } from "@/server/actions/donation.actions";
-import { Button } from "@/shared/components/ui/Button";
+import { RowActions } from "@/shared/components/admin/ui/RowActions";
+import { ConfirmationDialog } from "@/shared/components/admin/feedback/ConfirmationDialog";
+import { formatMoney } from "@/shared/lib/format";
+import type { Donation } from "./DonationsTable";
 
-/** Approve or reject a transfer the donor says they made. */
-export function DonationRowActions({ id, reference }: { id: string; reference?: string | null }) {
+type Decision = "approve" | "reject";
+
+/** Verify or reject a transfer the donor says they made. Both are confirmed first. */
+export function DonationRowActions({ donation }: { donation: Donation }) {
+  const router = useRouter();
+  const [deciding, setDeciding] = useState<Decision | null>(null);
   const [isPending, startTransition] = useTransition();
+  const who = donation.donor_name || "Anonymous donor";
+  const amount = formatMoney(donation.amount, donation.currency);
 
-  const review = (decision: "approve" | "reject") => {
-    const question =
-      decision === "approve"
-        ? `Have you found transaction "${reference ?? ""}" in the bank statement?`
-        : "Reject this transfer and mark the donation as failed?";
-    if (!confirm(question)) return;
+  const review = () => {
+    if (!deciding) return;
+    const decision = deciding;
     startTransition(async () => {
-      const result = await reviewLocalDonationAction({ id, decision });
-      if (result.success) toast.success(decision === "approve" ? "Donation verified" : "Rejected");
-      else toast.error(result.error);
+      const result = await reviewLocalDonationAction({ id: donation.id, decision });
+      if (!result.success) {
+        toast.error(
+          result.error || "Couldn't update this donation. Refresh the page and try again.",
+        );
+        return;
+      }
+      toast.success(decision === "approve" ? "Transfer verified" : "Transfer rejected");
+      setDeciding(null);
+      router.refresh();
     });
   };
 
   return (
     <>
-      <Button size="sm" disabled={isPending} onClick={() => review("approve")}>
-        Verify
-      </Button>
-      <Button size="sm" variant="outline" disabled={isPending} onClick={() => review("reject")}>
-        Reject
-      </Button>
+      <RowActions
+        name={who}
+        disabled={isPending}
+        primary={{ label: "Verify", onClick: () => setDeciding("approve") }}
+        items={[
+          ...(donation.receipt_url
+            ? [{ label: "View receipt (new tab)", href: donation.receipt_url, external: true }]
+            : []),
+          {
+            label: "Reject transfer",
+            tone: "danger" as const,
+            onSelect: () => setDeciding("reject"),
+          },
+        ]}
+      />
+      <ConfirmationDialog
+        isOpen={!!deciding}
+        onClose={() => setDeciding(null)}
+        onConfirm={review}
+        title={
+          deciding === "approve" ? `Verify ${amount} from ${who}?` : `Reject ${amount} from ${who}?`
+        }
+        description={
+          deciding === "approve"
+            ? `Only verify after finding reference ${donation.reference_id ?? "(none given)"} on the bank statement. The donation is then marked as completed.`
+            : "The donation is marked as failed. Do this when the transfer is not on the bank statement."
+        }
+        confirmText={deciding === "approve" ? "Verify transfer" : "Reject transfer"}
+        pendingText="Saving…"
+        isDestructive={deciding === "reject"}
+        isLoading={isPending}
+      />
     </>
   );
 }

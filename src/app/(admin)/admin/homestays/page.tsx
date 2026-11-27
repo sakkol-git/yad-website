@@ -1,49 +1,54 @@
 import { createClient } from "@/shared/lib/supabase/server";
 import { RoomsRepository } from "@/server/repositories/rooms";
 import { HomestaysTable, Room } from "@/features/Entities/homestays/components/HomestaysTable";
-import { RoomFormButton } from "@/features/Entities/homestays/components/RoomFormButton";
 import { getCurrentRole } from "@/server/permissions";
-import { matchOption, parsePage } from "@/lib/query";
+import { currentHref, matchOption, parsePage, parsePageSize } from "@/lib/query";
+import { AdminPageLayout } from "@/shared/components/admin/layout/AdminPageLayout";
+import { AdminPageHeader } from "@/shared/components/admin/layout/AdminPageHeader";
+import { AddRecordButton } from "@/shared/components/admin/ui/AddRecordButton";
+import { LoadError } from "@/shared/components/admin/feedback/LoadError";
+
+export const metadata = { title: "Homestays" };
+
+const STATUSES = ["Available", "Occupied", "Maintenance"] as const;
 
 export default async function HomestaysPage({
   searchParams,
 }: {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const supabase = await createClient();
-  const repo = new RoomsRepository();
-
   const role = await getCurrentRole(supabase);
-
   const params = await searchParams;
   const page = parsePage(params.page);
+  const size = parsePageSize(params.size);
   const search = typeof params.search === "string" ? params.search : undefined;
-  const status = matchOption(params.status, ["Available", "Occupied", "Maintenance"] as const);
+  const status = matchOption(params.status, STATUSES);
+  const canManage = role === "admin";
 
-  const { data: rooms, count } = await repo.getPaginated(supabase, page, 10, search, status);
+  const result = await new RoomsRepository()
+    .getPaginated(supabase, page, size, search, status)
+    .catch(() => null);
 
   return (
-    <div className="flex-1 p-4 md:p-12 max-w-[1280px] mx-auto w-full">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-10 gap-4">
-        <div>
-          <h1 className="text-[36px] md:text-[48px] font-bold leading-tight tracking-tight text-on-background mb-2">
-            Homestay Management
-          </h1>
-          <p className="text-base text-on-surface-variant">
-            Manage rooms, occupancy, and check-ins.
-          </p>
-        </div>
-        {role === "admin" && <RoomFormButton />}
-      </div>
-
-      <HomestaysTable
-        rooms={(rooms as unknown as Room[]) || []}
-        count={count}
-        page={page}
-        search={search}
-        statusRaw={status}
-        canManage={role === "admin"}
+    <AdminPageLayout>
+      <AdminPageHeader
+        title="Homestays"
+        description="Rooms guests can book, and whether each one is free."
+        actions={canManage ? <AddRecordButton label="Add room" /> : undefined}
       />
-    </div>
+      {result ? (
+        <HomestaysTable
+          rooms={(result.data as unknown as Room[]) ?? []}
+          count={result.count}
+          page={page}
+          pageSize={size}
+          isFiltered={!!(search || status)}
+          canManage={canManage}
+        />
+      ) : (
+        <LoadError what="Rooms" retryHref={currentHref("/admin/homestays", params)} />
+      )}
+    </AdminPageLayout>
   );
 }

@@ -1,129 +1,103 @@
 import { createClient } from "@/shared/lib/supabase/server";
-import { Suspense } from "react";
-import { BookingsRepository } from "@/server/repositories/bookings";
+import { BookingsRepository, BOOKING_SORT_COLUMNS } from "@/server/repositories/bookings";
 import { getCurrentRole } from "@/server/permissions";
 import { BOOKING_STATUSES } from "@/server/validators/booking.schema";
-import { matchOption, parsePage } from "@/lib/query";
+import { currentHref, matchOption, parsePage, parsePageSize, parseSort } from "@/lib/query";
 import { BookingsTable, Booking } from "@/features/Entities/bookings/components/BookingsTable";
 import { AdminPageLayout } from "@/shared/components/admin/layout/AdminPageLayout";
 import { AdminPageHeader } from "@/shared/components/admin/layout/AdminPageHeader";
-import { StatCard } from "@/shared/components/admin/data/StatCard";
-import { StatsGrid } from "@/shared/components/admin/data/StatsGrid";
+import { StatStrip } from "@/shared/components/admin/data/StatStrip";
+import { LoadError } from "@/shared/components/admin/feedback/LoadError";
+import { TIME_ZONE } from "@/shared/lib/format";
+
+export const metadata = { title: "Bookings" };
 
 export default async function BookingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const supabase = await createClient();
-  const repo = new BookingsRepository();
-
   const role = await getCurrentRole(supabase);
-
   const params = await searchParams;
   const page = parsePage(params.page);
+  const size = parsePageSize(params.size);
   const search = typeof params.search === "string" ? params.search : undefined;
   const status = matchOption(params.status, BOOKING_STATUSES);
   const paymentStatus = matchOption(params.paymentStatus, ["Pending", "Paid", "Refunded"] as const);
+  const sort = parseSort(params, BOOKING_SORT_COLUMNS, { column: "check_in", ascending: false });
 
-  const { data: bookings, count } = await repo.getPaginated(
-    supabase,
-    page,
-    10,
-    search,
-    status,
-    paymentStatus,
-  );
+  const [result, roomsResult, allResult] = await Promise.all([
+    new BookingsRepository()
+      .getPaginated(supabase, page, size, search, status, paymentStatus, sort)
+      .catch(() => null),
+    supabase.from("rooms").select("id, name, capacity").neq("status", "Maintenance").order("name"),
+    supabase.from("bookings").select("status, check_out"),
+  ]);
 
-  const { data: rooms } = await supabase
-    .from("rooms")
-    .select("id, name, capacity")
-    .neq("status", "Maintenance")
-    .order("name");
-
-  const { data: allBookings } = await supabase
-    .from("bookings")
-    .select("status, check_in, check_out");
-
-  const metrics = {
-    newInquiries: 0,
-    pendingConfirmations: 0,
-    upcomingArrivals: 0,
-    currentGuests: 0,
-    checkOutToday: 0,
-  };
-
-  const todayStr = new Date().toISOString().split("T")[0];
-
-  if (allBookings) {
-    allBookings.forEach((b) => {
-      if (b.status === "Inquiry") metrics.newInquiries++;
-      if (b.status === "Pending Confirmation") metrics.pendingConfirmations++;
-      if (b.status === "Confirmed") metrics.upcomingArrivals++;
-      if (b.status === "Checked In") metrics.currentGuests++;
-
-      if (b.status === "Checked In" && b.check_out && b.check_out.startsWith(todayStr)) {
-        metrics.checkOutToday++;
-      }
-    });
-  }
+  // Figures come from every booking, so they do not change while staff search.
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE }).format(new Date());
+  const all = allResult.data ?? [];
+  const countOf = (value: string) => all.filter((b) => b.status === value).length;
+  const leavingToday = all.filter(
+    (b) => b.status === "Checked In" && b.check_out?.startsWith(today),
+  ).length;
 
   return (
     <AdminPageLayout>
       <AdminPageHeader
-        title="Booking Workflow"
-        description="Manage reservations and track the guest lifecycle."
+        title="Bookings"
+        description="Homestay requests, from first message to check-out."
       />
-
-      <StatsGrid>
-        <StatCard
-          title="New Inquiries"
-          value={metrics.newInquiries}
-          icon="inbox"
-          colorVariant="primary"
+      {!allResult.error && (
+        <StatStrip
+          label="Booking figures"
+          stats={[
+            {
+              label: "New requests",
+              value: countOf("Inquiry"),
+              href: "/admin/bookings?status=Inquiry",
+              needsAction: true,
+            },
+            {
+              label: "In review",
+              value: countOf("Availability Review"),
+              href: "/admin/bookings?status=Availability+Review",
+              needsAction: true,
+            },
+            {
+              label: "Payments to confirm",
+              value: countOf("Pending Confirmation"),
+              href: "/admin/bookings?status=Pending+Confirmation",
+              needsAction: true,
+            },
+            {
+              label: "Arriving",
+              value: countOf("Confirmed"),
+              href: "/admin/bookings?status=Confirmed",
+            },
+            {
+              label: "Staying now",
+              value: countOf("Checked In"),
+              href: "/admin/bookings?status=Checked+In",
+            },
+            { label: "Leaving today", value: leavingToday },
+          ]}
         />
-        <StatCard
-          title="Pending Conf."
-          value={metrics.pendingConfirmations}
-          icon="hourglass_empty"
-          colorVariant="warning"
-        />
-        <StatCard
-          title="Upcoming Arrivals"
-          value={metrics.upcomingArrivals}
-          icon="flight_land"
-          colorVariant="secondary"
-        />
-        <StatCard
-          title="Current Guests"
-          value={metrics.currentGuests}
-          icon="hotel"
-          colorVariant="tertiary"
-        />
-        <StatCard
-          title="Check-Out Today"
-          value={metrics.checkOutToday}
-          icon="flight_takeoff"
-          colorVariant="error"
-        />
-      </StatsGrid>
-
-      <Suspense
-        fallback={
-          <div className="p-8 text-center text-on-surface-variant">Loading bookings...</div>
-        }
-      >
+      )}
+      {result ? (
         <BookingsTable
-          bookings={(bookings as unknown as Booking[]) || []}
-          count={count}
+          bookings={(result.data as unknown as Booking[]) ?? []}
+          count={result.count}
           page={page}
-          search={search}
-          statusRaw={status}
-          paymentStatusRaw={paymentStatus}
-          rooms={rooms ?? []}
+          pageSize={size}
+          isFiltered={!!(search || status || paymentStatus)}
+          rooms={roomsResult.data ?? []}
           canManage={role === "admin"}
         />
-      </Suspense>
+      ) : (
+        <LoadError what="Bookings" retryHref={currentHref("/admin/bookings", params)} />
+      )}
     </AdminPageLayout>
   );
 }

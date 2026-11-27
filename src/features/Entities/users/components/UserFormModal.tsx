@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import { Button } from "@/shared/components/ui/Button";
+import { z } from "zod";
 import { createUser, updateUser } from "@/server/actions/user.actions";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/shared/components/ui/Dialog";
+import { createUserSchema } from "@/server/validators/user.schema";
 import { FormField } from "@/shared/components/admin/forms/FormField";
+import { StaffFormDialog } from "@/shared/components/admin/forms/StaffFormDialog";
+import { useStaffForm } from "@/shared/components/admin/forms/useStaffForm";
 import { FormInput } from "@/shared/components/ui/FormInput";
 import { FormSelect } from "@/shared/components/ui/FormSelect";
 
@@ -21,99 +22,72 @@ interface UserFormModalProps {
   initialData?: User | null;
 }
 
+const LABELS = { email: "Email", password: "Temporary password", role: "Access" };
+const roleSchema = z.object({ role: z.enum(["admin", "manager", "user"]) });
+
+const ROLE_HELP =
+  "Administrators can use every staff page. Managers can edit events, programs, members and partners, and view donations and bookings. Users only see their own portal.";
+
+/** Adds an account, or changes an existing account's access. */
 export function UserFormModal({ isOpen, onClose, mode, initialData }: UserFormModalProps) {
-  const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-
-  async function handleSubmit(formData: FormData) {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      if (mode === "create") {
-        const result = await createUser(null, formData);
-        if (result.error) {
-          setError(result.error);
-        } else {
-          onClose();
-        }
-      } else if (mode === "edit" && initialData) {
-        const role = formData.get("role") as "admin" | "manager" | "user";
-        const result = await updateUser({ userId: initialData.id, role });
-        if (result.error) {
-          setError(result.error);
-        } else {
-          onClose();
-        }
-      }
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      setError(err.message || "Something went wrong");
-    } finally {
-      setIsLoading(false);
-    }
-  }
+  const editing = mode === "edit" && initialData ? initialData : null;
+  const form = useStaffForm({
+    schema: editing ? roleSchema : createUserSchema,
+    successMessage: editing ? "Access changed" : "User added",
+    onSuccess: onClose,
+    onSubmit: (values, formData) =>
+      editing
+        ? updateUser({ userId: editing.id, role: values.role as "admin" | "manager" | "user" })
+        : createUser(null, formData),
+  });
+  const id = form.fieldId;
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open: boolean) => !open && onClose()}>
-      <DialogContent className="max-w-md overflow-hidden flex flex-col p-0">
-        <DialogHeader className="px-6 py-4 border-b border-surface-variant/30 sticky top-0 bg-surface z-10">
-          <DialogTitle className="text-xl font-headline-md font-bold text-on-surface">
-            {mode === "create" ? "Create New User" : "Edit User Role"}
-          </DialogTitle>
-        </DialogHeader>
-
-        <form action={handleSubmit} className="p-6 flex flex-col gap-5 overflow-y-auto">
-          {error && (
-            <div className="bg-error-container/20 text-error p-3 rounded-md text-sm font-medium border border-error-container flex items-center gap-2">
-              <span className="material-symbols-outlined text-lg">error</span>
-              {error}
-            </div>
-          )}
-
-          <FormField label="Email Address" required={mode === "create"}>
+    <StaffFormDialog
+      open={isOpen}
+      onClose={onClose}
+      title={editing ? `Change access for ${editing.email}` : "Add user"}
+      description={
+        editing ? undefined : "The person signs in with this email and the temporary password."
+      }
+      submitLabel={editing ? "Change access" : "Add user"}
+      form={form}
+      labels={LABELS}
+    >
+      {!editing && (
+        <>
+          <FormField label={LABELS.email} htmlFor={id("email")} error={form.errors.email}>
+            <FormInput inputSize="md" name="email" type="email" autoComplete="off" required />
+          </FormField>
+          <FormField
+            label={LABELS.password}
+            htmlFor={id("password")}
+            description="At least 8 characters. Share it privately; the person should change it after signing in."
+            error={form.errors.password}
+          >
             <FormInput
-              name="email"
-              type="email"
-              required={mode === "create"}
-              disabled={mode === "edit"}
-              defaultValue={initialData?.email || ""}
-              placeholder="user@example.com"
-              icon="mail"
+              inputSize="md"
+              name="password"
+              type="password"
+              autoComplete="new-password"
+              minLength={8}
+              required
             />
           </FormField>
-
-          {mode === "create" && (
-            <FormField label="Password" required description="Minimum 6 characters">
-              <FormInput
-                name="password"
-                type="password"
-                required
-                minLength={6}
-                placeholder="Enter a strong password"
-                icon="lock"
-              />
-            </FormField>
-          )}
-
-          <FormField label="Role" required>
-            <FormSelect name="role" required defaultValue={initialData?.role || "user"}>
-              <option value="admin">Admin</option>
-              <option value="manager">Manager</option>
-              <option value="user">User</option>
-            </FormSelect>
-          </FormField>
-
-          <div className="flex justify-end gap-3 mt-4">
-            <Button type="button" variant="ghost" onClick={onClose} disabled={isLoading}>
-              Cancel
-            </Button>
-            <Button type="submit" variant="default" disabled={isLoading} className=" min-w-[100px]">
-              {isLoading ? "Saving..." : mode === "create" ? "Create User" : "Save Changes"}
-            </Button>
-          </div>
-        </form>
-      </DialogContent>
-    </Dialog>
+        </>
+      )}
+      <FormField
+        label={LABELS.role}
+        htmlFor={id("role")}
+        description={ROLE_HELP}
+        error={form.errors.role}
+      >
+        <FormSelect inputSize="md" name="role" defaultValue={initialData?.role ?? "user"}>
+          <option value="admin">Administrator</option>
+          <option value="manager">Manager</option>
+          <option value="user">User</option>
+        </FormSelect>
+      </FormField>
+    </StaffFormDialog>
   );
 }

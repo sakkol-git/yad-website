@@ -43,3 +43,25 @@ describe("summarizeDonations", () => {
     expect(result.pendingCount).toBe(1);
   });
 });
+
+describe("page size and sort parameters", () => {
+  it("accepts only the offered page sizes", async () => {
+    const { parsePageSize } = await import("@/lib/query");
+    expect(parsePageSize("25")).toBe(25);
+    expect(parsePageSize("1000")).toBe(10);
+    expect(parsePageSize(undefined)).toBe(10);
+  });
+
+  it("sorts only by allowed columns", async () => {
+    const { parseSort } = await import("@/lib/query");
+    const fallback = { column: "created_at", ascending: false } as const;
+    expect(parseSort({ sort: "amount", dir: "asc" }, ["created_at", "amount"], fallback)).toEqual({
+      column: "amount",
+      ascending: true,
+    });
+    expect(parseSort({ sort: "password", dir: "asc" }, ["created_at", "amount"], fallback)).toEqual(
+      fallback,
+    );
+    expect(parseSort({ sort: "amount" }, ["created_at", "amount"], fallback).ascending).toBe(false);
+  });
+});
