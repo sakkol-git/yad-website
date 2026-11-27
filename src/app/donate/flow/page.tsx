@@ -58,7 +58,11 @@ export default function DonateFlowPage() {
   const displayAmount = amount || 0;
 
   return (
-    <main className="flex-grow w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop pt-32 pb-20 flex flex-col lg:flex-row gap-gutter">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="flex-grow w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-8 md:py-12 flex flex-col lg:flex-row gap-gutter"
+    >
       <div className="w-full lg:w-2/3">
         <ProgressIndicator currentStep={1} />
 
@@ -66,6 +70,7 @@ export default function DonateFlowPage() {
           <div className="mb-8 border-b border-outline-variant/30 pb-5">
             <h1 className="text-headline-md text-primary">Donation details</h1>
             <Link
+              prefetch={false}
               href="/about/financials"
               className="mt-2 inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4"
             >

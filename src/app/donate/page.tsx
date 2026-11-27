@@ -1,3 +1,5 @@
+import Navbar from "@/shared/components/layout/Navbar";
+import Footer from "@/shared/components/layout/Footer";
 import type { Metadata } from "next";
 import { DonateHero } from "@/features/Entities/donations/components/DonateHero";
 import { DonationPortal } from "@/features/Entities/donations/components/DonationOptions";
@@ -12,9 +14,13 @@ export const metadata: Metadata = {
 export default function DonatePage() {
   return (
     <>
-      <DonateHero />
-      <DonationPortal />
-      <DonationImpact />
+      <Navbar />
+      <main id="main-content" tabIndex={-1} className="flex-grow bg-surface-container-lowest">
+        <DonateHero />
+        <DonationPortal />
+        <DonationImpact />
+      </main>
+      <Footer />
     </>
   );
 }
