@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/shared/components/ui/Button";
@@ -62,65 +63,14 @@ export default function DonateFlowPage() {
         <ProgressIndicator currentStep={1} />
 
         <div className="bg-surface rounded-md border border-outline-variant/30 p-6 md:p-12 relative overflow-hidden">
-          {/* Donation Information Section */}
-          <div className="mb-10 p-6 md:p-8 bg-surface border border-outline-variant/30 rounded-md">
-            <h3 className="text-xl font-light text-primary tracking-tight mb-4">
-              Donation Information
-            </h3>
-            <p className="text-sm text-on-surface-variant mb-4">
-              <strong>Youth Advancement for Development Cambodia</strong>
-              <br />
-              <span className="inline-block mt-1 px-2 py-0.5 bg-tertiary-container text-on-tertiary-container rounded-md text-xs font-bold border border-tertiary/20">
-                Registration number: [INSERT NGO REGISTRATION NUMBER]
-              </span>
-            </p>
-            <p className="text-sm text-on-surface-variant italic mb-6">
-              Tax deductibility depends on your country of residence and applicable laws. YAD
-              Cambodia does not issue tax receipts for international jurisdictions. Please consult
-              your tax advisor.
-            </p>
-
-            <div className="mb-4">
-              <p className="text-sm font-label-bold mb-2 text-on-surface">Fund Allocation</p>
-              <div className="flex h-3 w-full rounded-full overflow-hidden">
-                <div
-                  className="bg-secondary"
-                  style={{ width: "80%" }}
-                  title="Programs & direct beneficiaries: 80%"
-                ></div>
-                <div
-                  className="bg-primary"
-                  style={{ width: "15%" }}
-                  title="Operations & staff: 15%"
-                ></div>
-                <div
-                  className="bg-tertiary"
-                  style={{ width: "5%" }}
-                  title="Fundraising & outreach: 5%"
-                ></div>
-              </div>
-              <div className="flex justify-between text-xs mt-2 text-on-surface-variant">
-                <span>
-                  <span className="inline-block w-2 h-2 rounded-full bg-secondary mr-1"></span>
-                  Programs: 80%
-                </span>
-                <span>
-                  <span className="inline-block w-2 h-2 rounded-full bg-primary mr-1"></span>
-                  Operations: 15%
-                </span>
-                <span>
-                  <span className="inline-block w-2 h-2 rounded-full bg-tertiary mr-1"></span>
-                  Fundraising: 5%
-                </span>
-              </div>
-            </div>
-
-            <a
+          <div className="mb-8 border-b border-outline-variant/30 pb-5">
+            <h1 className="text-headline-md text-primary">Donation details</h1>
+            <Link
               href="/about/financials"
-              className="text-sm text-primary hover:underline font-semibold"
+              className="mt-2 inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4"
             >
-              Read our full financial transparency report →
-            </a>
+              Read our financial reports
+            </Link>
           </div>
 
           <form onSubmit={handleSubmit}>
@@ -146,7 +96,9 @@ export default function DonateFlowPage() {
                 </Button>
               ))}
             </div>
-            <p id="amount-help" className="mb-2 text-sm text-on-surface-variant">Enter an amount from $1 to $100,000 USD.</p>
+            <p id="amount-help" className="mb-2 text-sm text-on-surface-variant">
+              Enter an amount from $1 to $100,000 USD.
+            </p>
             <div className="mb-8 relative">
               <label htmlFor="customAmount" className="sr-only">
                 Custom Amount
@@ -174,10 +126,7 @@ export default function DonateFlowPage() {
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
               <div>
-                <label
-                  htmlFor="firstName"
-                  className="block kicker-label text-on-surface mb-2"
-                >
+                <label htmlFor="firstName" className="block kicker-label text-on-surface mb-2">
                   First Name <span className="text-primary">*</span>
                 </label>
                 <input
@@ -191,10 +140,7 @@ export default function DonateFlowPage() {
                 />
               </div>
               <div>
-                <label
-                  htmlFor="lastName"
-                  className="block kicker-label text-on-surface mb-2"
-                >
+                <label htmlFor="lastName" className="block kicker-label text-on-surface mb-2">
                   Last Name <span className="text-primary">*</span>
                 </label>
                 <input
@@ -208,10 +154,7 @@ export default function DonateFlowPage() {
                 />
               </div>
               <div className="md:col-span-2">
-                <label
-                  htmlFor="email"
-                  className="block kicker-label text-on-surface mb-2"
-                >
+                <label htmlFor="email" className="block kicker-label text-on-surface mb-2">
                   Email Address <span className="text-primary">*</span>
                 </label>
                 <input
@@ -262,37 +205,13 @@ export default function DonateFlowPage() {
           <h3 className="text-2xl font-light text-on-surface tracking-tight mb-6 relative z-10 border-b border-outline-variant/30 pb-4">
             Summary
           </h3>
-          <div className="flex justify-between items-end mb-8 relative z-10">
+          <div className="flex flex-wrap justify-between items-baseline gap-2 relative z-10">
             <span className="text-sm font-light text-on-surface-variant uppercase tracking-widest mb-2">
               Total
             </span>
-            <span className="text-[3.5rem] font-light text-primary tracking-tighter leading-none">
-              ${displayAmount}
+            <span className="text-headline-md tabular-nums font-light text-primary">
+              {displayAmount.toLocaleString("en-US", { style: "currency", currency: "USD" })} USD
             </span>
-          </div>
-          <div className="space-y-4 relative z-10">
-            <div className="flex items-start gap-3">
-              <span className="material-symbols-outlined text-secondary">verified_user</span>
-              <div>
-                <p className="font-label-bold text-label-bold text-on-surface">Secure Checkout</p>
-                <p className="font-body-md text-body-md text-sm text-on-surface-variant">
-                  Guaranteed safe &amp; encrypted by Stripe.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <span className="material-symbols-outlined text-secondary">favorite</span>
-              <div>
-                <p className="font-label-bold text-label-bold text-on-surface">Direct Impact</p>
-                <p className="font-body-md text-body-md text-sm text-on-surface-variant">
-                  100% of your donation funds local projects in Cambodia.
-                </p>
-              </div>
-            </div>
-          </div>
-          <div className="mt-10 pt-6 border-t border-outline-variant/30 flex items-center justify-center gap-2 text-on-surface-variant opacity-70 relative z-10">
-            <span className="kicker-label">Powered by</span>
-            <span className="font-bold text-lg tracking-tighter text-stripe-brand">stripe</span>
           </div>
         </div>
       </div>
