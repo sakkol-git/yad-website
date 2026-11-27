@@ -1,84 +1,56 @@
 "use server";
 
-import { createClient } from "@/shared/lib/supabase/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { createSafeAction } from "@/shared/lib/safe-action";
 import { partnersService } from "../services/partners.service";
+import { recordAudit } from "../services/audit.service";
+import {
+  getPartnersSchema,
+  partnerDataSchema,
+  updatePartnerSchema,
+  deletePartnerSchema,
+} from "../validators/partner.schema";
+import { CACHE_TAGS } from "@/server/cache-tags";
 
-export async function getPartners(page: number = 1, limit: number = 10, search?: string) {
-  const supabase = await createClient();
-  try {
-    const { data, count } = await partnersService.getPartners(
-      supabase,
-      { page, limit, search },
-      true,
-    );
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return { data: data as any[], count };
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (error: any) {
-    console.error("Error fetching partners:", error);
-    throw new Error("Failed to fetch partners");
-  }
-}
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export async function createPartner(prevState: any, formData: FormData) {
-  const supabase = await createClient();
-  const rawData = Object.fromEntries(formData);
-
-  try {
-    await partnersService.create(supabase, {
-      name: rawData.name as string,
-      contact_person: (rawData.contact_person as string) || null,
-      email: (rawData.email as string) || null,
-      phone: (rawData.phone as string) || null,
-      partnership_type: (rawData.partnership_type as string) || null,
-      notes: (rawData.notes as string) || null,
-      logo_url: (rawData.logo_url as string) || null,
-    });
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (error: any) {
-    return { error: error.message };
-  }
-
+function refresh() {
+  updateTag(CACHE_TAGS.partners);
   revalidatePath("/admin/partners");
-  return { success: true };
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export async function updatePartner(id: string, prevState: any, formData: FormData) {
-  const supabase = await createClient();
-  const rawData = Object.fromEntries(formData);
+export const getPartners = createSafeAction(
+  { schema: getPartnersSchema, role: "manager" },
+  async (input, { sessionClient }) => {
+    const { data, count } = await partnersService.getPartners(sessionClient, input);
+    return { data: data ?? [], count };
+  },
+);
 
-  try {
-    await partnersService.update(supabase, id, {
-      name: rawData.name as string,
-      contact_person: (rawData.contact_person as string) || null,
-      email: (rawData.email as string) || null,
-      phone: (rawData.phone as string) || null,
-      partnership_type: (rawData.partnership_type as string) || null,
-      notes: (rawData.notes as string) || null,
-      logo_url: (rawData.logo_url as string) || null,
-    });
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (error: any) {
-    return { error: error.message };
-  }
+export const createPartner = createSafeAction(
+  { schema: partnerDataSchema, role: "manager" },
+  async (data, { sessionClient, user }) => {
+    const created = await partnersService.create(sessionClient, data);
+    await recordAudit(user!.id, "CREATE", "partners", created.id);
+    refresh();
+    return true;
+  },
+);
 
-  revalidatePath("/admin/partners");
-  return { success: true };
-}
+export const updatePartner = createSafeAction(
+  { schema: updatePartnerSchema, role: "manager" },
+  async ({ id, data }, { sessionClient, user }) => {
+    await partnersService.update(sessionClient, id, data);
+    await recordAudit(user!.id, "UPDATE", "partners", id);
+    refresh();
+    return true;
+  },
+);
 
-export async function deletePartner(id: string) {
-  const supabase = await createClient();
-
-  try {
-    await partnersService.delete(supabase, id);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (error: any) {
-    return { error: error.message };
-  }
-
-  revalidatePath("/admin/partners");
-  return { success: true };
-}
+export const deletePartner = createSafeAction(
+  { schema: deletePartnerSchema, role: "manager" },
+  async ({ id }, { sessionClient, user }) => {
+    await partnersService.delete(sessionClient, id);
+    await recordAudit(user!.id, "DELETE", "partners", id);
+    refresh();
+    return true;
+  },
+);

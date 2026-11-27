@@ -1,7 +1,5 @@
 "use server";
 
-"use server";
-
 import { createSafeAction } from "@/shared/lib/safe-action";
 import { revalidatePath } from "next/cache";
 import * as Sentry from "@sentry/nextjs";

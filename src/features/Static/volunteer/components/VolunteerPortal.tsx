@@ -23,7 +23,7 @@ export interface PortalEventVolunteer {
 interface VolunteerPortalProps {
   myVolunteers: PortalEventVolunteer[];
   availableEvents: PortalEvent[];
-  signUpForEvent: (formData: FormData) => Promise<void>;
+  signUpForEvent: (formData: FormData) => Promise<{ error?: string }>;
 }
 
 export function VolunteerPortal({
@@ -39,9 +39,13 @@ export function VolunteerPortal({
       formData.append("event_id", eventId);
 
       try {
-        await signUpForEvent(formData);
+        const result = await signUpForEvent(formData);
+        if (result.error) {
+          toast.error(result.error);
+          return;
+        }
         toast.success("Application Received. Thank you.");
-      } catch (err) {
+      } catch {
         toast.error("Failed to register interest. Please try again.");
       }
     });

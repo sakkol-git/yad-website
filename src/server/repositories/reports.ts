@@ -1,6 +1,7 @@
 import { SupabaseClient } from "@supabase/supabase-js";
 import { Database } from "@/shared/types/supabase";
 import { BaseRepository } from "./base";
+import { sanitizeSearch } from "@/lib/query";
 
 export type Report = Database["public"]["Tables"]["annual_reports"]["Row"];
 
@@ -19,6 +20,7 @@ export class ReportsRepository extends BaseRepository<"annual_reports"> {
     const sb = supabase as any;
     let query = sb.from("annual_reports").select("*", { count: "exact" });
 
+    search = sanitizeSearch(search);
     if (search) {
       query = query.ilike("title", `%${search}%`);
     }

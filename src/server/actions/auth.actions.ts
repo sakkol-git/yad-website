@@ -4,6 +4,7 @@ import { createClient } from "@/shared/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { authService } from "../services/auth.service";
+import { safeRedirectPath } from "@/lib/safe-redirect";
 import { LoginInput, RegisterInput } from "../validators/auth.schema";
 
 export async function login(input: LoginInput) {
@@ -69,7 +70,7 @@ export async function loginWithGoogle(redirectPath?: string) {
     ? `${protocol}://${host}`
     : process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
-  const targetPath = redirectPath || "/auth/redirect";
+  const targetPath = safeRedirectPath(redirectPath, "/auth/redirect");
   const redirectTo = `${origin}/auth/callback?next=${encodeURIComponent(targetPath)}`;
 
   try {

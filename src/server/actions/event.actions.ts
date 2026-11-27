@@ -24,7 +24,6 @@ export const getEvents = createSafeAction(
     const { data, count } = await eventsService.getEvents(
       sessionClient,
       { page, limit, search },
-      false,
     );
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return { data: data as any[], count };

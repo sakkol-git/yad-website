@@ -1,6 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { DonationRowActions } from "./DonationRowActions";
+import {
+  PAYMENT_METHOD_GROUPS,
+  PAYMENT_METHOD_KEYS,
+  methodGroup,
+} from "@/shared/constants/payment-methods";
 import { useRouter, useSearchParams } from "next/navigation";
 import { DataTable, ColumnDef } from "@/shared/components/ui/DataTable";
 import { FilterBar } from "@/shared/components/admin/data/FilterBar";
@@ -9,6 +15,7 @@ export interface Donation {
   id: string;
   donor_name?: string | null;
   donor_id?: string | null;
+  reference_id?: string | null;
   amount: number;
   currency: string;
   method: string;
@@ -24,6 +31,7 @@ interface DonationsTableProps {
   search?: string;
   statusRaw?: string;
   methodRaw?: string;
+  canReview?: boolean;
 }
 
 export function DonationsTable({
@@ -32,6 +40,7 @@ export function DonationsTable({
   page,
   statusRaw,
   methodRaw,
+  canReview,
 }: DonationsTableProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -92,18 +101,20 @@ export function DonationsTable({
     {
       id: "method",
       header: "Method",
-      cell: (row) => (
-        <span className="inline-flex items-center gap-1 text-on-surface-variant text-sm">
-          <span className="material-symbols-outlined text-base">
-            {row.method === "Stripe"
-              ? "credit_card"
-              : row.method === "KHQR"
-                ? "qr_code_scanner"
-                : "payments"}
-          </span>
-          {row.method}
-        </span>
-      ),
+      cell: (row) => {
+        const group = PAYMENT_METHOD_GROUPS[methodGroup(row.method)];
+        return (
+          <div>
+            <span className="inline-flex items-center gap-1 text-on-surface-variant text-sm">
+              <span className="material-symbols-outlined text-base">{group.icon}</span>
+              {group.label}
+            </span>
+            {row.reference_id && (
+              <p className="text-xs font-mono text-on-surface-variant">Ref: {row.reference_id}</p>
+            )}
+          </div>
+        );
+      },
     },
     {
       id: "status",
@@ -158,12 +169,9 @@ export function DonationsTable({
               <span className="material-symbols-outlined text-lg">receipt_long</span>
             </a>
           )}
-          <button
-            className="p-2 text-on-surface-variant hover:text-secondary transition-colors flex items-center justify-center rounded-full hover:bg-secondary/10"
-            title="More options"
-          >
-            <span className="material-symbols-outlined text-lg">more_vert</span>
-          </button>
+          {canReview && row.status === "Processing" && (
+            <DonationRowActions id={row.id} reference={row.reference_id} />
+          )}
         </div>
       ),
     },
@@ -177,10 +185,11 @@ export function DonationsTable({
         onChange={handleMethodFilterChange}
       >
         <option value="">All Methods</option>
-        <option value="stripe">Stripe</option>
-        <option value="khqr">KHQR</option>
-        <option value="cash">Cash</option>
-        <option value="other">Other</option>
+        {PAYMENT_METHOD_KEYS.map((key) => (
+          <option key={key} value={key}>
+            {PAYMENT_METHOD_GROUPS[key].label}
+          </option>
+        ))}
       </select>
       <select
         className="py-2.5 pl-3 pr-8 bg-surface-container rounded-md border border-outline-variant/30 focus:ring-2 focus:ring-primary text-sm text-on-surface-variant cursor-pointer appearance-none shadow-sm"

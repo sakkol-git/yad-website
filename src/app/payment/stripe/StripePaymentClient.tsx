@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { ProgressIndicator } from "@/features/Entities/donations/components/ProgressIndicator";
 import { StripeEmbeddedCheckout } from "@/features/Entities/donations/components/StripeEmbeddedCheckout";
-import { GenericPaymentDetails } from "@/server/actions/payment.actions";
+import type { GenericPaymentDetails } from "@/server/services/payment-target.service";
 import { PaymentSummary } from "../components/PaymentSummary";
 
 interface StripePaymentClientProps {
@@ -13,7 +13,7 @@ interface StripePaymentClientProps {
 export function StripePaymentClient({ paymentDetails }: StripePaymentClientProps) {
   const router = useRouter();
 
-  const { id, name, email, amount, description, type } = paymentDetails;
+  const { id, type } = paymentDetails;
 
   return (
     <div className="flex flex-col lg:flex-row gap-gutter">
@@ -41,7 +41,7 @@ export function StripePaymentClient({ paymentDetails }: StripePaymentClientProps
               securely encrypted and processed by Stripe.
             </p>
 
-            <StripeEmbeddedCheckout id={id} type={type} amount={amount} email={email} />
+            <StripeEmbeddedCheckout id={id} type={type} />
           </div>
         </div>
       </div>
@@ -51,9 +51,7 @@ export function StripePaymentClient({ paymentDetails }: StripePaymentClientProps
         <div className="flex items-start gap-4">
           <span className="material-symbols-outlined text-xl text-primary">verified_user</span>
           <div>
-            <p className="kicker-label text-on-surface mb-1">
-              Stripe Secure
-            </p>
+            <p className="kicker-label text-on-surface mb-1">Stripe Secure</p>
             <p className="text-xs font-light text-on-surface-variant leading-relaxed mt-0.5">
               Your payment is processed by Stripe, meeting PCI-DSS Level 1 compliance standards.
             </p>

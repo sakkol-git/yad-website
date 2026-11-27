@@ -31,10 +31,8 @@ export class DonorsService {
 
   async getPublicDonors(supabase: SupabaseClient<Database>, limit: number = 100) {
     const { data, error } = await supabase
-      .from("donors")
+      .from("public_donors")
       .select("*")
-      .eq("status", "Active")
-      .eq("is_public", true)
       .order("amount", { ascending: false, nullsFirst: false })
       .order("donation_date", { ascending: false })
       .limit(limit);

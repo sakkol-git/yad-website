@@ -1,6 +1,7 @@
 import { SupabaseClient } from "@supabase/supabase-js";
 import { Database } from "@/shared/types/supabase";
 import { BaseRepository } from "./base";
+import { sanitizeSearch } from "@/lib/query";
 
 export class RoomsRepository extends BaseRepository<"rooms"> {
   constructor() {
@@ -16,12 +17,14 @@ export class RoomsRepository extends BaseRepository<"rooms"> {
   ) {
     let query = supabase.from("rooms").select("*", { count: "exact" });
 
+    search = sanitizeSearch(search);
     if (search) {
       query = query.ilike("name", `%${search}%`);
     }
 
     if (status && status !== "All Statuses") {
-      query = query.eq("status", status);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      query = query.eq("status", status as any);
     }
 
     const from = (page - 1) * limit;

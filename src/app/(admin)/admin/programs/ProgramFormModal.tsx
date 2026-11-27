@@ -19,7 +19,7 @@ const programSchema = z.object({
   title: z.string().min(1, "Title is required"),
   description: z.string().min(1, "Description is required"),
   category: z.string().min(1, "Category is required"),
-  status: z.enum(["active", "completed", "upcoming"]),
+  status: z.enum(["Upcoming", "Active", "Completed", "Archived"]),
   start_date: z.string().min(1, "Start date is required"),
   end_date: z.string().optional(),
   beneficiaries_count: z.number().min(0, "Must be positive"),
@@ -40,7 +40,7 @@ export function ProgramFormModal({
     title: initialData?.title || "",
     description: initialData?.description || "",
     category: initialData?.category || "",
-    status: initialData?.status || "upcoming",
+    status: initialData?.status || "Upcoming",
     start_date: initialData?.start_date?.split("T")[0] || "",
     end_date: initialData?.end_date?.split("T")[0] || "",
     beneficiaries_count: initialData?.beneficiaries_count || 0,
@@ -88,7 +88,7 @@ export function ProgramFormModal({
     } catch (error) {
       if (error instanceof z.ZodError) {
         const fieldErrors: Record<string, string> = {};
-        error.errors.forEach((err) => {
+        error.issues.forEach((err) => {
           if (err.path[0]) fieldErrors[err.path[0] as string] = err.message;
         });
         setErrors(fieldErrors);
@@ -144,9 +144,10 @@ export function ProgramFormModal({
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
               >
-                <option value="upcoming">Upcoming</option>
-                <option value="active">Active</option>
-                <option value="completed">Completed</option>
+                <option value="Upcoming">Upcoming</option>
+                <option value="Active">Active</option>
+                <option value="Completed">Completed</option>
+                <option value="Archived">Archived</option>
               </FormSelect>
             </FormField>
           </div>
@@ -155,7 +156,7 @@ export function ProgramFormModal({
             <FormField label="Start Date" required error={errors.start_date}>
               <FormInput
                 type="date"
-                value={formData.start_date}
+                value={formData.start_date ?? ""}
                 onChange={(e) => setFormData({ ...formData, start_date: e.target.value })}
               />
             </FormField>
@@ -163,7 +164,7 @@ export function ProgramFormModal({
             <FormField label="End Date" error={errors.end_date}>
               <FormInput
                 type="date"
-                value={formData.end_date || ""}
+                value={formData.end_date ?? ""}
                 onChange={(e) => setFormData({ ...formData, end_date: e.target.value })}
               />
             </FormField>

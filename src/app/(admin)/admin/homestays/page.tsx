@@ -1,6 +1,9 @@
 import { createClient } from "@/shared/lib/supabase/server";
 import { RoomsRepository } from "@/server/repositories/rooms";
 import { HomestaysTable, Room } from "@/features/Entities/homestays/components/HomestaysTable";
+import { RoomFormButton } from "@/features/Entities/homestays/components/RoomFormButton";
+import { getCurrentRole } from "@/server/permissions";
+import { matchOption, parsePage } from "@/lib/query";
 
 export default async function HomestaysPage({
   searchParams,
@@ -10,12 +13,12 @@ export default async function HomestaysPage({
   const supabase = await createClient();
   const repo = new RoomsRepository();
 
-  const params = await searchParams;
-  const page = typeof params.page === "string" ? parseInt(params.page) : 1;
-  const search = typeof params.search === "string" ? params.search : undefined;
+  const role = await getCurrentRole(supabase);
 
-  const statusRaw = typeof params.status === "string" ? params.status : undefined;
-  const status = statusRaw ? statusRaw.charAt(0).toUpperCase() + statusRaw.slice(1) : undefined;
+  const params = await searchParams;
+  const page = parsePage(params.page);
+  const search = typeof params.search === "string" ? params.search : undefined;
+  const status = matchOption(params.status, ["Available", "Occupied", "Maintenance"] as const);
 
   const { data: rooms, count } = await repo.getPaginated(supabase, page, 10, search, status);
 
@@ -30,10 +33,7 @@ export default async function HomestaysPage({
             Manage rooms, occupancy, and check-ins.
           </p>
         </div>
-        <button className="py-3 px-6 bg-secondary text-on-secondary rounded-full font-bold text-sm shadow-sm hover:scale-[1.02] hover:bg-secondary/90 transition-colors duration-200 ease-in-out cursor-pointer active:scale-95 flex items-center justify-center gap-2 whitespace-nowrap">
-          <span className="material-symbols-outlined">add</span>
-          Add Room
-        </button>
+        {role === "admin" && <RoomFormButton />}
       </div>
 
       <HomestaysTable
@@ -41,7 +41,8 @@ export default async function HomestaysPage({
         count={count}
         page={page}
         search={search}
-        statusRaw={statusRaw}
+        statusRaw={status}
+        canManage={role === "admin"}
       />
     </div>
   );

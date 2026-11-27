@@ -8,11 +8,7 @@ import { logger } from "@/lib/logger";
 const inputSchema = z.object({
   type: z.enum(["donation", "booking"]),
   referenceId: z.string().uuid(),
-  // Accepted for backward compatibility but NEVER trusted: the amount is read from the DB.
-  amount: z.number().optional(),
-  currency: z.string().optional(),
   metadata: z.record(z.string(), z.string()).optional(),
-  customerEmail: z.string().email().nullish(),
 });
 
 type CreateCheckoutSessionInput = z.input<typeof inputSchema>;
@@ -42,16 +38,17 @@ export async function createStripeEmbeddedSession(rawInput: CreateCheckoutSessio
     if (!parsed.success) {
       return { error: "Invalid payment request." };
     }
-    const { type, referenceId, customerEmail, metadata } = parsed.data;
+    const { type, referenceId, metadata } = parsed.data;
 
     const admin = createAdminClient();
     let amount: number;
     let projectName: string | undefined;
+    let customerEmail: string | undefined;
 
     if (type === "donation") {
       const { data: donation } = await admin
         .from("donations")
-        .select("amount, status")
+        .select("amount, status, email")
         .eq("id", referenceId)
         .single();
       if (!donation) return { error: "Donation not found." };
@@ -60,6 +57,7 @@ export async function createStripeEmbeddedSession(rawInput: CreateCheckoutSessio
       }
       amount = Number(donation.amount);
       projectName = metadata?.projectName?.slice(0, 200);
+      customerEmail = donation.email || undefined;
     } else {
       const { data: booking } = await admin
         .from("bookings")
@@ -107,7 +105,9 @@ export async function createStripeEmbeddedSession(rawInput: CreateCheckoutSessio
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } as any,
       // Same record + amount => same session, so double-clicks don't create duplicates
-      { idempotencyKey: `checkout:${type}:${referenceId}:${Math.round(amount * 100)}:${Math.floor(Date.now() / 600000)}` },
+      {
+        idempotencyKey: `checkout:${type}:${referenceId}:${Math.round(amount * 100)}:${Math.floor(Date.now() / 600000)}`,
+      },
     );
 
     return { clientSecret: session.client_secret };

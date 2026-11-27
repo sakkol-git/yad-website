@@ -1,6 +1,7 @@
 import { SupabaseClient } from "@supabase/supabase-js";
 import { Database } from "@/shared/types/supabase";
 import { BaseRepository } from "./base";
+import { sanitizeSearch } from "@/lib/query";
 
 export class PartnersRepository extends BaseRepository<"partners"> {
   constructor() {
@@ -16,6 +17,7 @@ export class PartnersRepository extends BaseRepository<"partners"> {
   ) {
     let query = supabase.from("partners").select("*", { count: "exact" });
 
+    search = sanitizeSearch(search);
     if (search) {
       query = query.or(
         `name.ilike.%${search}%,contact_person.ilike.%${search}%,email.ilike.%${search}%`,
@@ -31,7 +33,8 @@ export class PartnersRepository extends BaseRepository<"partners"> {
 
     const { data, count, error } = await query
       .order("created_at", { ascending: false })
-      .range(from, to);
+      .range(from, to)
+      .overrideTypes<Database["public"]["Tables"]["partners"]["Row"][], { merge: false }>();
 
     if (error) throw error;
 
@@ -42,7 +45,7 @@ export class PartnersRepository extends BaseRepository<"partners"> {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const sb = supabase as any;
     const { data, error } = await sb
-      .from("partners")
+      .from("public_partners")
       .select("*")
       .order("created_at", { ascending: true });
 

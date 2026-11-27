@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ShareDonationLink } from "@/features/Entities/donations/components/ShareDonationLink";
 import { Button } from "@/shared/components/ui/Button";
 import { stripe } from "@/lib/stripe";
-import { getPaymentTargetAction } from "@/server/actions/payment.actions";
+import { getPaymentTarget } from "@/server/services/payment-target.service";
 
 export const metadata: Metadata = {
   title: "Payment Confirmation | YAD Cambodia",
@@ -25,7 +25,6 @@ export default async function PaymentSuccessPage({ searchParams }: SuccessPagePr
   let isPending = false;
   let type: "donation" | "booking" = "donation";
   let donorOrGuestName = "";
-  let refId = "";
 
   if (sessionId) {
     try {
@@ -38,8 +37,8 @@ export default async function PaymentSuccessPage({ searchParams }: SuccessPagePr
         // Fetch target info using generic metadata
         const refIdFromMetadata = session.metadata?.referenceId;
         if (refIdFromMetadata) {
-          const detailRes = await getPaymentTargetAction(refIdFromMetadata, type);
-          if (detailRes.success && detailRes.data) {
+          const detailRes = await getPaymentTarget(refIdFromMetadata, type);
+          if (detailRes.success) {
             donorOrGuestName = detailRes.data.name;
           }
         }
@@ -49,11 +48,10 @@ export default async function PaymentSuccessPage({ searchParams }: SuccessPagePr
     }
   } else if (targetId && targetType) {
     type = targetType;
-    const detailRes = await getPaymentTargetAction(targetId, type);
-    if (detailRes.success && detailRes.data) {
+    const detailRes = await getPaymentTarget(targetId, type);
+    if (detailRes.success) {
       amount = detailRes.data.amount;
-      donorOrGuestName = detailRes.data.name;
-      refId = detailRes.data.referenceId || "";
+      // No name here: this URL carries only a record id, not proof of who is viewing.
       const status = detailRes.data.status;
       isValidSession =
         status === "Completed" ||
@@ -110,20 +108,21 @@ export default async function PaymentSuccessPage({ searchParams }: SuccessPagePr
               {isPending ? (
                 <>
                   We have received your local payment details for a donation of{" "}
-                  <strong className="text-primary font-bold">${amount.toFixed(2)}</strong> from{" "}
-                  <strong className="text-on-surface font-bold">{donorOrGuestName}</strong>.
+                  <strong className="text-primary font-bold">${amount.toFixed(2)}</strong>.
                   <br />
                   <span className="text-sm block mt-4 p-4 bg-surface rounded-md border border-outline-variant/30 text-on-surface-variant">
-                    Transaction Ref:{" "}
-                    <strong className="font-mono text-primary font-bold">{refId}</strong>. Our
-                    finance team will verify the transfer shortly.
+                    Our finance team will verify the transfer shortly.
                   </span>
                 </>
               ) : isValidSession ? (
                 <>
-                  Thank you,{" "}
-                  <strong className="text-on-surface font-bold">{donorOrGuestName}</strong>! Your
-                  contribution of{" "}
+                  Thank you
+                  {donorOrGuestName && (
+                    <>
+                      , <strong className="text-on-surface font-bold">{donorOrGuestName}</strong>
+                    </>
+                  )}
+                  ! Your contribution of{" "}
                   <strong className="text-primary font-bold">${amount.toFixed(2)}</strong> will
                   provide safe housing and education support for a student in Cambodia.
                 </>
@@ -146,21 +145,22 @@ export default async function PaymentSuccessPage({ searchParams }: SuccessPagePr
               {isPending ? (
                 <>
                   We have received your bank transfer reference details for a booking amount of{" "}
-                  <strong className="text-primary font-bold">${amount.toFixed(2)}</strong> under the
-                  name <strong className="text-on-surface font-bold">{donorOrGuestName}</strong>.
+                  <strong className="text-primary font-bold">${amount.toFixed(2)}</strong>.
                   <br />
                   <span className="text-sm block mt-4 p-4 bg-surface rounded-md border border-outline-variant/30 text-on-surface-variant">
-                    Reference ID:{" "}
-                    <strong className="font-mono text-primary font-bold">{refId}</strong>. Your
-                    booking status will be updated to "Confirmed" once our team approves the
+                    Your booking status will be updated to "Confirmed" once our team approves the
                     transfer.
                   </span>
                 </>
               ) : isValidSession ? (
                 <>
-                  Thank you,{" "}
-                  <strong className="text-on-surface font-bold">{donorOrGuestName}</strong>! Your
-                  homestay reservation payment of{" "}
+                  Thank you
+                  {donorOrGuestName && (
+                    <>
+                      , <strong className="text-on-surface font-bold">{donorOrGuestName}</strong>
+                    </>
+                  )}
+                  ! Your homestay reservation payment of{" "}
                   <strong className="text-primary font-bold">${amount.toFixed(2)}</strong> is
                   complete. Your reservation is now officially confirmed.
                 </>

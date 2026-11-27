@@ -9,9 +9,9 @@ import {
   ValidEventTransitions,
   EventStatusType,
 } from "../validators/event.schema";
-import { requireAdmin } from "../permissions";
+import { requireAdminOrManager } from "../permissions";
 import { cache } from "react";
-import { auditLogger } from "./audit.service";
+import { recordAudit } from "./audit.service";
 
 export class EventsService {
   private repository: EventsRepository;
@@ -23,11 +23,8 @@ export class EventsService {
   async getEvents(
     supabase: SupabaseClient<Database>,
     input: GetEventsInput,
-    isAdminRoute: boolean = false,
   ) {
-    if (isAdminRoute) {
-      await requireAdmin(supabase);
-    }
+    await requireAdminOrManager(supabase);
     const validatedInput = getEventsSchema.parse(input);
     return this.repository.getPaginated(
       supabase,
@@ -38,24 +35,24 @@ export class EventsService {
   }
 
   async getAllEvents(supabase: SupabaseClient<Database>) {
-    await requireAdmin(supabase);
+    await requireAdminOrManager(supabase);
     return this.repository.getAll(supabase);
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async create(supabase: SupabaseClient<Database>, payload: any) {
-    await requireAdmin(supabase);
+    await requireAdminOrManager(supabase);
     return this.repository.create(supabase, payload);
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async update(supabase: SupabaseClient<Database>, id: string, payload: any) {
-    await requireAdmin(supabase);
+    await requireAdminOrManager(supabase);
     return this.repository.update(supabase, id, payload);
   }
 
   async updateStatus(supabase: SupabaseClient<Database>, input: UpdateEventStatusInput) {
-    await requireAdmin(supabase);
+    await requireAdminOrManager(supabase);
     const validatedInput = updateEventStatusSchema.parse(input);
 
     if (validatedInput.expectedCurrentStatus) {
@@ -76,9 +73,8 @@ export class EventsService {
       data: { user },
     } = await supabase.auth.getUser();
     if (user) {
-      await auditLogger.logAction(supabase, user.id, "Event", "Update Status", {
-        id: validatedInput.id,
-        newStatus: validatedInput.status,
+      await recordAudit(user.id, "UPDATE_STATUS", "events", validatedInput.id, {
+        status: validatedInput.status,
       });
     }
 
@@ -86,14 +82,14 @@ export class EventsService {
   }
 
   async delete(supabase: SupabaseClient<Database>, id: string) {
-    await requireAdmin(supabase);
+    await requireAdminOrManager(supabase);
     const result = await this.repository.delete(supabase, id);
 
     const {
       data: { user },
     } = await supabase.auth.getUser();
     if (user) {
-      await auditLogger.logAction(supabase, user.id, "Event", "Delete", { id });
+      await recordAudit(user.id, "DELETE", "events", id);
     }
 
     return result;
@@ -104,7 +100,7 @@ export class EventsService {
   });
 
   async getEventStats(supabase: SupabaseClient<Database>) {
-    await requireAdmin(supabase);
+    await requireAdminOrManager(supabase);
     return this.repository.getEventStats(supabase);
   }
 }

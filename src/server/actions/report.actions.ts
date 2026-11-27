@@ -1,9 +1,10 @@
 "use server";
 
 import { createClient } from "@/shared/lib/supabase/server";
-import { createAdminClient } from "@/shared/lib/supabase/admin";
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { reportsService } from "@/server/services/reports.service";
+import { toUserMessage } from "@/server/errors";
+import { CACHE_TAGS } from "@/server/cache-tags";
 
 /**
  * Uploads a new annual report PDF.
@@ -26,18 +27,17 @@ export async function uploadReportAction(formData: FormData) {
 
     revalidatePath("/admin/reports");
     revalidatePath("/report");
-    revalidatePath("/radical-transparency");
-    revalidateTag("reports", "default");
+    updateTag(CACHE_TAGS.reports);
     return { success: true };
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (err: any) {
     // Re-map Zod errors to user-friendly messages
-    if (err?.errors) {
-      const first = err.errors[0];
+    if (err?.issues) {
+      const first = err.issues[0];
       return { success: false, error: first?.message ?? "Validation failed." };
     }
     console.error("[ReportAction] uploadReport error:", err);
-    return { success: false, error: err.message ?? "An unexpected error occurred." };
+    return { success: false, error: toUserMessage(err) };
   }
 }
 
@@ -55,17 +55,16 @@ export async function updateReportAction(id: string, formData: FormData) {
     await reportsService.updateReport(supabase, id, { title, year });
     revalidatePath("/admin/reports");
     revalidatePath("/report");
-    revalidatePath("/radical-transparency");
-    revalidateTag("reports", "default");
+    updateTag(CACHE_TAGS.reports);
     return { success: true };
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (err: any) {
-    if (err?.errors) {
-      const first = err.errors[0];
+    if (err?.issues) {
+      const first = err.issues[0];
       return { success: false, error: first?.message ?? "Validation failed." };
     }
     console.error("[ReportAction] updateReport error:", err);
-    return { success: false, error: err.message ?? "Failed to update report." };
+    return { success: false, error: toUserMessage(err, "Failed to update report.") };
   }
 }
 
@@ -81,12 +80,11 @@ export async function deleteReportAction(id: string) {
     await reportsService.deleteReport(supabase, id);
     revalidatePath("/admin/reports");
     revalidatePath("/report");
-    revalidatePath("/radical-transparency");
-    revalidateTag("reports", "default");
+    updateTag(CACHE_TAGS.reports);
     return { success: true };
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (err: any) {
     console.error("[ReportAction] deleteReport error:", err);
-    return { success: false, error: err.message ?? "Failed to delete report." };
+    return { success: false, error: toUserMessage(err, "Failed to delete report.") };
   }
 }

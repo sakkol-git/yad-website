@@ -26,7 +26,7 @@ export interface Database {
           id: string;
           first_name: string;
           last_name: string;
-          email: string;
+          email: string | null;
           type: "Founder" | "Resident" | "Alumni";
           status: "Active" | "Inactive" | "Pending" | "Archived";
           bio: string | null;
@@ -41,7 +41,7 @@ export interface Database {
           id?: string;
           first_name: string;
           last_name: string;
-          email: string;
+          email?: string | null;
           type?: "Founder" | "Resident" | "Alumni";
           status?: "Active" | "Inactive" | "Pending" | "Archived";
           bio?: string | null;
@@ -56,7 +56,7 @@ export interface Database {
           id?: string;
           first_name?: string;
           last_name?: string;
-          email?: string;
+          email?: string | null;
           type?: "Founder" | "Resident" | "Alumni";
           status?: "Active" | "Inactive" | "Pending" | "Archived";
           bio?: string | null;
@@ -71,6 +71,8 @@ export interface Database {
       };
       programs: {
         Row: {
+          beneficiaries_count: number;
+          image_url: string | null;
           id: string;
           title: string;
           description: string | null;
@@ -83,6 +85,8 @@ export interface Database {
           updated_at: string;
         };
         Insert: {
+          beneficiaries_count?: number;
+          image_url?: string | null;
           id?: string;
           title: string;
           description?: string | null;
@@ -95,6 +99,8 @@ export interface Database {
           updated_at?: string;
         };
         Update: {
+          beneficiaries_count?: number;
+          image_url?: string | null;
           id?: string;
           title?: string;
           description?: string | null;
@@ -113,21 +119,21 @@ export interface Database {
           id: string;
           user_id: string;
           event_id: string;
-          status: "pending" | "approved" | "rejected" | "completed";
+          status: "Pending" | "Approved" | "Rejected" | "Completed";
           created_at: string;
         };
         Insert: {
           id?: string;
           user_id: string;
           event_id: string;
-          status?: "pending" | "approved" | "rejected" | "completed";
+          status?: "Pending" | "Approved" | "Rejected" | "Completed";
           created_at?: string;
         };
         Update: {
           id?: string;
           user_id?: string;
           event_id?: string;
-          status?: "pending" | "approved" | "rejected" | "completed";
+          status?: "Pending" | "Approved" | "Rejected" | "Completed";
           created_at?: string;
         };
         Relationships: [
@@ -146,7 +152,7 @@ export interface Database {
           last_name: string;
           email: string;
           interest: string;
-          status: "pending" | "reviewed" | "actioned";
+          status: "Pending" | "Reviewed" | "Contacted" | "Closed";
           message: string;
           created_at: string;
           updated_at: string;
@@ -157,7 +163,7 @@ export interface Database {
           last_name: string;
           email: string;
           interest: string;
-          status?: "pending" | "reviewed" | "actioned";
+          status?: "Pending" | "Reviewed" | "Contacted" | "Closed";
           message: string;
           created_at?: string;
           updated_at?: string;
@@ -168,7 +174,7 @@ export interface Database {
           last_name?: string;
           email?: string;
           interest?: string;
-          status?: "pending" | "reviewed" | "actioned";
+          status?: "Pending" | "Reviewed" | "Contacted" | "Closed";
           message?: string;
           created_at?: string;
           updated_at?: string;
@@ -244,7 +250,7 @@ export interface Database {
       audit_logs: {
         Row: {
           id: string;
-          user_id: string;
+          user_id: string | null;
           entity: string;
           action: string;
           changes: Json | null;
@@ -252,7 +258,7 @@ export interface Database {
         };
         Insert: {
           id?: string;
-          user_id: string;
+          user_id: string | null;
           entity: string;
           action: string;
           changes?: Json | null;
@@ -260,7 +266,7 @@ export interface Database {
         };
         Update: {
           id?: string;
-          user_id?: string;
+          user_id?: string | null;
           entity?: string;
           action?: string;
           changes?: Json | null;
@@ -469,8 +475,36 @@ export interface Database {
         };
         Relationships: [];
       };
+      rooms: {
+        Row: {
+          id: string;
+          name: string;
+          capacity: number;
+          status: "Available" | "Occupied" | "Maintenance";
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          capacity?: number;
+          status?: "Available" | "Occupied" | "Maintenance";
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          capacity?: number;
+          status?: "Available" | "Occupied" | "Maintenance";
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       bookings: {
         Row: {
+          reference_id: string | null;
           id: string;
           guest_name: string;
           guest_id: string | null;
@@ -488,6 +522,7 @@ export interface Database {
             | "Availability Review"
             | "Pending Confirmation"
             | "Payment Pending"
+            | "Reserved"
             | "Confirmed"
             | "Checked In"
             | "Checked Out"
@@ -501,6 +536,7 @@ export interface Database {
           updated_at: string;
         };
         Insert: {
+          reference_id?: string | null;
           id?: string;
           guest_name: string;
           guest_id?: string | null;
@@ -518,6 +554,7 @@ export interface Database {
             | "Availability Review"
             | "Pending Confirmation"
             | "Payment Pending"
+            | "Reserved"
             | "Confirmed"
             | "Checked In"
             | "Checked Out"
@@ -531,6 +568,7 @@ export interface Database {
           updated_at?: string;
         };
         Update: {
+          reference_id?: string | null;
           id?: string;
           guest_name?: string;
           guest_id?: string | null;
@@ -548,6 +586,7 @@ export interface Database {
             | "Availability Review"
             | "Pending Confirmation"
             | "Payment Pending"
+            | "Reserved"
             | "Confirmed"
             | "Checked In"
             | "Checked Out"
@@ -571,8 +610,51 @@ export interface Database {
       };
     };
     Views: {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      [key: string]: any;
+      public_members: {
+        Row: {
+          id: string;
+          first_name: string;
+          last_name: string;
+          type: "Founder" | "Resident" | "Alumni";
+          status: "Active";
+          slug: string | null;
+          role: string | null;
+          profile: Json | null;
+          bio: string | null;
+          avatar_url: string | null;
+          created_at: string;
+        };
+        Relationships: [];
+      };
+      public_partners: {
+        Row: {
+          id: string;
+          name: string;
+          logo_url: string | null;
+          icon: string | null;
+          category: string | null;
+          website_url: string | null;
+          featured: boolean | null;
+          partnership_type: string | null;
+          created_at: string;
+        };
+        Relationships: [];
+      };
+      public_donors: {
+        Row: {
+          id: string;
+          name: string;
+          amount: number | null;
+          donation_date: string | null;
+          description: string | null;
+          avatar_url: string | null;
+          country: string | null;
+          is_public: boolean;
+          status: "Active";
+          created_at: string;
+        };
+        Relationships: [];
+      };
     };
     Functions: {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any

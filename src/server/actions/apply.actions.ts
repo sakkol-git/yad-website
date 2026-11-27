@@ -1,17 +1,21 @@
 "use server";
 
-"use server";
-
 import { createSafeAction } from "@/shared/lib/safe-action";
 import { revalidatePath } from "next/cache";
-import { auditLog } from "./audit.actions";
+import { recordAudit } from "../services/audit.service";
+import { UserFacingError } from "../errors";
+import { notifyStaff } from "@/lib/email/notify";
 import {
   submitStudentApplicationSchema,
   updateApplicationStatusSchema,
 } from "../validators/apply.schema";
 
 export const submitStudentApplicationAction = createSafeAction(
-  { schema: submitStudentApplicationSchema, role: "public", rateLimit: { key: "apply", limit: 5, window: "1h" } },
+  {
+    schema: submitStudentApplicationSchema,
+    role: "public",
+    rateLimit: { key: "apply", limit: 5, window: "1h" },
+  },
   async (
     { firstName, lastName, email, phone, educationLevel, essay },
     { adminClient: supabaseAdmin },
@@ -28,16 +32,20 @@ export const submitStudentApplicationAction = createSafeAction(
 
     if (error) {
       console.error("[ApplicationAction] Insert Error:", error);
-      throw new Error("Failed to submit application. Please try again.");
+      throw new UserFacingError("Failed to submit application. Please try again.");
     }
 
+    await notifyStaff("New student application", [
+      `${firstName} ${lastName} applied.`,
+      "Review it under Admin > Applications.",
+    ]);
     return true;
   },
 );
 
 export const updateApplicationStatusAction = createSafeAction(
   { schema: updateApplicationStatusSchema, role: "admin" },
-  async ({ id, newStatus }, { adminClient: supabaseAdmin }) => {
+  async ({ id, newStatus }, { adminClient: supabaseAdmin, user }) => {
     const { error } = await supabaseAdmin
       .from("student_applications")
       .update({ status: newStatus })
@@ -47,7 +55,7 @@ export const updateApplicationStatusAction = createSafeAction(
       throw error;
     }
 
-    await auditLog("UPDATE_STATUS", "student_applications", id);
+    await recordAudit(user!.id, "UPDATE_STATUS", "student_applications", id, { status: newStatus });
 
     revalidatePath("/admin/applications");
     return true;

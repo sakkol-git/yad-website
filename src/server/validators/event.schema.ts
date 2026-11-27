@@ -1,9 +1,8 @@
 import { z } from "zod";
+import { paginationShape } from "./pagination.schema";
 
 export const getEventsSchema = z.object({
-  page: z.number().int().positive().default(1),
-  limit: z.number().int().positive().default(10),
-  search: z.string().optional(),
+  ...paginationShape,
 });
 
 export const eventDataSchema = z.object({
@@ -11,7 +10,7 @@ export const eventDataSchema = z.object({
   description: z.string().optional().or(z.literal("")),
   venue: z.string().optional().or(z.literal("")),
   capacity: z.coerce.number().positive().optional().or(z.literal("")),
-  status: z.enum(["Upcoming", "Ongoing", "Completed"]).default("Upcoming"),
+  status: z.enum(["Upcoming", "Ongoing", "Completed", "Cancelled"]).default("Upcoming"),
 });
 
 export const updateEventSchema = z.object({

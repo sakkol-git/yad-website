@@ -14,11 +14,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const resolvedParams = await params;
   const supabase = await createClient();
   const { data: donor } = await supabase
-    .from("donors")
+    .from("public_donors")
     .select("name, description")
     .eq("id", resolvedParams.id)
-    .eq("is_public", true)
-    .eq("status", "Active")
     .single();
 
   if (!donor) {
@@ -38,11 +36,9 @@ export default async function DonorDetailPage({ params }: PageProps) {
   const supabase = await createClient();
 
   const { data: donor, error } = await supabase
-    .from("donors")
+    .from("public_donors")
     .select("*")
     .eq("id", resolvedParams.id)
-    .eq("is_public", true)
-    .eq("status", "Active")
     .single();
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

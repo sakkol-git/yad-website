@@ -48,7 +48,11 @@ export function PartnersTable({
 
     setIsDeleting(id);
     try {
-      await deletePartner(id);
+      const result = await deletePartner({ id });
+      if (!result.success) {
+        toast.error(result.error || "Failed to delete partner");
+        return;
+      }
       toast.success("Partner deleted successfully");
     } catch (error) {
       toast.error("Failed to delete partner");

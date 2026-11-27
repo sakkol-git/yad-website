@@ -2,7 +2,8 @@ import { SupabaseClient } from "@supabase/supabase-js";
 import { Database } from "@/shared/types/supabase";
 import { ReportsRepository, type Report } from "../repositories/reports";
 import { requireAdmin } from "../permissions";
-import { auditLogger } from "./audit.service";
+import { recordAudit } from "./audit.service";
+import { UserFacingError } from "../errors";
 import {
   uploadReportSchema,
   updateReportSchema,
@@ -62,7 +63,7 @@ export class ReportsService {
 
     // Validate file
     const fileError = validateReportFile(file);
-    if (fileError) throw new Error(fileError);
+    if (fileError) throw new UserFacingError(fileError);
 
     // Build a deterministic, collision-safe storage path
     const fileExt = file.name.split(".").pop()?.toLowerCase() ?? "pdf";
@@ -84,7 +85,7 @@ export class ReportsService {
 
     if (uploadError) {
       console.error("[ReportsService] Storage upload error:", uploadError);
-      throw new Error("Failed to upload file to storage. Please try again.");
+      throw new UserFacingError("Failed to upload file to storage. Please try again.");
     }
 
     // Get public URL
@@ -110,13 +111,10 @@ export class ReportsService {
       // Best-effort: try to remove the orphaned file from storage
       await adminClient.storage.from(STORAGE_BUCKET).remove([filePath]);
       console.error("[ReportsService] DB insert error:", dbError);
-      throw new Error("Failed to save report record. The uploaded file has been removed.");
+      throw new UserFacingError("Failed to save report record. The uploaded file has been removed.");
     }
 
-    await auditLogger.logAction(supabase, user.id, "annual_reports", "UPLOAD", {
-      id: report.id,
-      year: validated.year,
-    });
+    await recordAudit(user.id, "UPLOAD", "annual_reports", report.id, { year: validated.year });
     return report as Report;
   }
 
@@ -137,10 +135,7 @@ export class ReportsService {
       year: validated.year,
     });
 
-    await auditLogger.logAction(supabase, user.id, "annual_reports", "UPDATE", {
-      id,
-      ...validated,
-    });
+    await recordAudit(user.id, "UPDATE", "annual_reports", id, validated);
     return updated as Report;
   }
 
@@ -153,7 +148,7 @@ export class ReportsService {
 
     // Fetch the record first to get the storage path
     const report = (await this.repository.getById(supabase, id)) as Report;
-    if (!report) throw new Error("Report not found.");
+    if (!report) throw new UserFacingError("Report not found.");
 
     // Determine storage path: prefer file_path column; fall back to parsing file_url
     const storagePath = report.file_path ?? this._extractFilePath(report.file_url);
@@ -176,7 +171,7 @@ export class ReportsService {
       }
     }
 
-    await auditLogger.logAction(supabase, user.id, "annual_reports", "DELETE", { id });
+    await recordAudit(user.id, "DELETE", "annual_reports", id);
     return true;
   }
 

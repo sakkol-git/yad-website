@@ -1,30 +1,28 @@
-import { SupabaseClient } from "@supabase/supabase-js";
-import { Database } from "@/shared/types/supabase";
+import { createAdminClient } from "@/shared/lib/supabase/admin";
+import { logger } from "@/lib/logger";
 
-export class AuditLoggerService {
-  async logAction(
-    supabase: SupabaseClient<Database>,
-    userId: string,
-    entity: string,
-    action: string,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    changes?: any,
-  ) {
-    try {
-      const { error } = await supabase.from("audit_logs").insert({
+/**
+ * Records who changed what. Uses the service role so no caller can be silently
+ * blocked by RLS. Never throws: a failed audit write must not undo the action.
+ */
+export async function recordAudit(
+  userId: string | null,
+  action: string,
+  entity: string,
+  recordId: string,
+  changes: Record<string, unknown> = {},
+): Promise<void> {
+  try {
+    const { error } = await createAdminClient()
+      .from("audit_logs")
+      .insert({
         user_id: userId,
-        entity,
         action,
-        changes: changes ? JSON.parse(JSON.stringify(changes)) : null,
+        entity,
+        changes: JSON.parse(JSON.stringify({ recordId, ...changes })),
       });
-
-      if (error) {
-        console.error("Failed to write audit log:", error);
-      }
-    } catch (e) {
-      console.error("Audit logger threw an exception:", e);
-    }
+    if (error) logger.error("Failed to write audit log", error, { action, entity });
+  } catch (error) {
+    logger.error("Failed to write audit log", error, { action, entity });
   }
 }
-
-export const auditLogger = new AuditLoggerService();

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { getPaymentTargetAction } from "@/server/actions/payment.actions";
+import { getPaymentTarget } from "@/server/services/payment-target.service";
 import { redirect } from "next/navigation";
+import { getLocalPaymentConfig } from "@/lib/payments/local-config";
 import { LocalPaymentClient } from "./LocalPaymentClient";
 
 export const metadata: Metadata = {
@@ -21,8 +22,13 @@ export default async function LocalPaymentPage({ searchParams }: LocalPaymentPag
     redirect("/");
   }
 
-  const res = await getPaymentTargetAction(id, type);
-  if (!res.success || !res.data) {
+  const config = getLocalPaymentConfig();
+  if (!config) {
+    redirect(`/payment?id=${encodeURIComponent(id)}&type=${type}`);
+  }
+
+  const res = await getPaymentTarget(id, type);
+  if (!res.success) {
     redirect(`/?error=Payment+target+not+found`);
   }
 
@@ -35,7 +41,7 @@ export default async function LocalPaymentPage({ searchParams }: LocalPaymentPag
 
   return (
     <main className="flex-grow w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop pt-32 pb-20">
-      <LocalPaymentClient paymentDetails={paymentDetails} />
+      <LocalPaymentClient paymentDetails={paymentDetails} config={config} />
     </main>
   );
 }

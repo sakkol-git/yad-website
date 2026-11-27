@@ -1,4 +1,4 @@
-import { GenericPaymentDetails } from "@/server/actions/payment.actions";
+import type { GenericPaymentDetails } from "@/server/services/payment-target.service";
 import { ReactNode } from "react";
 
 interface PaymentSummaryProps {
@@ -34,9 +34,7 @@ export function PaymentSummary({ paymentDetails, children }: PaymentSummaryProps
         </div>
 
         <div className="flex justify-between items-end mb-8 relative z-10 pt-6 border-t border-outline-variant/30">
-          <span className="kicker-label text-on-surface-variant mb-2">
-            Total Amount
-          </span>
+          <span className="kicker-label text-on-surface-variant mb-2">Total Amount</span>
           <span className="text-[3.5rem] font-light text-primary tracking-tighter leading-none">
             ${amount.toFixed(2)}
           </span>

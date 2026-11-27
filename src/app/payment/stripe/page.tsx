@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getPaymentTargetAction } from "@/server/actions/payment.actions";
+import { getPaymentTarget } from "@/server/services/payment-target.service";
 import { redirect } from "next/navigation";
 import { StripePaymentClient } from "./StripePaymentClient";
 
@@ -21,8 +21,8 @@ export default async function StripePaymentPage({ searchParams }: StripePaymentP
     redirect("/");
   }
 
-  const res = await getPaymentTargetAction(id, type);
-  if (!res.success || !res.data) {
+  const res = await getPaymentTarget(id, type);
+  if (!res.success) {
     redirect(`/?error=Payment+target+not+found`);
   }
 

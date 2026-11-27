@@ -16,11 +16,11 @@ export default async function PortalVolunteerPage() {
 
   // Wrap the server action so it can accept FormData from the client form if needed,
   // or the client component can just call the action directly if we pass it down.
-  // The component expects a signature: (formData: FormData) => Promise<void>
+  // The component expects: (formData: FormData) => Promise<{ error?: string }>
   async function handleSignUp(formData: FormData) {
     "use server";
     const eventId = formData.get("event_id") as string;
-    await signUpForEventAction(eventId);
+    return await signUpForEventAction(eventId);
   }
 
   return (

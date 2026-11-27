@@ -15,7 +15,7 @@ interface Program {
   title: string;
   description: string;
   category: string;
-  status: "active" | "completed" | "upcoming";
+  status: "Upcoming" | "Active" | "Completed" | "Archived";
   start_date: string;
   end_date?: string | null;
   beneficiaries_count: number;
@@ -106,9 +106,10 @@ export function ProgramsTable({
       accessorKey: "status",
       cell: (row) => {
         const colors = {
-          upcoming: "bg-secondary-container text-on-secondary-container",
-          active: "bg-primary-container text-on-primary-container",
-          completed: "bg-surface-variant text-on-surface-variant",
+          Upcoming: "bg-secondary-container text-on-secondary-container",
+          Active: "bg-primary-container text-on-primary-container",
+          Completed: "bg-surface-variant text-on-surface-variant",
+          Archived: "bg-surface-variant text-on-surface-variant",
         };
         return (
           <span className={`px-2 py-1 text-xs font-bold rounded-full ${colors[row.status]}`}>
@@ -123,7 +124,7 @@ export function ProgramsTable({
       accessorKey: "start_date",
       cell: (row) => (
         <span className="text-on-surface-variant">
-          {new Date(row.start_date).toLocaleDateString()}
+          {row.start_date ? new Date(row.start_date).toLocaleDateString() : "—"}
         </span>
       ),
     },

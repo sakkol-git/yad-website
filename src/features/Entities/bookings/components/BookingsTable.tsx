@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { DataTable, ColumnDef } from "@/shared/components/ui/DataTable";
 import { FilterBar } from "@/shared/components/admin/data/FilterBar";
+import { BookingRowActions, type RoomOption } from "./BookingRowActions";
 
 export interface Booking {
   id: string;
@@ -14,6 +15,11 @@ export interface Booking {
   amount: number;
   payment_status: string;
   status: string;
+  email?: string | null;
+  phone?: string | null;
+  guests_count?: number | null;
+  special_request?: string | null;
+  reference_id?: string | null;
 }
 
 interface BookingsTableProps {
@@ -23,6 +29,8 @@ interface BookingsTableProps {
   search?: string;
   statusRaw?: string;
   paymentStatusRaw?: string;
+  rooms: RoomOption[];
+  canManage?: boolean;
 }
 
 export function BookingsTable({
@@ -31,6 +39,8 @@ export function BookingsTable({
   page,
   statusRaw,
   paymentStatusRaw,
+  rooms,
+  canManage,
 }: BookingsTableProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -71,7 +81,11 @@ export function BookingsTable({
       id: "guest",
       header: "Guest",
       cell: (row) => (
-        <p className="font-bold text-sm text-on-surface break-words">{row.guest_name}</p>
+        <div>
+          <p className="font-bold text-sm text-on-surface break-words">{row.guest_name}</p>
+          {row.email && <p className="text-xs text-on-surface-variant">{row.email}</p>}
+          {row.phone && <p className="text-xs text-on-surface-variant">{row.phone}</p>}
+        </div>
       ),
     },
     {
@@ -104,6 +118,9 @@ export function BookingsTable({
           >
             {row.payment_status}
           </span>
+          {row.reference_id && (
+            <p className="text-xs font-mono text-on-surface-variant">Ref: {row.reference_id}</p>
+          )}
         </div>
       ),
     },
@@ -130,6 +147,16 @@ export function BookingsTable({
         );
       },
     },
+    ...(canManage
+      ? [
+          {
+            id: "actions",
+            header: <div className="text-right">Actions</div>,
+            enableHiding: false,
+            cell: (row: Booking) => <BookingRowActions booking={row} rooms={rooms} />,
+          },
+        ]
+      : []),
   ];
 
   const additionalFilters = (
@@ -144,6 +171,7 @@ export function BookingsTable({
         <option value="Inquiry">Inquiry</option>
         <option value="Availability Review">Availability Review</option>
         <option value="Pending Confirmation">Pending Confirmation</option>
+        <option value="Reserved">Reserved</option>
         <option value="Payment Pending">Payment Pending</option>
         <option value="Confirmed">Confirmed</option>
         <option value="Checked In">Checked In</option>
@@ -158,10 +186,9 @@ export function BookingsTable({
         onChange={handlePaymentFilterChange}
       >
         <option value="">Payment Status</option>
-        <option value="pending">Pending</option>
-        <option value="partial">Partial</option>
-        <option value="paid">Paid</option>
-        <option value="refunded">Refunded</option>
+        <option value="Pending">Pending</option>
+        <option value="Paid">Paid</option>
+        <option value="Refunded">Refunded</option>
       </select>
     </div>
   );

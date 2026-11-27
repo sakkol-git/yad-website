@@ -1,5 +1,6 @@
 "use client";
 
+import { safeRedirectPath } from "@/lib/safe-redirect";
 import Link from "next/link";
 import Image from "next/image";
 import { useForm } from "react-hook-form";
@@ -32,10 +33,7 @@ function LoginField({
 }) {
   return (
     <div>
-      <label
-        className="block kicker-label text-on-surface mb-1"
-        htmlFor={id}
-      >
+      <label className="block kicker-label text-on-surface mb-1" htmlFor={id}>
         {label}
       </label>
       <div className="relative">
@@ -102,7 +100,7 @@ export function LoginForm() {
       toast.error(result?.error || "Login failed");
     } else {
       toast.success("Logged in successfully!");
-      const target = redirectedFrom || result.targetUrl;
+      const target = safeRedirectPath(redirectedFrom, result.targetUrl ?? "/auth/redirect");
       if (target) {
         startTransitionRouter(() => {
           router.push(target);

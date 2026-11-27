@@ -43,7 +43,6 @@ export const getMembers = createSafeAction(
     const { data, count } = await membersService.getMembers(
       sessionClient,
       { page, limit, search },
-      false,
     );
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return { data: data as any[], count };
@@ -64,7 +63,7 @@ export const createMember = createSafeAction(
     const dataToSubmit = {
       first_name: parsedData.first_name,
       last_name: parsedData.last_name,
-      email: parsedData.email || "",
+      email: parsedData.email || null,
       slug: slug,
       type: parsedData.type,
       status: parsedData.status,
@@ -92,7 +91,7 @@ export const updateMember = createSafeAction(
     const dataToSubmit = {
       first_name: parsedData.first_name,
       last_name: parsedData.last_name,
-      email: parsedData.email || "",
+      email: parsedData.email || null,
       type: parsedData.type,
       status: parsedData.status,
       bio: parsedData.bio || null,

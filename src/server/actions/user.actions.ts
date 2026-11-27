@@ -1,9 +1,8 @@
 "use server";
 
-"use server";
-
 import { revalidatePath } from "next/cache";
 import { usersService } from "../services/users.service";
+import { recordAudit } from "../services/audit.service";
 import { createSafeAction } from "@/shared/lib/safe-action";
 import {
   getUsersSchema,
@@ -21,8 +20,9 @@ export const getUsers = createSafeAction(
 
 export const createUser = createSafeAction(
   { schema: createUserSchema, role: "admin" },
-  async ({ email, password, role }, { adminClient }) => {
-    await usersService.createUser(adminClient, email, password, role);
+  async ({ email, password, role }, { adminClient, user }) => {
+    const id = await usersService.createUser(adminClient, email, password, role);
+    await recordAudit(user!.id, "CREATE", "users", id, { role });
     revalidatePath("/admin/users");
     return true;
   },
@@ -30,8 +30,9 @@ export const createUser = createSafeAction(
 
 export const updateUser = createSafeAction(
   { schema: updateUserRoleSchema, role: "admin" },
-  async ({ userId, role }, { adminClient }) => {
-    await usersService.updateUserRole(adminClient, userId, role);
+  async ({ userId, role }, { adminClient, user }) => {
+    await usersService.updateUserRole(adminClient, user!.id, userId, role);
+    await recordAudit(user!.id, "UPDATE_ROLE", "users", userId, { role });
     revalidatePath("/admin/users");
     return true;
   },
@@ -39,8 +40,9 @@ export const updateUser = createSafeAction(
 
 export const deleteUser = createSafeAction(
   { schema: deleteUserSchema, role: "admin" },
-  async ({ userId }, { adminClient }) => {
-    await usersService.deleteUser(adminClient, userId);
+  async ({ userId }, { adminClient, user }) => {
+    await usersService.deleteUser(adminClient, user!.id, userId);
+    await recordAudit(user!.id, "DELETE", "users", userId);
     revalidatePath("/admin/users");
     return true;
   },

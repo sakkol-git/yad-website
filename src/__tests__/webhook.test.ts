@@ -61,7 +61,9 @@ describe("stripe webhook", () => {
         return { select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }) };
       }
       return {
-        select: () => ({ eq: () => ({ single: async () => ({ data: null, error: new Error("db down") }) }) }),
+        select: () => ({
+          eq: () => ({ single: async () => ({ data: null, error: new Error("db down") }) }),
+        }),
       };
     });
     const { POST } = await import("@/app/api/stripe/webhook/route");

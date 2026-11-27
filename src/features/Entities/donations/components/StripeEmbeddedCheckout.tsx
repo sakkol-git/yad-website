@@ -11,11 +11,9 @@ const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY 
 interface StripeEmbeddedCheckoutProps {
   id: string;
   type: "donation" | "booking";
-  amount: number;
-  email: string;
 }
 
-export function StripeEmbeddedCheckout({ id, type, amount, email }: StripeEmbeddedCheckoutProps) {
+export function StripeEmbeddedCheckout({ id, type }: StripeEmbeddedCheckoutProps) {
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -24,8 +22,6 @@ export function StripeEmbeddedCheckout({ id, type, amount, email }: StripeEmbedd
       const res = await createStripeEmbeddedSession({
         type,
         referenceId: id,
-        amount,
-        customerEmail: email,
       });
 
       if (res.error) {
@@ -38,7 +34,7 @@ export function StripeEmbeddedCheckout({ id, type, amount, email }: StripeEmbedd
     }
 
     fetchSession();
-  }, [id, type, amount, email]);
+  }, [id, type]);
 
   if (error) {
     return (

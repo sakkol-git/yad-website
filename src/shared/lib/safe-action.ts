@@ -6,6 +6,8 @@ import { requireAdmin, requireAuth, requireAdminOrManager } from "@/server/permi
 import { SupabaseClient, User } from "@supabase/supabase-js";
 import { headers } from "next/headers";
 import { getClientIp, rateLimitByIP } from "@/lib/rateLimit";
+import { toUserMessage } from "@/server/errors";
+import { logger } from "@/lib/logger";
 
 export type ActionState<T> = {
   success: boolean;
@@ -15,7 +17,7 @@ export type ActionState<T> = {
 
 export type RoleRequirement = "public" | "authenticated" | "admin" | "manager";
 
-interface SafeActionConfig<T extends z.ZodType<any, any, any>> {
+interface SafeActionConfig<T extends z.ZodType<any, any>> {
   schema?: T;
   role?: RoleRequirement;
   /** Per-IP rate limit, e.g. { key: "donate", limit: 10, window: "10m" } */
@@ -34,7 +36,7 @@ export interface ActionContext {
  * - Enforces role-based access control.
  * - Injects Supabase clients and the authenticated user into the handler.
  */
-export function createSafeAction<T extends z.ZodType<any, any, any>, R>(
+export function createSafeAction<T extends z.ZodType<any, any>, R>(
   config: SafeActionConfig<T>,
   handler: (parsedInput: z.infer<T>, ctx: ActionContext) => Promise<R>,
 ) {
@@ -69,14 +71,14 @@ export function createSafeAction<T extends z.ZodType<any, any, any>, R>(
           const obj = Object.fromEntries(input.entries());
           const result = config.schema.safeParse(obj);
           if (!result.success) {
-            const firstError = result.error.errors[0]?.message || "Validation failed";
+            const firstError = result.error.issues[0]?.message || "Validation failed";
             return { success: false, error: firstError };
           }
           parsedInput = result.data;
         } else {
           const result = config.schema.safeParse(input);
           if (!result.success) {
-            const firstError = result.error.errors[0]?.message || "Validation failed";
+            const firstError = result.error.issues[0]?.message || "Validation failed";
             return { success: false, error: firstError };
           }
           parsedInput = result.data;
@@ -107,13 +109,10 @@ export function createSafeAction<T extends z.ZodType<any, any, any>, R>(
       const data = await handler(parsedInput, ctx);
       return { success: true, data };
     } catch (error: any) {
-      const isExpected = error?.name === "PermissionsError";
-      if (!isExpected) console.error("[SafeAction] Error:", error);
-      // Don't leak internal/DB error text to clients; permission messages are safe.
-      return {
-        success: false,
-        error: isExpected ? error.message : "An unexpected error occurred. Please try again.",
-      };
+      const isExpected = error?.name === "PermissionsError" || error?.name === "UserFacingError";
+      if (!isExpected) logger.error("[SafeAction] Unexpected error", error);
+      // Only messages written for users are passed through; DB/internal text is not.
+      return { success: false, error: toUserMessage(error) };
     }
   };
 }

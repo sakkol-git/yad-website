@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/shared/lib/supabase/server";
+import { homePathFor } from "@/server/permissions/roles";
 
 export async function GET(request: Request) {
   const { origin } = new URL(request.url);
@@ -18,9 +19,5 @@ export async function GET(request: Request) {
     .eq("user_id", user.id)
     .single();
 
-  if (roleData?.role === "admin") {
-    return NextResponse.redirect(`${origin}/admin/dashboard`);
-  }
-
-  return NextResponse.redirect(`${origin}/portal/dashboard`);
+  return NextResponse.redirect(`${origin}${homePathFor(roleData?.role)}`);
 }

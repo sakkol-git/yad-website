@@ -1,9 +1,8 @@
 import { z } from "zod";
+import { paginationShape } from "./pagination.schema";
 
 export const getDonorsSchema = z.object({
-  page: z.number().int().positive().default(1),
-  limit: z.number().int().positive().default(10),
-  search: z.string().optional(),
+  ...paginationShape,
 });
 
 export const donorDataSchema = z.object({
@@ -15,7 +14,7 @@ export const donorDataSchema = z.object({
   avatar_url: z.string().url("Must be a valid URL").optional().or(z.literal("")),
   country: z.string().optional().or(z.literal("")),
   is_public: z.coerce.boolean().default(false),
-  status: z.enum(["Active", "Inactive"]).default("Active"),
+  status: z.enum(["Active", "Archived"]).default("Active"),
 });
 
 export const updateDonorSchema = z.object({

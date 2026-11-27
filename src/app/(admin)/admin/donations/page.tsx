@@ -1,12 +1,15 @@
 import { createClient } from "@/shared/lib/supabase/server";
 import { Suspense } from "react";
-import { donationsService } from "@/server/services/donations.service";
+import { DonationsRepository, DONATION_STATUSES } from "@/server/repositories/donations";
+import { getCurrentRole } from "@/server/permissions";
+import { matchOption, parsePage } from "@/lib/query";
+import { PAYMENT_METHOD_KEYS } from "@/shared/constants/payment-methods";
+import { summarizeDonations } from "@/server/services/donation-metrics";
 import { DonationsTable, Donation } from "@/features/Entities/donations/components/DonationsTable";
 import { AdminPageLayout } from "@/shared/components/admin/layout/AdminPageLayout";
 import { AdminPageHeader } from "@/shared/components/admin/layout/AdminPageHeader";
 import { StatCard } from "@/shared/components/admin/data/StatCard";
 import { StatsGrid } from "@/shared/components/admin/data/StatsGrid";
-import { Button } from "@/shared/components/ui/Button";
 
 export default async function DonationsPage({
   searchParams,
@@ -14,81 +17,38 @@ export default async function DonationsPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const supabase = await createClient();
+  const role = await getCurrentRole(supabase);
 
   const params = await searchParams;
-  const page = typeof params.page === "string" ? parseInt(params.page) : 1;
+  const page = parsePage(params.page);
   const search = typeof params.search === "string" ? params.search : undefined;
+  const status = matchOption(params.status, DONATION_STATUSES);
+  const method = matchOption(params.method, PAYMENT_METHOD_KEYS);
 
-  const statusRaw = typeof params.status === "string" ? params.status : undefined;
-  const status = statusRaw ? statusRaw.charAt(0).toUpperCase() + statusRaw.slice(1) : undefined;
-
-  const methodRaw = typeof params.method === "string" ? params.method : undefined;
-  const method = methodRaw ? methodRaw.charAt(0).toUpperCase() + methodRaw.slice(1) : undefined;
-
-  const { data: donations, count } = await donationsService.getDonations(supabase, {
+  // RLS limits these reads to staff.
+  const { data: donations, count } = await new DonationsRepository().getPaginated(
+    supabase,
     page,
-    limit: 10,
+    10,
     search,
     status,
     method,
-  });
+  );
 
-  // Fetch metrics
   const { data: allDonations } = await supabase
     .from("donations")
     .select("amount, status, method, created_at");
 
-  const metrics = {
-    total: 0,
-    pendingCount: 0,
-    completedCount: 0,
-    failedCount: 0,
-    stripeRevenue: 0,
-    khqrRevenue: 0,
-    monthlyRevenue: 0,
-  };
-
-  const currentMonth = new Date().getMonth();
-
-  if (allDonations) {
-    metrics.total = allDonations.length;
-    allDonations.forEach((d) => {
-      if (d.status === "Pending Payment" || d.status === "Processing") metrics.pendingCount++;
-      if (d.status === "Completed") metrics.completedCount++;
-      if (d.status === "Failed") metrics.failedCount++;
-
-      if (d.status === "Completed") {
-        if (d.method === "card") metrics.stripeRevenue += Number(d.amount);
-        if (d.method === "khqr") metrics.khqrRevenue += Number(d.amount);
-
-        const dMonth = new Date(d.created_at).getMonth();
-        if (dMonth === currentMonth) {
-          metrics.monthlyRevenue += Number(d.amount);
-        }
-      }
-    });
-  }
+  const metrics = summarizeDonations(allDonations ?? []);
 
   const formatCurrency = (amount: number) =>
     new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount);
-
-  const headerActions = (
-    <>
-      <Button variant="outline" className="flex items-center gap-2 shadow-sm">
-        <span className="material-symbols-outlined text-xl">download</span> Export
-      </Button>
-      <Button variant="default" className="flex items-center gap-2 shadow-sm">
-        <span className="material-symbols-outlined text-xl">add</span> Create Draft
-      </Button>
-    </>
-  );
 
   return (
     <AdminPageLayout>
       <AdminPageHeader
         title="Donation Workflow"
         description="Track and report all incoming donations through the state machine lifecycle."
-        actions={headerActions}
       />
 
       <StatsGrid>
@@ -105,8 +65,8 @@ export default async function DonationsPage({
           colorVariant="warning"
         />
         <StatCard
-          title="Stripe Revenue"
-          value={formatCurrency(metrics.stripeRevenue)}
+          title="Card Revenue"
+          value={formatCurrency(metrics.cardRevenue)}
           icon="credit_card"
           colorVariant="secondary"
         />
@@ -128,8 +88,9 @@ export default async function DonationsPage({
           count={count}
           page={page}
           search={search}
-          statusRaw={statusRaw}
-          methodRaw={methodRaw}
+          statusRaw={status}
+          methodRaw={method}
+          canReview={role === "admin"}
         />
       </Suspense>
     </AdminPageLayout>

@@ -1,5 +1,6 @@
 import { SupabaseClient } from "@supabase/supabase-js";
 import { Database } from "@/shared/types/supabase";
+import { STAFF_ROLES } from "./roles";
 
 export class PermissionsError extends Error {
   constructor(message: string = "Forbidden: Insufficient permissions") {
@@ -42,9 +43,23 @@ export const requireRole = async (supabase: SupabaseClient<Database>, allowedRol
 };
 
 export const requireAdmin = async (supabase: SupabaseClient<Database>) => {
-  return requireRole(supabase, ["admin", "super_admin"]);
+  return requireRole(supabase, ["admin"]);
 };
 
 export const requireAdminOrManager = async (supabase: SupabaseClient<Database>) => {
-  return requireRole(supabase, ["admin", "super_admin", "manager"]);
+  return requireRole(supabase, [...STAFF_ROLES]);
+};
+
+/** The signed-in person's role, or null when signed out. For showing the right controls. */
+export const getCurrentRole = async (supabase: SupabaseClient<Database>) => {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return null;
+  const { data } = await supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  return data?.role ?? "user";
 };

@@ -217,9 +217,7 @@ export function AdminDashboard({ initialData }: { initialData?: any }) {
                   </div>
                   <p className="text-sm text-on-surface-variant mt-1">
                     From{" "}
-                    {donation.first_name
-                      ? `${donation.first_name} ${donation.last_name || ""}`
-                      : "anonymous donor"}{" "}
+                    {donation.donor_name || "anonymous donor"}{" "}
                     via {donation.method?.toUpperCase()}
                   </p>
                 </div>

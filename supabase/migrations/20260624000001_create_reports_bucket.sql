@@ -6,6 +6,7 @@ VALUES ('reports', 'reports', true)
 ON CONFLICT (id) DO NOTHING;
 
 -- Allow public read access to files in the reports bucket
+DROP POLICY IF EXISTS "Public Access" ON storage.objects;
 CREATE POLICY "Public Access"
 ON storage.objects FOR SELECT
 USING ( bucket_id = 'reports' );

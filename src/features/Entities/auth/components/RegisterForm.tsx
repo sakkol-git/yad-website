@@ -1,5 +1,6 @@
 "use client";
 
+import { safeRedirectPath } from "@/lib/safe-redirect";
 import Link from "next/link";
 import Image from "next/image";
 import { useForm } from "react-hook-form";
@@ -30,10 +31,7 @@ function RegisterField({
 }) {
   return (
     <div>
-      <label
-        className="block kicker-label text-on-surface mb-1"
-        htmlFor={id}
-      >
+      <label className="block kicker-label text-on-surface mb-1" htmlFor={id}>
         {label}
       </label>
       <div className="relative">
@@ -100,7 +98,7 @@ export function RegisterForm() {
       toast.error(result?.error || "Registration failed");
     } else {
       toast.success("Account created successfully!");
-      const target = redirectedFrom || result.targetUrl;
+      const target = safeRedirectPath(redirectedFrom, result.targetUrl ?? "/auth/redirect");
       if (target) {
         startTransitionRouter(() => {
           router.push(target);

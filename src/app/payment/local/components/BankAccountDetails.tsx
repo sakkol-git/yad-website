@@ -1,18 +1,25 @@
 interface BankAccountDetailsProps {
+  bankName: string;
+  accountName: string;
+  accountNumber: string;
   copiedField: string | null;
   copyToClipboard: (text: string, fieldName: string) => void;
 }
 
-export function BankAccountDetails({ copiedField, copyToClipboard }: BankAccountDetailsProps) {
+export function BankAccountDetails({
+  bankName,
+  accountName,
+  accountNumber,
+  copiedField,
+  copyToClipboard,
+}: BankAccountDetailsProps) {
   return (
     <div className="w-full bg-transparent border border-outline-variant/50 rounded-md p-6">
       <div className="flex items-center gap-3 mb-6">
-        <span className="material-symbols-outlined text-4xl text-primary">
-          account_balance
-        </span>
+        <span className="material-symbols-outlined text-4xl text-primary">account_balance</span>
         <div>
           <h4 className="font-bold text-xs uppercase tracking-widest text-on-surface mb-1">
-            ABA Bank Transfer
+            Bank Transfer
           </h4>
           <p className="text-xs font-light text-on-surface-variant">
             Perform a direct local bank transfer
@@ -24,13 +31,11 @@ export function BankAccountDetails({ copiedField, copyToClipboard }: BankAccount
         {/* Bank Name */}
         <div className="p-4 bg-transparent rounded-md border border-outline-variant/30 flex justify-between items-center">
           <div>
-            <span className="kicker-label block text-on-surface-variant mb-1">
-              Bank Name
-            </span>
-            <span className="text-sm font-light text-on-surface">ABA Bank</span>
+            <span className="kicker-label block text-on-surface-variant mb-1">Bank Name</span>
+            <span className="text-sm font-light text-on-surface">{bankName}</span>
           </div>
           <button
-            onClick={() => copyToClipboard("ABA Bank", "bank")}
+            onClick={() => copyToClipboard(bankName, "bank")}
             className="text-primary hover:text-primary/80 p-1 flex items-center transition-colors cursor-pointer"
             title="Copy Bank Name"
           >
@@ -43,15 +48,11 @@ export function BankAccountDetails({ copiedField, copyToClipboard }: BankAccount
         {/* Account Name */}
         <div className="p-4 bg-transparent rounded-md border border-outline-variant/30 flex justify-between items-center">
           <div>
-            <span className="kicker-label block text-on-surface-variant mb-1">
-              Account Name
-            </span>
-            <span className="text-sm font-light text-on-surface">
-              YAD CAMBODIA ASSOCIATION
-            </span>
+            <span className="kicker-label block text-on-surface-variant mb-1">Account Name</span>
+            <span className="text-sm font-light text-on-surface">{accountName}</span>
           </div>
           <button
-            onClick={() => copyToClipboard("YAD CAMBODIA ASSOCIATION", "name")}
+            onClick={() => copyToClipboard(accountName, "name")}
             className="text-primary hover:text-primary/80 p-1 flex items-center transition-colors cursor-pointer"
             title="Copy Account Name"
           >
@@ -64,15 +65,13 @@ export function BankAccountDetails({ copiedField, copyToClipboard }: BankAccount
         {/* Account Number */}
         <div className="p-4 bg-transparent rounded-md border border-outline-variant/30 flex justify-between items-center">
           <div>
-            <span className="kicker-label block text-on-surface-variant mb-1">
-              Account Number
-            </span>
+            <span className="kicker-label block text-on-surface-variant mb-1">Account Number</span>
             <span className="text-lg font-mono font-light text-on-surface tracking-widest">
-              000 123 456
+              {accountNumber}
             </span>
           </div>
           <button
-            onClick={() => copyToClipboard("000123456", "number")}
+            onClick={() => copyToClipboard(accountNumber.replace(/\s+/g, ""), "number")}
             className="text-primary hover:text-primary/80 p-1 flex items-center transition-colors cursor-pointer"
             title="Copy Account Number"
           >

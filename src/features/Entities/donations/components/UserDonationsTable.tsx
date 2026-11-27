@@ -1,5 +1,7 @@
 "use client";
 
+import { PAYMENT_METHOD_GROUPS, methodGroup } from "@/shared/constants/payment-methods";
+
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { DataTable, ColumnDef } from "@/shared/components/ui/DataTable";
@@ -90,11 +92,7 @@ export function UserDonationsTable({ donations, totalDonated }: UserDonationsTab
       cell: (row) => (
         <span className="inline-flex items-center gap-1 text-on-surface-variant text-sm">
           <span className="material-symbols-outlined text-base">
-            {row.method === "Stripe"
-              ? "credit_card"
-              : row.method === "KHQR"
-                ? "qr_code_scanner"
-                : "payments"}
+            {PAYMENT_METHOD_GROUPS[methodGroup(row.method)].icon}
           </span>
           {row.method}
         </span>

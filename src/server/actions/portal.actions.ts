@@ -109,17 +109,23 @@ export async function signUpForEventAction(eventId: string) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user || !eventId) return { error: "User or event ID not provided" };
+  if (!user) return { error: "Please log in to sign up." };
+  if (!eventId) return { error: "No event selected." };
 
   const { error } = await supabase.from("event_volunteers").insert({
     user_id: user.id,
     event_id: eventId,
-    status: "pending",
+    status: "Pending",
   });
 
   if (error) {
     console.error("Error signing up for event:", error);
-    return { error: error.message };
+    return {
+      error:
+        error.code === "23505"
+          ? "You have already signed up for this event."
+          : "Failed to register interest. Please try again.",
+    };
   }
 
   revalidatePath("/portal/volunteer");

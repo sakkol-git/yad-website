@@ -6,7 +6,7 @@ const MAX_FILE_SIZE_BYTES = 20 * 1024 * 1024; // 20 MB
 export const uploadReportSchema = z.object({
   title: z.string().min(1, "Title is required").max(200, "Title must be under 200 characters"),
   year: z
-    .number({ invalid_type_error: "Year must be a number" })
+    .number({ error: "Year must be a number" })
     .int("Year must be an integer")
     .min(2000, "Year must be 2000 or later")
     .max(CURRENT_YEAR + 1, `Year cannot be more than ${CURRENT_YEAR + 1}`),
@@ -17,7 +17,7 @@ export type UploadReportInput = z.infer<typeof uploadReportSchema>;
 export const updateReportSchema = z.object({
   title: z.string().min(1, "Title is required").max(200, "Title must be under 200 characters"),
   year: z
-    .number({ invalid_type_error: "Year must be a number" })
+    .number({ error: "Year must be a number" })
     .int("Year must be an integer")
     .min(2000, "Year must be 2000 or later")
     .max(CURRENT_YEAR + 1, `Year cannot be more than ${CURRENT_YEAR + 1}`),

@@ -1,11 +1,12 @@
 import { z } from "zod";
+import { paginationShape } from "./pagination.schema";
 
 export const getInquiriesSchema = z.object({
-  page: z.number().int().positive().default(1),
-  pageSize: z.number().int().positive().default(20),
+  page: paginationShape.page,
+  pageSize: z.number().int().min(1).max(100).default(20),
 });
 
 export const updateInquiryStatusSchema = z.object({
   id: z.string().uuid("Invalid inquiry ID"),
-  status: z.enum(["pending", "reviewed", "actioned"]),
+  status: z.enum(["Pending", "Reviewed", "Contacted", "Closed"]),
 });

@@ -18,12 +18,14 @@ COMMENT ON COLUMN public.annual_reports.file_size_bytes IS 'File size in bytes a
 ALTER TABLE public.annual_reports ENABLE ROW LEVEL SECURITY;
 
 -- Allow public read access
+DROP POLICY IF EXISTS "Public read annual_reports" ON public.annual_reports;
 CREATE POLICY "Public read annual_reports" 
   ON public.annual_reports 
   FOR SELECT 
   USING (true);
 
 -- Allow admins to manage (insert, update, delete)
+DROP POLICY IF EXISTS "Admins can manage annual_reports" ON public.annual_reports;
 CREATE POLICY "Admins can manage annual_reports" 
   ON public.annual_reports 
   FOR ALL 

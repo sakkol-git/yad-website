@@ -15,7 +15,7 @@ interface Inquiry {
   email: string;
   interest: string;
   message?: string;
-  status: "pending" | "reviewed" | "actioned";
+  status: "Pending" | "Reviewed" | "Contacted" | "Closed";
   created_at: string;
 }
 
@@ -105,9 +105,10 @@ export function InquiriesTable({
       accessorKey: "status",
       cell: (row) => {
         const colors = {
-          pending: "bg-tertiary-container text-on-tertiary-container",
-          reviewed: "bg-secondary-container text-on-secondary-container",
-          actioned: "bg-primary-container text-on-primary-container",
+          Pending: "bg-tertiary-container text-on-tertiary-container",
+          Reviewed: "bg-secondary-container text-on-secondary-container",
+          Contacted: "bg-primary-container text-on-primary-container",
+          Closed: "bg-surface-variant text-on-surface-variant",
         };
         return (
           <span
@@ -125,24 +126,24 @@ export function InquiriesTable({
       enableHiding: false,
       cell: (row) => (
         <div className="flex justify-end gap-2">
-          {row.status === "pending" && (
+          {row.status === "Pending" && (
             <Button
               variant="default"
               size="sm"
-              onClick={() => handleStatusChange(row.id, "reviewed")}
+              onClick={() => handleStatusChange(row.id, "Reviewed")}
               disabled={isPending}
             >
               Mark Reviewed
             </Button>
           )}
-          {row.status === "reviewed" && (
+          {row.status === "Reviewed" && (
             <Button
               variant="outline"
               size="sm"
-              onClick={() => handleStatusChange(row.id, "actioned")}
+              onClick={() => handleStatusChange(row.id, "Contacted")}
               disabled={isPending}
             >
-              Mark Actioned
+              Mark Contacted
             </Button>
           )}
         </div>

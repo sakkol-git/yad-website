@@ -8,7 +8,8 @@ The Supabase PostgreSQL database is secured using explicit Row Level Security (R
 
 - **Public Traffic**: The browser client is restricted to `SELECT` operations on public tables (like `programs` and `events`) and `INSERT` on application forms (like `student_applications`).
 - **Admin Traffic**: Next.js Server Actions utilize the Service Role Key via `createAdminClient()` to bypass RLS entirely for administrative CRUD operations. **Never expose the Service Role Key to the client.**
-- **Indexes**: Essential B-tree indexes are defined in `rls-policies-and-indexes.sql`. Ensure you run this migration script.
+- **Migrations**: The schema, RLS policies and indexes live only in `supabase/migrations/`. Apply them in order (`supabase db push`).
+- **Public views**: The public site reads `public_members`, `public_partners` and `public_donors`. The base tables are staff-only; add a column to a view only if it is safe to publish.
 
 ## 2. Stripe Integration
 

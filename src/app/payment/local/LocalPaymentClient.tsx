@@ -5,19 +5,23 @@ import { useRouter } from "next/navigation";
 import { ProgressIndicator } from "@/features/Entities/donations/components/ProgressIndicator";
 import { submitGenericLocalPaymentAction } from "@/server/actions/payment.actions";
 import { Button } from "@/shared/components/ui/Button";
-import { GenericPaymentDetails } from "@/server/actions/payment.actions";
+import type { GenericPaymentDetails } from "@/server/services/payment-target.service";
+import type { LocalPaymentConfig } from "@/lib/payments/local-config";
 import { KHQR } from "./components/KHQR";
 import { BankAccountDetails } from "./components/BankAccountDetails";
 import { PaymentSummary } from "../components/PaymentSummary";
 
 interface LocalPaymentClientProps {
   paymentDetails: GenericPaymentDetails;
+  config: LocalPaymentConfig;
 }
 
-export function LocalPaymentClient({ paymentDetails }: LocalPaymentClientProps) {
+export function LocalPaymentClient({ paymentDetails, config }: LocalPaymentClientProps) {
   const router = useRouter();
   const [referenceId, setReferenceId] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<"khqr" | "bank_transfer">("khqr");
+  const [paymentMethod, setPaymentMethod] = useState<"khqr" | "bank_transfer">(
+    config.khqr ? "khqr" : "bank_transfer",
+  );
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -90,35 +94,42 @@ export function LocalPaymentClient({ paymentDetails }: LocalPaymentClientProps) 
 
           {/* Payment Method Sub-selection Tabs */}
           <div className="flex border-b border-outline-variant/30 mb-8 gap-6">
-            <button
-              onClick={() => setPaymentMethod("khqr")}
-              className={`pb-3 kicker-label border-b-2 transition-colors duration-150 cursor-pointer ${
-                paymentMethod === "khqr"
-                  ? "border-primary text-primary"
-                  : "border-transparent text-on-surface-variant hover:text-on-surface"
-              }`}
-            >
-              Scan KHQR Code
-            </button>
-            <button
-              onClick={() => setPaymentMethod("bank_transfer")}
-              className={`pb-3 kicker-label border-b-2 transition-colors duration-150 cursor-pointer ${
-                paymentMethod === "bank_transfer"
-                  ? "border-primary text-primary"
-                  : "border-transparent text-on-surface-variant hover:text-on-surface"
-              }`}
-            >
-              Bank Transfer Details
-            </button>
+            {config.khqr && (
+              <button
+                onClick={() => setPaymentMethod("khqr")}
+                className={`pb-3 kicker-label border-b-2 transition-colors duration-150 cursor-pointer ${
+                  paymentMethod === "khqr"
+                    ? "border-primary text-primary"
+                    : "border-transparent text-on-surface-variant hover:text-on-surface"
+                }`}
+              >
+                Scan KHQR Code
+              </button>
+            )}
+            {config.bank && (
+              <button
+                onClick={() => setPaymentMethod("bank_transfer")}
+                className={`pb-3 kicker-label border-b-2 transition-colors duration-150 cursor-pointer ${
+                  paymentMethod === "bank_transfer"
+                    ? "border-primary text-primary"
+                    : "border-transparent text-on-surface-variant hover:text-on-surface"
+                }`}
+              >
+                Bank Transfer Details
+              </button>
+            )}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
             {/* Left section: QR or Bank Account Info */}
             <div className="flex flex-col items-center">
-              {paymentMethod === "khqr" ? (
-                <KHQR amount={amount} />
-              ) : (
-                <BankAccountDetails copiedField={copiedField} copyToClipboard={copyToClipboard} />
+              {paymentMethod === "khqr" && config.khqr && <KHQR amount={amount} {...config.khqr} />}
+              {paymentMethod === "bank_transfer" && config.bank && (
+                <BankAccountDetails
+                  {...config.bank}
+                  copiedField={copiedField}
+                  copyToClipboard={copyToClipboard}
+                />
               )}
             </div>
 
@@ -200,9 +211,7 @@ export function LocalPaymentClient({ paymentDetails }: LocalPaymentClientProps) 
         <div className="flex items-start gap-4">
           <span className="material-symbols-outlined text-xl text-primary">info</span>
           <div>
-            <p className="kicker-label text-on-surface mb-1">
-              What Happens Next?
-            </p>
+            <p className="kicker-label text-on-surface mb-1">What Happens Next?</p>
             <p className="text-xs font-light text-on-surface-variant leading-relaxed mt-0.5">
               After submitting your Transaction ID, our financial team will verify it. This process
               typically takes under 2 hours. You will receive an official confirmation email once

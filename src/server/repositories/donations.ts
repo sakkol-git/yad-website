@@ -1,6 +1,22 @@
 import { SupabaseClient } from "@supabase/supabase-js";
 import { Database } from "@/shared/types/supabase";
 import { BaseRepository } from "./base";
+import { sanitizeSearch } from "@/lib/query";
+import {
+  PAYMENT_METHOD_GROUPS,
+  type PaymentMethodGroup,
+} from "@/shared/constants/payment-methods";
+
+type Donation = Database["public"]["Tables"]["donations"]["Row"];
+
+export const DONATION_STATUSES: readonly Donation["status"][] = [
+  "Draft",
+  "Pending Payment",
+  "Processing",
+  "Completed",
+  "Failed",
+  "Refunded",
+];
 
 export class DonationsRepository extends BaseRepository<"donations"> {
   constructor() {
@@ -12,73 +28,29 @@ export class DonationsRepository extends BaseRepository<"donations"> {
     page: number = 1,
     limit: number = 10,
     search?: string,
-    status?: string,
-    method?: string,
+    status?: Donation["status"],
+    method?: PaymentMethodGroup,
   ) {
     let query = supabase.from("donations").select("*", { count: "exact" });
 
-    if (search) {
-      query = query.ilike("donor_name", `%${search}%`);
+    const term = sanitizeSearch(search);
+    if (term) {
+      query = query.ilike("donor_name", `%${term}%`);
     }
-
-    if (status && status !== "All Statuses") {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      query = query.eq("status", status as any);
+    if (status) {
+      query = query.eq("status", status);
     }
-
-    if (method && method !== "All Methods") {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      query = query.eq("method", method as any);
+    if (method) {
+      query = query.in("method", [...PAYMENT_METHOD_GROUPS[method].values] as never[]);
     }
 
     const from = (page - 1) * limit;
-    const to = from + limit - 1;
-
     const { data, count, error } = await query
       .order("created_at", { ascending: false })
-      .range(from, to);
+      .range(from, from + limit - 1);
 
     if (error) throw error;
 
     return { data, count };
-  }
-
-  async createDraft(
-    supabase: SupabaseClient<Database>,
-    data: Database["public"]["Tables"]["donations"]["Insert"],
-  ) {
-    const { data: donation, error } = await supabase
-      .from("donations")
-      .insert({
-        ...data,
-        status: "Draft",
-      })
-      .select()
-      .single();
-
-    if (error) throw error;
-    return donation;
-  }
-
-  async updateDonationStatus(
-    supabase: SupabaseClient<Database>,
-    id: string,
-    status: Database["public"]["Tables"]["donations"]["Row"]["status"],
-    expectedCurrentStatus?: Database["public"]["Tables"]["donations"]["Row"]["status"],
-    additionalData?: Partial<Database["public"]["Tables"]["donations"]["Update"]>,
-  ) {
-    let query = supabase
-      .from("donations")
-      .update({ status, ...additionalData })
-      .eq("id", id);
-
-    if (expectedCurrentStatus) {
-      query = query.eq("status", expectedCurrentStatus);
-    }
-
-    const { data, error } = await query.select().single();
-
-    if (error) throw error;
-    return data;
   }
 }

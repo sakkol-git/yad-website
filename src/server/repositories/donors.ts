@@ -1,6 +1,7 @@
 import { SupabaseClient } from "@supabase/supabase-js";
 import { Database } from "@/shared/types/supabase";
 import { BaseRepository } from "./base";
+import { sanitizeSearch } from "@/lib/query";
 
 export class DonorsRepository extends BaseRepository<"donors"> {
   constructor() {
@@ -16,6 +17,7 @@ export class DonorsRepository extends BaseRepository<"donors"> {
   ) {
     let query = supabase.from("donors").select("*", { count: "exact" });
 
+    search = sanitizeSearch(search);
     if (search) {
       query = query.ilike("name", `%${search}%`);
     }

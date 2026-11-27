@@ -1,7 +1,5 @@
 "use server";
 
-"use server";
-
 import { createSafeAction } from "@/shared/lib/safe-action";
 import { revalidatePath } from "next/cache";
 import {
@@ -11,6 +9,7 @@ import {
   deleteProgramSchema,
 } from "../validators/program.schema";
 import { z } from "zod";
+import { sanitizeSearch } from "@/lib/query";
 
 export type ProgramFormData = z.infer<typeof programDataSchema>;
 
@@ -22,8 +21,9 @@ export const getProgramsAction = createSafeAction(
       .select("*", { count: "exact" })
       .order("created_at", { ascending: false });
 
-    if (search) {
-      query = query.ilike("title", `%${search}%`);
+    const term = sanitizeSearch(search);
+    if (term) {
+      query = query.ilike("title", `%${term}%`);
     }
 
     const from = (page - 1) * limit;

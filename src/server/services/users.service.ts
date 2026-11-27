@@ -1,115 +1,104 @@
-import { SupabaseClient } from "@supabase/supabase-js";
+import { SupabaseClient, User } from "@supabase/supabase-js";
 import { Database } from "@/shared/types/supabase";
-import { requireAdmin } from "../permissions";
+import { UserFacingError } from "../errors";
+
+type Admin = SupabaseClient<Database>;
+type Role = Database["public"]["Tables"]["user_roles"]["Row"]["role"];
+
+const AUTH_PAGE_SIZE = 1000;
+
+/** Every auth user, fetched page by page (the Auth API caps one page at 1000). */
+export async function listAllAuthUsers(admin: Admin): Promise<User[]> {
+  const all: User[] = [];
+  for (let page = 1; ; page++) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: AUTH_PAGE_SIZE });
+    if (error) throw new Error(`Failed to fetch users: ${error.message}`);
+    all.push(...data.users);
+    if (data.users.length < AUTH_PAGE_SIZE) return all;
+  }
+}
 
 export class UsersService {
-  async getAllUsersWithRoles(
-    supabaseAdmin: SupabaseClient<Database>,
-    page: number = 1,
-    limit: number = 10,
-    search?: string,
-  ) {
-    // Supabase auth admin listUsers doesn't natively support robust text search
-    // We'll fetch users and handle pagination/search in memory if there aren't too many
-    // For a highly scalable app, we'd mirror users to a public.users table
-    // Since this is just for the admin dashboard, we'll do best-effort
-    const {
-      data: { users },
-      error: authError,
-    } = await supabaseAdmin.auth.admin.listUsers({
-      perPage: 1000, // Fetch up to 1000 to allow in-memory filtering for now
-    });
+  async getAllUsersWithRoles(admin: Admin, page = 1, limit = 10, search?: string) {
+    // The Auth API has no text search, so filtering happens in memory.
+    const users = await listAllAuthUsers(admin);
 
-    if (authError) {
-      throw new Error("Failed to fetch users: " + authError.message);
-    }
+    const { data: roles, error } = await admin.from("user_roles").select("user_id, role");
+    if (error) throw new Error(`Failed to fetch user roles: ${error.message}`);
+    const roleById = new Map((roles ?? []).map((r) => [r.user_id, r.role]));
 
-    const { data: roles, error: rolesError } = await supabaseAdmin.from("user_roles").select("*");
-
-    if (rolesError) {
-      throw new Error("Failed to fetch user roles: " + rolesError.message);
-    }
-
-    const rolesData = (roles || []) as { user_id: string; role: string }[];
-    const usersWithRoles = users.map((user) => {
-      const roleRecord = rolesData.find((r) => r.user_id === user.id);
-      return {
+    let rows = users
+      .map((user) => ({
         id: user.id,
         email: user.email || "",
         created_at: user.created_at,
         last_sign_in_at: user.last_sign_in_at || undefined,
-        role: roleRecord?.role || "user",
-      };
-    });
-
-    let filteredUsers = usersWithRoles.sort(
-      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
-    );
+        role: roleById.get(user.id) ?? ("user" as Role),
+      }))
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
 
     if (search) {
-      const searchLower = search.toLowerCase();
-      filteredUsers = filteredUsers.filter(
-        (u) =>
-          u.email.toLowerCase().includes(searchLower) || u.role.toLowerCase().includes(searchLower),
+      const needle = search.toLowerCase();
+      rows = rows.filter(
+        (u) => u.email.toLowerCase().includes(needle) || u.role.toLowerCase().includes(needle),
       );
     }
 
-    const count = filteredUsers.length;
-    const adminsCount = filteredUsers.filter(
-      (u) => u.role === "admin" || u.role === "Admin",
-    ).length;
-
     const from = (page - 1) * limit;
-    const to = from + limit;
-
-    const paginatedUsers = filteredUsers.slice(from, to);
-
-    return { data: paginatedUsers, count, adminsCount };
+    return {
+      data: rows.slice(from, from + limit),
+      count: rows.length,
+      adminsCount: rows.filter((u) => u.role === "admin").length,
+    };
   }
 
-  async createUser(
-    supabaseAdmin: SupabaseClient<Database>,
-    email: string,
-    password: string,
-    role: string,
-  ) {
-    const { data, error: createError } = await supabaseAdmin.auth.admin.createUser({
+  async createUser(admin: Admin, email: string, password: string, role: Role) {
+    const { data, error } = await admin.auth.admin.createUser({
       email,
       password,
       email_confirm: true,
     });
-
-    if (createError) throw new Error(createError.message);
-
-    const newUserId = data.user.id;
-
-    const { error: roleError } = await supabaseAdmin
-      .from("user_roles")
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      .upsert({ user_id: newUserId, role: role as any });
-
-    if (roleError) {
-      await supabaseAdmin.auth.admin.deleteUser(newUserId);
-      throw new Error("Failed to assign role to user");
+    if (error) {
+      throw new UserFacingError(
+        /already/i.test(error.message)
+          ? "An account with this email already exists."
+          : "Failed to create the user.",
+      );
     }
 
-    return true;
-  }
-
-  async updateUserRole(supabaseAdmin: SupabaseClient<Database>, userId: string, role: string) {
-    const { error } = await supabaseAdmin
+    const { error: roleError } = await admin
       .from("user_roles")
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      .upsert({ user_id: userId, role: role as any });
-
-    if (error) throw new Error("Failed to update user role");
-    return true;
+      .upsert({ user_id: data.user.id, role });
+    if (roleError) {
+      await admin.auth.admin.deleteUser(data.user.id);
+      throw new UserFacingError("Failed to assign role to user.");
+    }
+    return data.user.id;
   }
 
-  async deleteUser(supabaseAdmin: SupabaseClient<Database>, userId: string) {
-    const { error } = await supabaseAdmin.auth.admin.deleteUser(userId);
-    if (error) throw new Error("Failed to delete user");
-    return true;
+  /** Blocks changes that would lock the acting admin, or every admin, out. */
+  private async assertAdminCanBeRemoved(admin: Admin, actorId: string, targetId: string) {
+    if (actorId === targetId) {
+      throw new UserFacingError("You cannot remove your own admin access or account.");
+    }
+    const { data, error } = await admin.from("user_roles").select("user_id").eq("role", "admin");
+    if (error) throw error;
+    const admins = data ?? [];
+    if (admins.length <= 1 && admins.some((a) => a.user_id === targetId)) {
+      throw new UserFacingError("The last administrator cannot be removed.");
+    }
+  }
+
+  async updateUserRole(admin: Admin, actorId: string, userId: string, role: Role) {
+    if (role !== "admin") await this.assertAdminCanBeRemoved(admin, actorId, userId);
+    const { error } = await admin.from("user_roles").upsert({ user_id: userId, role });
+    if (error) throw new UserFacingError("Failed to update user role.");
+  }
+
+  async deleteUser(admin: Admin, actorId: string, userId: string) {
+    await this.assertAdminCanBeRemoved(admin, actorId, userId);
+    const { error } = await admin.auth.admin.deleteUser(userId);
+    if (error) throw new UserFacingError("Failed to delete user.");
   }
 }
 

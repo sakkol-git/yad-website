@@ -17,6 +17,7 @@ DROP POLICY IF EXISTS "Public insert access for inquiries" ON public.inquiries;
 
 -- Event sign-ups come from signed-in users via signUpForEventAction: own row, pending only.
 DROP POLICY IF EXISTS "Public insert access for event_volunteers" ON public.event_volunteers;
+DROP POLICY IF EXISTS "Authenticated users sign themselves up" ON public.event_volunteers;
 CREATE POLICY "Authenticated users sign themselves up" ON public.event_volunteers
   FOR INSERT TO authenticated
   WITH CHECK (user_id = auth.uid() AND status::text = 'pending');

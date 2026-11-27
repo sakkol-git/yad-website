@@ -4,13 +4,17 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ProgressIndicator } from "@/features/Entities/donations/components/ProgressIndicator";
 import { Button } from "@/shared/components/ui/Button";
-import { GenericPaymentDetails } from "@/server/actions/payment.actions";
+import type { GenericPaymentDetails } from "@/server/services/payment-target.service";
 
 interface PaymentSelectorClientProps {
   paymentDetails: GenericPaymentDetails;
+  localPaymentEnabled: boolean;
 }
 
-export function PaymentSelectorClient({ paymentDetails }: PaymentSelectorClientProps) {
+export function PaymentSelectorClient({
+  paymentDetails,
+  localPaymentEnabled,
+}: PaymentSelectorClientProps) {
   const router = useRouter();
   const [selectedMethod, setSelectedMethod] = useState<"card" | "local">("card");
 
@@ -89,50 +93,52 @@ export function PaymentSelectorClient({ paymentDetails }: PaymentSelectorClientP
             </button>
 
             {/* Local Bank Transfer Option */}
-            <button
-              onClick={() => setSelectedMethod("local")}
-              className={`flex flex-col items-start text-left p-6 rounded-md border transition-colors duration-150 cursor-pointer ${
-                selectedMethod === "local"
-                  ? "border-primary bg-primary text-white"
-                  : "border-outline-variant/50 bg-transparent hover:border-primary hover:text-primary"
-              }`}
-            >
-              <div className="flex items-center gap-3 mb-3">
-                <span
-                  className={`material-symbols-outlined text-2xl ${selectedMethod === "local" ? "text-white" : "text-primary"}`}
-                >
-                  qr_code_scanner
-                </span>
-                <span
-                  className={`kicker-label ${selectedMethod === "local" ? "text-white" : "text-on-surface"}`}
-                >
-                  Bakong KHQR & Local Bank
-                </span>
-              </div>
-              <p
-                className={`text-sm font-light mb-4 flex-grow ${selectedMethod === "local" ? "text-white/80" : "text-on-surface-variant"}`}
+            {localPaymentEnabled && (
+              <button
+                onClick={() => setSelectedMethod("local")}
+                className={`flex flex-col items-start text-left p-6 rounded-md border transition-colors duration-150 cursor-pointer ${
+                  selectedMethod === "local"
+                    ? "border-primary bg-primary text-white"
+                    : "border-outline-variant/50 bg-transparent hover:border-primary hover:text-primary"
+                }`}
               >
-                Pay via Cambodian banks (ABA, Wing, ACLEDA, etc.) by scanning the KHQR code or
-                performing a bank transfer.
-              </p>
-              <div className="flex gap-2 mt-auto">
-                <span
-                  className={`text-[9px] uppercase tracking-widest font-bold px-2 py-1 rounded-md border ${selectedMethod === "local" ? "border-white/30 text-white" : "border-outline-variant/50 text-on-surface-variant"}`}
+                <div className="flex items-center gap-3 mb-3">
+                  <span
+                    className={`material-symbols-outlined text-2xl ${selectedMethod === "local" ? "text-white" : "text-primary"}`}
+                  >
+                    qr_code_scanner
+                  </span>
+                  <span
+                    className={`kicker-label ${selectedMethod === "local" ? "text-white" : "text-on-surface"}`}
+                  >
+                    Bakong KHQR & Local Bank
+                  </span>
+                </div>
+                <p
+                  className={`text-sm font-light mb-4 flex-grow ${selectedMethod === "local" ? "text-white/80" : "text-on-surface-variant"}`}
                 >
-                  KHQR
-                </span>
-                <span
-                  className={`text-[9px] uppercase tracking-widest font-bold px-2 py-1 rounded-md border ${selectedMethod === "local" ? "border-white/30 text-white" : "border-outline-variant/50 text-on-surface-variant"}`}
-                >
-                  ABA
-                </span>
-                <span
-                  className={`text-[9px] uppercase tracking-widest font-bold px-2 py-1 rounded-md border ${selectedMethod === "local" ? "border-white/30 text-white" : "border-outline-variant/50 text-on-surface-variant"}`}
-                >
-                  Bakong
-                </span>
-              </div>
-            </button>
+                  Pay via Cambodian banks (ABA, Wing, ACLEDA, etc.) by scanning the KHQR code or
+                  performing a bank transfer.
+                </p>
+                <div className="flex gap-2 mt-auto">
+                  <span
+                    className={`text-[9px] uppercase tracking-widest font-bold px-2 py-1 rounded-md border ${selectedMethod === "local" ? "border-white/30 text-white" : "border-outline-variant/50 text-on-surface-variant"}`}
+                  >
+                    KHQR
+                  </span>
+                  <span
+                    className={`text-[9px] uppercase tracking-widest font-bold px-2 py-1 rounded-md border ${selectedMethod === "local" ? "border-white/30 text-white" : "border-outline-variant/50 text-on-surface-variant"}`}
+                  >
+                    ABA
+                  </span>
+                  <span
+                    className={`text-[9px] uppercase tracking-widest font-bold px-2 py-1 rounded-md border ${selectedMethod === "local" ? "border-white/30 text-white" : "border-outline-variant/50 text-on-surface-variant"}`}
+                  >
+                    Bakong
+                  </span>
+                </div>
+              </button>
+            )}
           </div>
 
           {/* Action description panels */}
@@ -169,9 +175,8 @@ export function PaymentSelectorClient({ paymentDetails }: PaymentSelectorClientP
                 Proceed to Cambodian Local Payment
               </h3>
               <p className="text-sm font-light text-on-surface-variant max-w-md mx-auto leading-relaxed">
-                You will be presented with our official Bakong KHQR code and ABA bank account
-                details, and be able to input your bank transfer reference ID to verify your
-                payment.
+                You will be presented with our official local payment details, and be able to input
+                your bank transfer reference ID to verify your payment.
               </p>
               <div className="pt-4">
                 <Button
@@ -214,9 +219,7 @@ export function PaymentSelectorClient({ paymentDetails }: PaymentSelectorClientP
           </div>
 
           <div className="flex justify-between items-end mb-8 relative z-10 pt-6 border-t border-outline-variant/30">
-            <span className="kicker-label text-on-surface-variant mb-2">
-              Total Amount
-            </span>
+            <span className="kicker-label text-on-surface-variant mb-2">Total Amount</span>
             <span className="text-[3.5rem] font-light text-primary tracking-tighter leading-none">
               ${amount.toFixed(2)}
             </span>
@@ -226,9 +229,7 @@ export function PaymentSelectorClient({ paymentDetails }: PaymentSelectorClientP
             <div className="flex items-start gap-4">
               <span className="material-symbols-outlined text-xl text-primary">verified_user</span>
               <div>
-                <p className="kicker-label text-on-surface mb-1">
-                  Secure & Trusted
-                </p>
+                <p className="kicker-label text-on-surface mb-1">Secure & Trusted</p>
                 <p className="text-xs font-light text-on-surface-variant leading-relaxed">
                   We use state-of-the-art encryption to keep your transaction details fully secure.
                 </p>

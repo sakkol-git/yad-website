@@ -1,7 +1,5 @@
 "use server";
 
-"use server";
-
 import { createSafeAction } from "@/shared/lib/safe-action";
 import { usersService } from "../services/users.service";
 import { z } from "zod";
@@ -44,7 +42,7 @@ export const getDashboardMetrics = createSafeAction(
 
     const { data: recentDonations } = await supabase
       .from("donations")
-      .select("id, amount, method, created_at, first_name, last_name, status")
+      .select("id, amount, method, created_at, donor_name, status")
       .order("created_at", { ascending: false })
       .limit(3);
 

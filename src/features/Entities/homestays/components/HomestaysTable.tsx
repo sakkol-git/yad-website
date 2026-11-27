@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { RoomFormButton } from "./RoomFormButton";
 
 export interface Room {
   id: string;
@@ -15,10 +17,28 @@ interface HomestaysTableProps {
   page: number;
   search?: string;
   statusRaw?: string;
+  canManage?: boolean;
 }
 
-export function HomestaysTable({ rooms, count, page, search, statusRaw }: HomestaysTableProps) {
+export function HomestaysTable({
+  rooms,
+  count,
+  page,
+  search,
+  statusRaw,
+  canManage,
+}: HomestaysTableProps) {
   const totalPages = count ? Math.ceil(count / 10) : 1;
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const setFilter = (key: "search" | "status", value: string) => {
+    const params = new URLSearchParams(searchParams);
+    if (value) params.set(key, value);
+    else params.delete(key);
+    params.delete("page");
+    router.push(`?${params.toString()}`);
+  };
 
   return (
     <div className="bg-surface-container-lowest rounded-md shadow-sm border border-surface-variant/30 overflow-hidden">
@@ -31,18 +51,24 @@ export function HomestaysTable({ rooms, count, page, search, statusRaw }: Homest
             <input
               className="w-full pl-9 pr-3 py-2 bg-surface-container rounded-md border-none focus:ring-2 focus:ring-secondary text-sm placeholder-on-surface-variant/70"
               placeholder="Search rooms..."
-              type="text"
+              type="search"
+              aria-label="Search rooms (press Enter)"
               defaultValue={search}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") setFilter("search", e.currentTarget.value);
+              }}
             />
           </div>
           <select
             className="py-2 pl-3 pr-8 bg-surface-container rounded-md border-none focus:ring-2 focus:ring-secondary text-sm text-on-surface-variant cursor-pointer"
+            aria-label="Room status"
             defaultValue={statusRaw || ""}
+            onChange={(e) => setFilter("status", e.target.value)}
           >
             <option value="">All Statuses</option>
-            <option value="available">Available</option>
-            <option value="occupied">Occupied</option>
-            <option value="maintenance">Maintenance</option>
+            <option value="Available">Available</option>
+            <option value="Occupied">Occupied</option>
+            <option value="Maintenance">Maintenance</option>
           </select>
         </div>
       </div>
@@ -82,9 +108,7 @@ export function HomestaysTable({ rooms, count, page, search, statusRaw }: Homest
                     </span>
                   </td>
                   <td className="p-3 pr-6 text-right">
-                    <button className="text-on-surface-variant hover:text-secondary transition-colors p-1 opacity-0 group-hover:opacity-100 focus:opacity-100">
-                      <span className="material-symbols-outlined text-sm">more_vert</span>
-                    </button>
+                    {canManage && <RoomFormButton room={room} />}
                   </td>
                 </tr>
               ))

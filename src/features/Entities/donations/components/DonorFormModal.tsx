@@ -130,7 +130,7 @@ export function DonorFormModal({ isOpen, onClose, mode, initialData }: DonorForm
                 className="w-full px-4 py-3 bg-surface-container-lowest border border-outline-variant rounded-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-[opacity,transform] appearance-none cursor-pointer"
               >
                 <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
+                <option value="Archived">Archived</option>
               </select>
             </div>
 

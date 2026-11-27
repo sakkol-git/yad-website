@@ -1,12 +1,14 @@
 import { createClient } from "@/shared/lib/supabase/server";
 import { Suspense } from "react";
 import { BookingsRepository } from "@/server/repositories/bookings";
+import { getCurrentRole } from "@/server/permissions";
+import { BOOKING_STATUSES } from "@/server/validators/booking.schema";
+import { matchOption, parsePage } from "@/lib/query";
 import { BookingsTable, Booking } from "@/features/Entities/bookings/components/BookingsTable";
 import { AdminPageLayout } from "@/shared/components/admin/layout/AdminPageLayout";
 import { AdminPageHeader } from "@/shared/components/admin/layout/AdminPageHeader";
 import { StatCard } from "@/shared/components/admin/data/StatCard";
 import { StatsGrid } from "@/shared/components/admin/data/StatsGrid";
-import { Button } from "@/shared/components/ui/Button";
 
 export default async function BookingsPage({
   searchParams,
@@ -16,18 +18,13 @@ export default async function BookingsPage({
   const supabase = await createClient();
   const repo = new BookingsRepository();
 
+  const role = await getCurrentRole(supabase);
+
   const params = await searchParams;
-  const page = typeof params.page === "string" ? parseInt(params.page) : 1;
+  const page = parsePage(params.page);
   const search = typeof params.search === "string" ? params.search : undefined;
-
-  const statusRaw = typeof params.status === "string" ? params.status : undefined;
-  const status = statusRaw ? statusRaw.charAt(0).toUpperCase() + statusRaw.slice(1) : undefined;
-
-  const paymentStatusRaw =
-    typeof params.paymentStatus === "string" ? params.paymentStatus : undefined;
-  const paymentStatus = paymentStatusRaw
-    ? paymentStatusRaw.charAt(0).toUpperCase() + paymentStatusRaw.slice(1)
-    : undefined;
+  const status = matchOption(params.status, BOOKING_STATUSES);
+  const paymentStatus = matchOption(params.paymentStatus, ["Pending", "Paid", "Refunded"] as const);
 
   const { data: bookings, count } = await repo.getPaginated(
     supabase,
@@ -37,6 +34,12 @@ export default async function BookingsPage({
     status,
     paymentStatus,
   );
+
+  const { data: rooms } = await supabase
+    .from("rooms")
+    .select("id, name, capacity")
+    .neq("status", "Maintenance")
+    .order("name");
 
   const { data: allBookings } = await supabase
     .from("bookings")
@@ -65,19 +68,11 @@ export default async function BookingsPage({
     });
   }
 
-  const headerActions = (
-    <Button variant="default" className="flex items-center gap-2 shadow-sm">
-      <span className="material-symbols-outlined text-xl">add</span>
-      New Inquiry
-    </Button>
-  );
-
   return (
     <AdminPageLayout>
       <AdminPageHeader
         title="Booking Workflow"
         description="Manage reservations and track the guest lifecycle."
-        actions={headerActions}
       />
 
       <StatsGrid>
@@ -123,8 +118,10 @@ export default async function BookingsPage({
           count={count}
           page={page}
           search={search}
-          statusRaw={statusRaw}
-          paymentStatusRaw={paymentStatusRaw}
+          statusRaw={status}
+          paymentStatusRaw={paymentStatus}
+          rooms={rooms ?? []}
+          canManage={role === "admin"}
         />
       </Suspense>
     </AdminPageLayout>

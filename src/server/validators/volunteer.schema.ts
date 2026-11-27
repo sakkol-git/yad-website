@@ -1,8 +1,9 @@
 import { z } from "zod";
+import { paginationShape } from "./pagination.schema";
 
 export const getVolunteersSchema = z.object({
-  page: z.number().int().positive().default(1),
-  limit: z.number().int().positive().default(10),
+  page: paginationShape.page,
+  limit: paginationShape.limit,
 });
 
 export const updateVolunteerStatusSchema = z.object({

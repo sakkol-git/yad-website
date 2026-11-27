@@ -25,7 +25,7 @@ export const submitQuickFormAction = createSafeAction(
       email: email,
       interest: interest,
       message: message || "",
-      status: "pending",
+      status: "Pending",
     });
 
     if (error) {
