@@ -141,6 +141,7 @@ export default function DonateFlowPage() {
                 </Button>
               ))}
             </div>
+            <p id="amount-help" className="mb-2 text-sm text-on-surface-variant">Enter an amount from $1 to $100,000 USD.</p>
             <div className="mb-8 relative">
               <label htmlFor="customAmount" className="sr-only">
                 Custom Amount
@@ -154,6 +155,10 @@ export default function DonateFlowPage() {
                 placeholder="Custom Amount"
                 type="number"
                 min="1"
+                max="100000"
+                step="0.01"
+                required
+                aria-describedby="amount-help"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value ? Number(e.target.value) : "")}
               />
