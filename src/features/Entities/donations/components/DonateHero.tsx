@@ -7,7 +7,7 @@ import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "@/shared/lib/animations/gsap-config";
 import { useReducedMotion } from "@/shared/lib/animations/use-reduced-motion";
-import heroImg from "../../../../../public/assets/images/yad-4.png";
+import heroImg from "../../../../../public/assets/images/donation-classroom.webp";
 
 export function DonateHero() {
   const reduced = useReducedMotion();
@@ -120,7 +120,7 @@ export function DonateHero() {
                 placeholder="blur"
                 className="object-cover object-center hover:scale-105 transition-transform duration-700 ease-out"
                 priority
-                sizes="(max-width: 1024px) 100vw, 60vw"
+                sizes="(max-width: 1023px) 100vw, (max-width: 1280px) 58vw, 710px"
               />
             </RevealOnScroll>
           </div>

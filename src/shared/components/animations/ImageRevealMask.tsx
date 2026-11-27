@@ -41,16 +41,8 @@ export function ImageRevealMask({
     { scope: ref, dependencies: [reduced] },
   );
 
-  const initialStyle = reduced
-    ? { overflow: "hidden" }
-    : {
-        overflow: "hidden",
-        clipPath: "inset(100% 0% 0% 0%)",
-        willChange: "clip-path",
-      };
-
   return (
-    <div ref={ref} className={className} style={initialStyle as React.CSSProperties}>
+    <div ref={ref} className={className} style={{ overflow: "hidden" }}>
       {children}
     </div>
   );
