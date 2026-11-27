@@ -204,8 +204,8 @@ export default function Footer({ variant = "full" }: FooterProps) {
             <span className="hidden md:inline text-outline-variant">•</span>
             <p className="text-xs font-medium text-on-surface-variant">{REGISTERED_TEXT}</p>
           </div>
-          <div className="flex items-center gap-8">
-            {FOOTER_LINKS.slice(0, 2).map((link) => (
+          <div className="flex flex-wrap justify-center items-center gap-x-6 gap-y-3">
+            {FOOTER_LINKS.map((link) => (
               <Link
                 key={link.label}
                 href={link.href}
