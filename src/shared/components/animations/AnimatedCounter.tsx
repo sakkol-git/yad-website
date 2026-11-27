@@ -25,11 +25,13 @@ export function AnimatedCounter({
   const ref = useRef<HTMLSpanElement>(null);
   const reduced = useReducedMotion();
 
+  const finalText = `${prefix}${value.toLocaleString(undefined, { maximumFractionDigits: decimals })}${suffix}`;
+
   useGSAP(
     () => {
       if (!ref.current) return;
       if (reduced) {
-        ref.current.textContent = `${prefix}${value.toLocaleString()}${suffix}`;
+        ref.current.textContent = finalText;
         return;
       }
       const obj = { val: 0 };
@@ -52,12 +54,13 @@ export function AnimatedCounter({
         },
       });
     },
-    { scope: ref, dependencies: [reduced, value, duration, prefix, suffix, decimals] },
+    { scope: ref, dependencies: [reduced, value, duration, prefix, suffix, decimals, finalText] },
   );
 
   return (
-    <span ref={ref} className={className}>
-      {prefix}0{suffix}
+    <span className={className}>
+      <span className="sr-only">{finalText}</span>
+      <span ref={ref} aria-hidden="true">{finalText}</span>
     </span>
   );
 }

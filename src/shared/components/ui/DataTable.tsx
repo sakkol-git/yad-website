@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useId, useRef } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./Table";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -57,8 +57,11 @@ export function DataTable<T>({
 
   const [showColumnToggle, setShowColumnToggle] = useState(false);
 
+  const choicesId = useId();
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
   const toggleColumn = (id: string) => {
-    setVisibleColumns((prev) => ({ ...prev, [id]: !prev[id] }));
+    setVisibleColumns((prev) => ({ ...prev, [id]: prev[id] === false }));
   };
 
   const activeColumns = colsWithId.filter((col, index) => index === 0 || visibleColumns[col.id] !== false);
@@ -66,8 +69,17 @@ export function DataTable<T>({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex justify-end">
-        <div className="relative">
+        <div className="relative" onKeyDown={(event) => {
+          if (showColumnToggle && event.key === "Escape") {
+            event.stopPropagation();
+            setShowColumnToggle(false);
+            toggleRef.current?.focus();
+          }
+        }}>
           <button
+            ref={toggleRef}
+            aria-controls={showColumnToggle ? choicesId : undefined}
+            aria-expanded={showColumnToggle}
             onClick={() => setShowColumnToggle(!showColumnToggle)}
             className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-on-surface border border-outline-variant/50 rounded-md bg-surface-container-lowest hover:bg-surface-container transition-colors shadow-sm"
           >
@@ -76,7 +88,7 @@ export function DataTable<T>({
           </button>
 
           {showColumnToggle && (
-            <div className="absolute right-0 top-full mt-2 w-48 bg-surface-container-lowest border border-outline-variant/30 rounded-md shadow-lg z-10 p-2 animate-in fade-in zoom-in-95">
+            <div id={choicesId} className="absolute right-0 top-full mt-2 w-48 bg-surface-container-lowest border border-outline-variant/30 rounded-md shadow-lg z-10 p-2 animate-in fade-in zoom-in-95">
               <div className="text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-2 px-2">
                 Toggle Columns
               </div>
@@ -89,7 +101,7 @@ export function DataTable<T>({
                   >
                     <input
                       type="checkbox"
-                      checked={visibleColumns[col.id]}
+                      checked={visibleColumns[col.id] !== false}
                       onChange={() => toggleColumn(col.id)}
                       className="rounded-md border-outline-variant text-primary focus:ring-primary"
                     />
