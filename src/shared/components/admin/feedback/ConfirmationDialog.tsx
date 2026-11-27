@@ -33,7 +33,7 @@ export function ConfirmationDialog({
   isLoading = false,
 }: ConfirmationDialogProps) {
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && !isLoading && onClose()}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle className={isDestructive ? "text-error" : ""}>{title}</DialogTitle>

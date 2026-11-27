@@ -1,17 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "./Button";
 import { FormInput } from "./FormInput";
 
 export function NewsletterSignup() {
+  const submitting = useRef(false);
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email) return;
+    if (!email || submitting.current) return;
+    submitting.current = true;
 
     setStatus("loading");
     setMessage("");
@@ -36,6 +38,8 @@ export function NewsletterSignup() {
     } catch (err: any) {
       setStatus("error");
       setMessage(err.message || "Something went wrong. Please try again.");
+    } finally {
+      submitting.current = false;
     }
   };
 
@@ -66,7 +70,7 @@ export function NewsletterSignup() {
             {status === "success" ? (
               <div className="bg-success/10 border border-success/20 text-success p-6 rounded-md flex flex-col items-center justify-center text-center gap-3">
                 <span className="material-symbols-outlined text-3xl">check_circle</span>
-                <p className="font-medium text-sm">{message}</p>
+                <p role="status" className="font-medium text-sm">{message}</p>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3">
@@ -130,7 +134,7 @@ export function NewsletterSignup() {
               {status === "error" && (
                 <span className="material-symbols-outlined text-base">error</span>
               )}
-              {message || "Placeholder error"}
+              {status === "error" ? message : ""}
             </p>
           </div>
         </div>
