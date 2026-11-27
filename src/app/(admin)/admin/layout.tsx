@@ -29,5 +29,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     redirect("/portal/dashboard");
   }
 
-  return <AdminLayoutClient>{children}</AdminLayoutClient>;
+  return (
+    <AdminLayoutClient accessLabel={roleData.role === "admin" ? "Administrator" : "Manager"}>
+      {children}
+    </AdminLayoutClient>
+  );
 }

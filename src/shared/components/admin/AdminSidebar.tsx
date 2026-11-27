@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+import { useFocusTrap } from "@/shared/hooks/useFocusTrap";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/shared/lib/supabase/client";
@@ -38,13 +40,30 @@ const navGroups = [
 ];
 
 interface AdminSidebarProps {
+  accessLabel: string;
   isOpen?: boolean;
   onClose?: () => void;
 }
 
-export function AdminSidebar({ isOpen = false, onClose }: AdminSidebarProps) {
+export function AdminSidebar({ accessLabel, isOpen = false, onClose }: AdminSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const sidebarRef = useRef<HTMLElement>(null);
+  useFocusTrap(sidebarRef, isOpen);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose?.();
+    };
+    document.addEventListener("keydown", dismiss);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", dismiss);
+    };
+  }, [isOpen, onClose]);
 
   const handleLogout = async () => {
     const supabase = createClient();
@@ -65,7 +84,12 @@ export function AdminSidebar({ isOpen = false, onClose }: AdminSidebarProps) {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 w-72 bg-surface-container-lowest border-r border-outline-variant/30 flex flex-col shadow-sm z-30 transition-transform duration-300 ease-in-out ${
+        ref={sidebarRef}
+        id="staff-navigation"
+        role={isOpen ? "dialog" : undefined}
+        aria-modal={isOpen || undefined}
+        aria-label="Staff navigation"
+        className={`fixed inset-y-0 left-0 w-72 max-w-[calc(100%-2rem)] bg-surface-container-lowest border-r border-outline-variant/30 flex flex-col shadow-sm z-30 transition-transform duration-300 ease-in-out motion-reduce:transition-none ${
           isOpen ? "translate-x-0" : "invisible -translate-x-full lg:visible lg:translate-x-0"
         }`}
       >
@@ -115,6 +139,7 @@ export function AdminSidebar({ isOpen = false, onClose }: AdminSidebarProps) {
                         }`}
                       >
                         <span
+                          aria-hidden="true"
                           className={`material-symbols-outlined text-[22px] transition-transform duration-200 ${
                             isActive ? "icon-fill scale-110" : "group-hover:scale-110"
                           }`}
@@ -136,11 +161,11 @@ export function AdminSidebar({ isOpen = false, onClose }: AdminSidebarProps) {
           <div className="group flex items-center justify-between gap-3 px-3 py-2 bg-transparent hover:bg-surface-container-low rounded-md border border-transparent hover:border-outline-variant/30 transition-colors duration-150 cursor-pointer">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-sm shadow-inner">
-                AD
+                {accessLabel.slice(0, 2).toUpperCase()}
               </div>
               <div className="flex flex-col">
                 <p className="text-sm font-bold text-on-surface group-hover:text-primary transition-colors">
-                  Administrator
+                  {accessLabel}
                 </p>
                 <p className="text-xs text-outline group-hover:text-on-surface-variant transition-colors">
                   System Access
@@ -150,7 +175,7 @@ export function AdminSidebar({ isOpen = false, onClose }: AdminSidebarProps) {
 
             <button
               onClick={handleLogout}
-              className="opacity-0 group-hover:opacity-100 text-on-surface-variant hover:text-error transition-colors duration-200 ease-in-out p-1.5 rounded-full hover:bg-error/10 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error"
+              className="text-on-surface-variant hover:text-error transition-colors duration-200 ease-in-out p-1.5 rounded-full hover:bg-error/10 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error"
               aria-label="Log out"
               title="Log out"
             >
