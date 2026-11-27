@@ -70,7 +70,9 @@ export function BookingsTable({
     {
       id: "guest",
       header: "Guest",
-      cell: (row) => <p className="font-bold text-sm text-on-surface">{row.guest_name}</p>,
+      cell: (row) => (
+        <p className="font-bold text-sm text-on-surface break-words">{row.guest_name}</p>
+      ),
     },
     {
       id: "room",
@@ -128,27 +130,13 @@ export function BookingsTable({
         );
       },
     },
-    {
-      id: "actions",
-      header: <div className="text-right">Actions</div>,
-      enableHiding: false,
-      cell: (row) => (
-        <div className="flex justify-end items-center gap-2">
-          <button
-            className="p-2 text-on-surface-variant hover:text-secondary transition-colors flex items-center justify-center rounded-full hover:bg-secondary/10"
-            title="More options"
-          >
-            <span className="material-symbols-outlined text-lg">more_vert</span>
-          </button>
-        </div>
-      ),
-    },
   ];
 
   const additionalFilters = (
     <div className="flex gap-3">
       <select
         className="py-2.5 pl-3 pr-8 bg-surface-container rounded-md border border-outline-variant/30 focus:ring-2 focus:ring-primary text-sm text-on-surface-variant cursor-pointer appearance-none shadow-sm"
+        aria-label="Booking status"
         value={statusRaw || ""}
         onChange={handleStatusFilterChange}
       >
@@ -165,6 +153,7 @@ export function BookingsTable({
       </select>
       <select
         className="py-2.5 pl-3 pr-8 bg-surface-container rounded-md border border-outline-variant/30 focus:ring-2 focus:ring-primary text-sm text-on-surface-variant cursor-pointer appearance-none shadow-sm"
+        aria-label="Payment status"
         value={paymentStatusRaw || ""}
         onChange={handlePaymentFilterChange}
       >
