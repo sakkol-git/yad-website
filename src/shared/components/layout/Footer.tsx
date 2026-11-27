@@ -29,7 +29,7 @@ export default function Footer({ variant = "full" }: FooterProps) {
             Terms
           </Link>
           <Link
-            href="/get-involved"
+            href="/contact"
             className="hover:text-primary hover:underline underline-offset-4 transition-colors duration-150"
           >
             Contact

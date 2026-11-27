@@ -7,15 +7,15 @@ export const NAV_LINKS: NavLink[] = [
     label: "About Us",
     subLinks: [
       { href: "/about", label: "Our Story" },
-      { href: "/about/governance", label: "Leadership & Governance " },
+      { href: "/about/governance", label: "Leadership & Governance" },
       { href: "/about/team/resident", label: "Residents" },
       { href: "/about/team/alumni", label: "Alumni" },
-      { href: "/about/financials", label: "Financial Transparency " },
+      { href: "/about/financials", label: "Financial Transparency" },
     ],
   },
   {
     href: "/partner",
-    label: "Partner & Donors",
+    label: "Partners & Donors",
     subLinks: [
       { href: "/partner", label: "Partners" },
       { href: "/donors", label: "Donors" },
@@ -44,8 +44,9 @@ export const NAV_LINKS: NavLink[] = [
     href: "/get-involved",
     label: "Get Involved",
     subLinks: [
-      { href: "/get-involved", label: "Volunteer" },
-      { href: "/donate/flow", label: "Donate" },
+      { href: "/get-involved", label: "Ways to Help" },
+      { href: "/get-involved/volunteer", label: "Volunteer" },
+      { href: "/donate", label: "Donate" },
       { href: "/partner", label: "Partner With Us" },
       { href: "/contact", label: "Contact Us" },
     ],
@@ -55,7 +56,7 @@ export const NAV_LINKS: NavLink[] = [
 export const FOOTER_LINKS: FooterLink[] = [
   { href: "/privacy", label: "Privacy Policy" },
   { href: "/terms", label: "Terms of Service" },
-  { href: "/impact", label: "Impact Report" },
+  { href: "/report", label: "Annual Reports" },
   { href: "/contact", label: "Contact Us" },
 ];
 

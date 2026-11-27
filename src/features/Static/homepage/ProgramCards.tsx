@@ -60,13 +60,6 @@ export function ProgramCards() {
                 {/* Text Content */}
                 <div className="lg:col-span-5 flex flex-col">
                   <RevealOnScroll delay={0.2}>
-                    <div className="flex items-baseline gap-4 mb-6">
-                      <span className="text-3xl text-outline-variant/50 font-light">
-                        {program.index}
-                      </span>
-                      <div className="h-px bg-outline-variant/30 flex-1" />
-                    </div>
-
                     <h3 className="text-3xl md:text-4xl font-light text-on-surface mb-6 tracking-tight">
                       {program.title}
                     </h3>
@@ -77,10 +70,13 @@ export function ProgramCards() {
 
                     <Link
                       href={program.href}
-                      className="inline-flex items-center gap-3 text-primary kicker-label hover:text-secondary transition-colors group w-fit"
+                      className="inline-flex items-center min-h-11 gap-3 text-primary font-medium hover:underline transition-colors group w-fit"
                     >
-                      Read Full Overview
-                      <span className="material-symbols-outlined text-lg group-hover:translate-x-1 transition-transform">
+                      Explore {program.title}
+                      <span
+                        aria-hidden="true"
+                        className="material-symbols-outlined text-lg group-hover:translate-x-1 transition-transform"
+                      >
                         arrow_right_alt
                       </span>
                     </Link>
