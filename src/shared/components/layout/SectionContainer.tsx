@@ -20,7 +20,7 @@ export function SectionContainer({
     <Component
       id={id}
       className={cn(
-        "w-full max-w-container-max mx-auto px-4 md:px-6 lg:px-8",
+        "w-full max-w-container-max mx-auto px-gutter",
         padY && "py-12 md:py-16 lg:py-24",
         className,
       )}
