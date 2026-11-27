@@ -72,7 +72,7 @@ export default function Home() {
   };
 
   return (
-    <main id="main-content">
+    <main>
       <OrganizationSchema />
       <WebSiteSchema />
       <script

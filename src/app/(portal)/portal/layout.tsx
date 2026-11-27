@@ -12,7 +12,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
       <PortalHeader />
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-container-max w-full mx-auto px-margin-mobile md:px-margin-desktop py-8">
+      <main id="main-content" tabIndex={-1} className="flex-1 max-w-container-max w-full mx-auto px-margin-mobile md:px-margin-desktop py-8">
         {children}
       </main>
     </div>

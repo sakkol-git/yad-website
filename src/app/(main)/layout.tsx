@@ -10,9 +10,9 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
       <div className="flex flex-col min-h-screen">
         <ScrollTriggerRefresh />
         <Navbar />
-        <main id="main-content" className="flex-grow">
+        <div id="main-content" tabIndex={-1} className="flex-grow">
           <PageTransition>{children}</PageTransition>
-        </main>
+        </div>
         <Footer />
       </div>
     </LenisProvider>
