@@ -55,11 +55,11 @@ export function TextReveal({ text, className, as: Tag = "h2", delay = 0 }: TextR
   const Comp = Tag as any;
   return (
     <Comp ref={ref} className={className}>
+      <span className="sr-only">{text}</span>
       {words.map((word, i) => (
-        <span key={i} className="inline-block overflow-hidden pb-[0.08em] mr-[0.25em]">
+        <span aria-hidden="true" key={i} className="inline-block overflow-hidden pb-[0.08em] mr-[0.25em]">
           <span
             className="word-inner inline-block"
-            style={reduced ? {} : { opacity: 0, willChange: "opacity, transform" }}
           >
             {word}
           </span>

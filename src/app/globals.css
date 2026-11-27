@@ -78,6 +78,7 @@
   --spacing-section-gap: clamp(64px, 8vw, 120px);
   --spacing-margin-desktop: clamp(32px, 5vw, 64px);
 
+  --radius-control: 6px;
   --radius-DEFAULT: 0px;
   --radius-lg: 0px;
   --radius-xl: 0px;
@@ -289,4 +290,11 @@ html {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.2em;
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
 }

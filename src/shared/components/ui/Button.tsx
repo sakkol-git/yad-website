@@ -33,10 +33,10 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     };
 
     const sizeClasses = {
-      default: "h-12 px-8 kicker-label rounded-sm",
-      sm: "h-10 px-6 kicker-label rounded-sm",
-      lg: "h-14 px-10 kicker-label rounded-sm",
-      icon: "h-12 w-12 rounded-sm flex items-center justify-center",
+      default: "h-12 px-8 kicker-label rounded-control",
+      sm: "h-10 px-6 kicker-label rounded-control",
+      lg: "h-14 px-10 kicker-label rounded-control",
+      icon: "h-12 w-12 rounded-control flex items-center justify-center",
     };
 
     const baseClasses =
