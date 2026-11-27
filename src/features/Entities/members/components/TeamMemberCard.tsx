@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { SafeImage } from "@/shared/components/ui/SafeImage";
 import Link from "next/link";
 import { cn } from "@/shared/lib/utils";
 import { ImageRevealMask } from "@/shared/components/animations/ImageRevealMask";
@@ -17,7 +17,13 @@ export function TeamMemberCard({
       {/* Image Block */}
       <div className="relative w-full aspect-[4/5] overflow-hidden mb-5">
         <ImageRevealMask className="w-full h-full">
-          <Image
+          <SafeImage
+            fallbackInitials={name
+              .trim()
+              .split(/\s+/)
+              .slice(0, 2)
+              .map((part) => part[0])
+              .join("")}
             alt={`Portrait of ${name}`}
             src={image}
             fill

@@ -27,13 +27,14 @@ export function ProvinceStatsPanel({ nodes, activeNodeId, onSelectNode }: Provin
 
       {/* Province Cards — scrollable list */}
       <div className="flex-1 overflow-y-auto space-y-2 pr-1 -mr-1 lg:max-h-[400px]">
-        {nodes
+        {[...nodes]
           .sort((a, b) => b.studentsReached - a.studentsReached)
           .map((node) => {
             const isActive = activeNodeId === node.id;
             return (
               <button
                 key={node.id}
+                aria-pressed={isActive}
                 onClick={() => onSelectNode(node)}
                 className={`w-full text-left p-4 rounded-xl border transition-all duration-300 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                   isActive
