@@ -1,4 +1,5 @@
-import { Metadata } from "next";
+import { SectionContainer } from "@/shared/components/layout/SectionContainer";
+import type { Metadata } from "next";
 import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
 import { TextReveal } from "@/shared/components/animations/TextReveal";
 export const metadata: Metadata = {
@@ -10,10 +11,10 @@ export const metadata: Metadata = {
 export default function TermsOfServicePage() {
   return (
     <main className="bg-surface pb-section-gap">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-container-max">
+      <SectionContainer as="div" padY={false}>
         {/* Editorial Page Header */}
         <div className="pt-32 pb-16 lg:pt-40 lg:pb-20 border-b border-outline-variant/30 mb-16 md:mb-24">
-          <RevealOnScroll className="max-w-4xl">
+          <RevealOnScroll className="mx-auto max-w-[68ch]">
             <div className="flex items-center gap-4 mb-6">
               <div className="w-6 h-[1px] bg-primary" />
               <span className="kicker-label text-primary">Legal</span>
@@ -21,7 +22,7 @@ export default function TermsOfServicePage() {
             <TextReveal
               as="h1"
               text="Terms of Service."
-              className="text-[3.5rem] md:text-[4.5rem] lg:text-[5.5rem] text-on-surface tracking-tighter leading-[1.0] mb-8"
+              className="text-display-lg text-on-surface mb-6"
             />
             <p className="text-lg md:text-xl text-on-surface-variant font-light leading-relaxed max-w-2xl">
               Effective Date:{" "}
@@ -30,7 +31,7 @@ export default function TermsOfServicePage() {
           </RevealOnScroll>
         </div>
 
-        <div className="max-w-3xl mx-auto">
+        <div className="mx-auto max-w-[68ch]">
           <RevealOnScroll>
             <div className="space-y-16">
               <section>
@@ -93,7 +94,7 @@ export default function TermsOfServicePage() {
             </div>
           </RevealOnScroll>
         </div>
-      </div>
+      </SectionContainer>
     </main>
   );
 }

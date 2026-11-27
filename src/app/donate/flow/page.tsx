@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Check } from "lucide-react";
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/shared/components/ui/Button";
@@ -85,7 +86,7 @@ export default function DonateFlowPage() {
             <h2 className="text-2xl font-light text-on-surface tracking-tight mb-8 border-b border-outline-variant/30 pb-4">
               Select Amount
             </h2>
-            <div className="grid grid-cols-3 gap-4 mb-6">
+            <div className="mb-6 grid grid-cols-3 gap-2 sm:gap-4">
               {predefinedAmounts.map((preset) => (
                 <Button
                   key={preset}
@@ -93,14 +94,10 @@ export default function DonateFlowPage() {
                   type="button"
                   variant={amount === preset ? "primary" : "outline"}
                   onClick={() => setAmount(preset)}
-                  size="lg"
-                  className={
-                    amount === preset
-                      ? "rounded-md bg-primary text-white ring-1 ring-primary border-transparent text-lg hover:bg-primary/90 hover:text-white transition-colors"
-                      : "rounded-md border border-outline-variant/50 bg-transparent hover:border-primary hover:text-primary text-on-surface text-lg transition-colors"
-                  }
+                  className="min-w-0 gap-1 px-1 text-sm sm:text-base"
                 >
-                  ${preset}
+                  {amount === preset && <Check aria-hidden="true" className="size-4 shrink-0" />}$
+                  {preset}
                 </Button>
               ))}
             </div>
