@@ -14,7 +14,10 @@ interface MemberProfileProps {
 
 export function MemberProfile({ member }: MemberProfileProps) {
   const { profile } = member;
-  const [storyLang, setStoryLang] = useState<"en" | "km">("en");
+  const [preferredLang, setStoryLang] = useState<"en" | "km">("en");
+
+  const storyLang = profile?.biography && profile?.khmerBiography
+    ? preferredLang : profile?.khmerBiography ? "km" : "en";
 
   return (
     <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop w-full flex flex-col gap-16 md:gap-20 py-12">
@@ -141,6 +144,9 @@ export function MemberProfile({ member }: MemberProfileProps) {
             <h2 className="text-3xl font-light text-on-surface tracking-tight">My Story</h2>
             <div className="flex items-center gap-2 bg-surface-container-lowest border border-outline-variant/30 p-1 rounded-md">
               <button
+                lang="en"
+                disabled={!profile.biography}
+                aria-pressed={storyLang === "en"}
                 onClick={() => setStoryLang("en")}
                 className={`px-4 py-1.5 text-xs font-bold tracking-widest uppercase rounded-md transition-colors ${
                   storyLang === "en"
@@ -151,6 +157,9 @@ export function MemberProfile({ member }: MemberProfileProps) {
                 English
               </button>
               <button
+                lang="km"
+                disabled={!profile.khmerBiography}
+                aria-pressed={storyLang === "km"}
                 onClick={() => setStoryLang("km")}
                 className={`px-4 py-1.5 text-xs font-bold tracking-widest uppercase rounded-md transition-colors ${
                   storyLang === "km"
@@ -163,7 +172,8 @@ export function MemberProfile({ member }: MemberProfileProps) {
             </div>
           </div>
           <div
-            className={`text-sm font-light text-on-surface-variant max-w-4xl whitespace-pre-wrap leading-relaxed ${
+            lang={storyLang}
+            className={`text-base font-light text-on-surface-variant max-w-[68ch] whitespace-pre-wrap leading-relaxed ${
               storyLang === "km" ? "text-base leading-loose" : ""
             }`}
             style={{

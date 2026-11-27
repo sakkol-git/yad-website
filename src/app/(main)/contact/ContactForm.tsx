@@ -62,13 +62,15 @@ export function ContactForm() {
           <FormInput
             id="firstName"
             {...register("firstName")}
+          aria-invalid={!!errors.firstName}
+          aria-describedby={errors.firstName ? "firstName-error" : undefined}
             required
             aria-required="true"
             placeholder="John"
             className="border-outline-variant/50 focus:border-primary focus:ring-1 focus:ring-primary h-12"
           />
           {errors.firstName && (
-            <span className="text-error text-xs">{errors.firstName.message}</span>
+            <span role="alert" id="firstName-error" className="text-error text-xs">{errors.firstName.message}</span>
           )}
         </div>
         <div className="flex flex-col gap-2">
@@ -81,12 +83,14 @@ export function ContactForm() {
           <FormInput
             id="lastName"
             {...register("lastName")}
+          aria-invalid={!!errors.lastName}
+          aria-describedby={errors.lastName ? "lastName-error" : undefined}
             required
             aria-required="true"
             placeholder="Doe"
             className="border-outline-variant/50 focus:border-primary focus:ring-1 focus:ring-primary h-12"
           />
-          {errors.lastName && <span className="text-error text-xs">{errors.lastName.message}</span>}
+          {errors.lastName && <span role="alert" id="lastName-error" className="text-error text-xs">{errors.lastName.message}</span>}
         </div>
       </div>
 
@@ -101,12 +105,14 @@ export function ContactForm() {
           type="email"
           id="email"
           {...register("email")}
+          aria-invalid={!!errors.email}
+          aria-describedby={errors.email ? "email-error" : undefined}
           required
           aria-required="true"
           placeholder="john@example.com"
           className="border-outline-variant/50 focus:border-primary focus:ring-1 focus:ring-primary h-12"
         />
-        {errors.email && <span className="text-error text-xs">{errors.email.message}</span>}
+        {errors.email && <span role="alert" id="email-error" className="text-error text-xs">{errors.email.message}</span>}
       </div>
 
       <div className="flex flex-col gap-2">
@@ -119,6 +125,8 @@ export function ContactForm() {
         <select
           id="subject"
           {...register("interest")}
+          aria-invalid={!!errors.interest}
+          aria-describedby={errors.interest ? "interest-error" : undefined}
           required
           aria-required="true"
           className="w-full bg-transparent border border-outline-variant/50 px-4 h-12 text-sm font-light text-on-surface focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-colors duration-150"
@@ -130,7 +138,7 @@ export function ContactForm() {
           <option value="media">Media & Press</option>
           <option value="other">Other</option>
         </select>
-        {errors.interest && <span className="text-error text-xs">{errors.interest.message}</span>}
+        {errors.interest && <span role="alert" id="interest-error" className="text-error text-xs">{errors.interest.message}</span>}
       </div>
 
       <div className="flex flex-col gap-2">
@@ -143,13 +151,15 @@ export function ContactForm() {
         <textarea
           id="message"
           {...register("message")}
+          aria-invalid={!!errors.message}
+          aria-describedby={errors.message ? "message-error" : undefined}
           rows={5}
           required
           aria-required="true"
           placeholder="How can we help you?"
           className="w-full bg-transparent border border-outline-variant/50 px-4 py-3 text-sm font-light text-on-surface focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-colors duration-150 resize-y"
         />
-        {errors.message && <span className="text-error text-xs">{errors.message.message}</span>}
+        {errors.message && <span role="alert" id="message-error" className="text-error text-xs">{errors.message.message}</span>}
       </div>
 
       <Button
