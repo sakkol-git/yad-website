@@ -61,7 +61,7 @@ export function DataTable<T>({
     setVisibleColumns((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const activeColumns = colsWithId.filter((col) => visibleColumns[col.id]);
+  const activeColumns = colsWithId.filter((col, index) => index === 0 || visibleColumns[col.id] !== false);
 
   return (
     <div className="flex flex-col gap-4">
@@ -81,7 +81,7 @@ export function DataTable<T>({
                 Toggle Columns
               </div>
               {colsWithId
-                .filter((c) => c.enableHiding !== false)
+                .filter((c, index) => index > 0 && c.enableHiding !== false)
                 .map((col) => (
                   <label
                     key={col.id}

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { SafeImage } from "@/shared/components/ui/SafeImage";
 import Link from "next/link";
 import { EventItem } from "@/features/Entities/events/types/event.types";
 import { Button } from "@/shared/components/ui/Button";
@@ -16,12 +16,12 @@ function EventCard({ event, featured = false }: { event: EventItem; featured?: b
           featured ? "h-64 md:h-80" : "h-48 md:h-56"
         }`}
       >
-        <Image
+        <SafeImage
           src={event.imageUrl}
           alt={event.imageAlt}
           fill
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          className="object-cover transition-transform duration-700 group-hover:scale-105"
+          className={event.imageUrl === "/assets/images/yad_logo.png" ? "object-contain p-8" : "object-cover transition-transform duration-700 group-hover:scale-105"}
         />
         {event.status === "Upcoming" && featured && (
           <div className="absolute top-4 left-4 bg-on-surface text-surface px-3 py-1 kicker-label">
