@@ -75,7 +75,15 @@ export function CambodiaImpactMap() {
         </p>
       </RevealOnScroll>
 
-      {/* Map + Panel Grid */}
+      <label className="mb-4 flex max-w-sm flex-col gap-2 text-sm font-medium">
+        Select a location
+        <select className="min-h-11 rounded-control border border-outline px-3"
+          value={activeNode?.id ?? ""}
+          onChange={(event) => setActiveNode(IMPACT_NODES.find(node => String(node.id) === event.target.value) ?? null)}>
+          <option value="">All locations</option>
+          {IMPACT_NODES.map(node => <option key={node.id} value={node.id}>{node.name}</option>)}
+        </select>
+      </label>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Map Column */}
         <div
