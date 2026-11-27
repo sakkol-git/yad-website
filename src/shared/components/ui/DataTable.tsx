@@ -3,6 +3,7 @@
 import React, { useState, useMemo, useId, useRef } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./Table";
 import Link from "next/link";
+import { ChevronLeft, ChevronRight, Columns3, Inbox } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 
 export interface ColumnDef<T> {
@@ -64,18 +65,23 @@ export function DataTable<T>({
     setVisibleColumns((prev) => ({ ...prev, [id]: prev[id] === false }));
   };
 
-  const activeColumns = colsWithId.filter((col, index) => index === 0 || visibleColumns[col.id] !== false);
+  const activeColumns = colsWithId.filter(
+    (col, index) => index === 0 || visibleColumns[col.id] !== false,
+  );
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex justify-end">
-        <div className="relative" onKeyDown={(event) => {
-          if (showColumnToggle && event.key === "Escape") {
-            event.stopPropagation();
-            setShowColumnToggle(false);
-            toggleRef.current?.focus();
-          }
-        }}>
+        <div
+          className="relative"
+          onKeyDown={(event) => {
+            if (showColumnToggle && event.key === "Escape") {
+              event.stopPropagation();
+              setShowColumnToggle(false);
+              toggleRef.current?.focus();
+            }
+          }}
+        >
           <button
             ref={toggleRef}
             aria-controls={showColumnToggle ? choicesId : undefined}
@@ -83,12 +89,15 @@ export function DataTable<T>({
             onClick={() => setShowColumnToggle(!showColumnToggle)}
             className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-on-surface border border-outline-variant/50 rounded-md bg-surface-container-lowest hover:bg-surface-container transition-colors shadow-sm"
           >
-            <span className="material-symbols-outlined text-lg">view_column</span>
+            <Columns3 aria-hidden="true" className="size-5" />
             Columns
           </button>
 
           {showColumnToggle && (
-            <div id={choicesId} className="absolute right-0 top-full mt-2 w-48 bg-surface-container-lowest border border-outline-variant/30 rounded-md shadow-lg z-10 p-2 animate-in fade-in zoom-in-95">
+            <div
+              id={choicesId}
+              className="absolute right-0 top-full mt-2 w-48 bg-surface-container-lowest border border-outline-variant/30 rounded-md shadow-lg z-10 p-2 animate-in fade-in zoom-in-95"
+            >
               <div className="text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-2 px-2">
                 Toggle Columns
               </div>
@@ -135,9 +144,7 @@ export function DataTable<T>({
                 <TableRow>
                   <TableCell colSpan={activeColumns.length} className="h-32 text-center">
                     <div className="flex flex-col items-center justify-center text-on-surface-variant">
-                      <span className="material-symbols-outlined text-4xl mb-2 opacity-50">
-                        inbox
-                      </span>
+                      <Inbox aria-hidden="true" className="mb-2 size-8 opacity-50" />
                       <p>{emptyMessage}</p>
                     </div>
                   </TableCell>
@@ -179,7 +186,7 @@ export function DataTable<T>({
                 href={pageHref(Math.max(1, page - 1))}
                 className={`p-1 rounded-md hover:bg-surface-container transition-colors ${page === 1 ? "opacity-50 pointer-events-none" : ""}`}
               >
-                <span className="material-symbols-outlined text-xl">chevron_left</span>
+                <ChevronLeft aria-hidden="true" className="size-5" />
               </Link>
               <div className="w-8 h-8 rounded-md bg-secondary-container text-on-secondary-container flex items-center justify-center shadow-sm">
                 {page}
@@ -190,7 +197,7 @@ export function DataTable<T>({
                   href={pageHref(page + 1)}
                   className={`p-1 rounded-md hover:bg-surface-container transition-colors ${page >= totalPages ? "opacity-50 pointer-events-none" : ""}`}
                 >
-                  <span className="material-symbols-outlined text-xl">chevron_right</span>
+                  <ChevronRight aria-hidden="true" className="size-5" />
                 </Link>
               )}
             </div>
