@@ -40,7 +40,9 @@ export function SummaryCard({
         <div
           className={`w-12 h-12 ${iconClasses} rounded-sm flex items-center justify-center shrink-0 border border-outline-variant/30 group-hover:scale-105 transition-transform duration-300`}
         >
-          <span className="material-symbols-outlined text-2xl">{icon}</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-2xl">
+            {icon}
+          </span>
         </div>
         <h2 className="font-headline-sm text-headline-sm text-on-surface">{title}</h2>
       </div>
@@ -49,10 +51,11 @@ export function SummaryCard({
 
       <Link
         href={href}
-        className={`mt-auto flex items-center text-sm font-medium text-on-surface-variant hover:${actionTextClass} transition-colors w-fit group/link`}
+        className={`mt-auto flex items-center text-sm font-medium text-on-surface-variant hover:${actionTextClass} transition-colors min-h-11 w-fit group/link`}
       >
         <ArrowRight
-          className={`w-4 h-4 mr-2 opacity-0 -ml-6 group-hover/link:opacity-100 group-hover/link:ml-0 transition-[transform,box-shadow,border-color] duration-300 ease-out ${actionTextClass}`}
+          aria-hidden="true"
+          className={`w-4 h-4 mr-2 shrink-0 transition-[transform,box-shadow,border-color] duration-300 ease-out ${actionTextClass}`}
         />
         <span>{actionText}</span>
       </Link>

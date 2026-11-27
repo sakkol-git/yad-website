@@ -23,11 +23,15 @@ export function StatCard({ title, value, icon, colorVariant = "primary" }: StatC
       <div
         className={`w-12 h-12 rounded-full flex items-center justify-center ${colorMap[colorVariant]}`}
       >
-        <span className="material-symbols-outlined text-2xl">{icon}</span>
+        <span aria-hidden="true" className="material-symbols-outlined text-2xl">
+          {icon}
+        </span>
       </div>
       <div>
         <p className="text-on-surface-variant text-sm font-medium mb-1">{title}</p>
-        <h3 className="text-2xl font-bold text-on-surface">{value}</h3>
+        <p className="text-2xl font-bold tabular-nums text-on-surface">
+          {typeof value === "number" ? value.toLocaleString("en-US") : value}
+        </p>
       </div>
     </div>
   );
