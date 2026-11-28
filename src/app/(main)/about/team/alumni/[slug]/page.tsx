@@ -60,7 +60,7 @@ export default async function TeamMemberPage({ params }: PageProps) {
   }
 
   return (
-    <main className="pt-20 md:pt-24 pb-section-gap">
+    <main className="pt-24 md:pt-28 pb-section-gap">
       {/* Back Navigation */}
       <div className="px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto mb-4">
         {/* Lined up with the profile column below. */}

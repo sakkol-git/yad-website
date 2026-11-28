@@ -38,7 +38,7 @@ export function MemberProfile({ member }: MemberProfileProps) {
         className="mx-auto grid w-full max-w-5xl grid-cols-1 items-start gap-6 md:grid-cols-12 md:gap-10"
       >
         {member.image && (
-          <div className="relative mx-auto aspect-square w-full max-w-sm overflow-hidden rounded-md border border-outline-variant/30 md:col-span-5 md:max-w-none">
+          <div className="relative mx-auto aspect-square w-full max-w-sm overflow-hidden rounded-md border border-outline-variant/30 md:col-span-5 md:max-w-none md:aspect-auto md:self-stretch">
             <Image
               alt={member.photos?.[0]?.alt || `${member.name} — ${member.role} at YAD`}
               src={member.image}
