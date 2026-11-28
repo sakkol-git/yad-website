@@ -126,7 +126,7 @@ export default function Footer({ variant = "full" }: FooterProps) {
             </h3>
             <div className="flex flex-col gap-4 mt-4">
               {[
-                { label: "Services", href: "/services" },
+                { label: "Our Services", href: "/services" },
                 { label: "Events", href: "/event" },
                 { label: "Partners", href: "/partner" },
                 { label: "Volunteer", href: "/get-involved" },

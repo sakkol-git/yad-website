@@ -16,7 +16,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/programs/porridge-for-hope", priority: 0.7, changeFrequency: "monthly" as const },
     { path: "/news", priority: 0.6, changeFrequency: "weekly" as const },
     { path: "/report", priority: 0.6, changeFrequency: "monthly" as const },
-    { path: "/services/homestay", priority: 0.6, changeFrequency: "monthly" as const },
     { path: "/get-involved/volunteer", priority: 0.6, changeFrequency: "monthly" as const },
     { path: "/donate/flow", priority: 0.8, changeFrequency: "monthly" as const },
     { path: "/apply", priority: 0.6, changeFrequency: "monthly" as const },

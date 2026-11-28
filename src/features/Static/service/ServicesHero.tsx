@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { Button } from "@/shared/components/ui/Button";
 import heroImg from "../../../../public/assets/images/yad-1.webp";
-import Link from "next/link";
 import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
 import { TextReveal } from "@/shared/components/animations/TextReveal";
 
@@ -25,7 +24,7 @@ export function ServicesHero() {
             {/* Massive, Tension-filled Headline */}
             <TextReveal
               as="h1"
-              text="Experience authentic Cambodia."
+              text="Our Services"
               className="text-[3.5rem] md:text-[4.5rem] lg:text-[5.5rem] text-primary tracking-tighter leading-[1.0] mb-6"
               delay={0.2}
             />
@@ -33,9 +32,8 @@ export function ServicesHero() {
             {/* Subtext */}
             <RevealOnScroll delay={0.3}>
               <p className="text-base md:text-lg text-on-surface-variant font-light leading-relaxed max-w-sm mb-10">
-                Immerse yourself in rural community life with the YAD Homestay. Your stay directly
-                funds local youth advancement programs while offering you an unforgettable, genuine
-                cultural connection.
+                Stay at the YAD Homestay in Phnom Penh. Explore room options, share Khmer meals and
+                request your preferred dates.
               </p>
 
               <div className="flex flex-wrap gap-4">
@@ -45,7 +43,7 @@ export function ServicesHero() {
                   className="bg-primary text-white hover:bg-primary/90 px-6 py-3 h-12 uppercase text-xs tracking-wider font-bold transition-colors duration-200 ease-in-out inline-flex items-center"
                   asChild
                 >
-                  <a href="#booking-section">Book Your Stay</a>
+                  <a href="#booking-section">Request a stay</a>
                 </Button>
                 <Button
                   variant="outline"
@@ -53,7 +51,7 @@ export function ServicesHero() {
                   className="border-primary text-primary h-12 px-6 hover:bg-primary hover:text-white uppercase text-xs tracking-wider font-bold transition-colors duration-200 ease-in-out"
                   asChild
                 >
-                  <Link href="/services/homestay">View Detail</Link>
+                  <a href="#homestay">Explore the homestay</a>
                 </Button>
               </div>
             </RevealOnScroll>

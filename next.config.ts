@@ -33,6 +33,11 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        source: "/services/homestay",
+        destination: "/services",
+        permanent: true,
+      },
+      {
         source: "/about/governace",
         destination: "/about/governance",
         permanent: true,

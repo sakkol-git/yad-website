@@ -20,6 +20,10 @@ test("unknown payment has a neutral status", async ({ page }) => {
 
 test("homestay request form asks for dates and no card details", async ({ page }) => {
   await gotoSettled(page, "/services/homestay");
+  await expect(page).toHaveURL(/\/services$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Our Services" })).toBeVisible();
+  await page.getByRole("link", { name: "Request a stay", exact: true }).click();
+  await expect(page).toHaveURL(/#booking-section$/);
   await expect(page.getByRole("button", { name: "Send request" })).toBeVisible();
   await expect(page.getByLabel("Check-in date")).toBeVisible();
   await expect(page.getByPlaceholder("0000 0000 0000 0000")).toHaveCount(0);
@@ -77,7 +81,7 @@ test("skip link moves keyboard focus to the public content", async ({ page }) =>
 
 test("homestay and program discovery fit a narrow phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
-  for (const route of ["/", "/services/homestay"]) {
+  for (const route of ["/", "/services"]) {
     await page.goto(route);
     await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
