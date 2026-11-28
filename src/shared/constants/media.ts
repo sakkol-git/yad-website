@@ -7,10 +7,10 @@ export const PDF_TYPES = ["application/pdf"] as const;
 
 const MB = 1024 * 1024;
 
-export type MediaPreset = "portrait" | "logo" | "wide" | "room" | "pdf";
+export type MediaPreset = "portrait" | "photo" | "logo" | "wide" | "room" | "pdf";
 
 export const MEDIA_KINDS = {
-  member: { role: "manager", preset: "portrait", types: IMAGE_TYPES, maxBytes: 15 * MB },
+  member: { role: "manager", preset: "photo", types: IMAGE_TYPES, maxBytes: 15 * MB },
   donor: { role: "admin", preset: "portrait", types: IMAGE_TYPES, maxBytes: 15 * MB },
   partner: { role: "manager", preset: "logo", types: IMAGE_TYPES, maxBytes: 15 * MB },
   event: { role: "manager", preset: "wide", types: IMAGE_TYPES, maxBytes: 15 * MB },

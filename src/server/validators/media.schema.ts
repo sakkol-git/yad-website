@@ -66,12 +66,25 @@ export function photoListField(max: number) {
 export interface StoredPhoto {
   url: string;
   alt: string;
+  /** Pixel size, recorded for uploads; missing for older linked photos. */
+  width?: number;
+  height?: number;
 }
 
 /** Reads a stored photo list defensively: anything malformed is dropped. */
 export function readPhotos(value: unknown): StoredPhoto[] {
   if (!Array.isArray(value)) return [];
   return value
-    .filter((p): p is { url: string; alt?: unknown } => typeof p?.url === "string" && !!p.url)
-    .map((p) => ({ url: p.url, alt: typeof p.alt === "string" ? p.alt : "" }));
+    .filter(
+      (p): p is { url: string; alt?: unknown; width?: unknown; height?: unknown } =>
+        typeof p?.url === "string" && !!p.url,
+    )
+    .map((p) => {
+      const photo: StoredPhoto = { url: p.url, alt: typeof p.alt === "string" ? p.alt : "" };
+      if (Number.isInteger(p.width) && Number.isInteger(p.height)) {
+        photo.width = p.width as number;
+        photo.height = p.height as number;
+      }
+      return photo;
+    });
 }

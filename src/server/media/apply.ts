@@ -33,7 +33,7 @@ export async function planImage(
       rollback: async () => {},
     };
   }
-  const url = await publishImage(admin, change.path, kind, userId);
+  const { url } = await publishImage(admin, change.path, kind, userId);
   return {
     value: url,
     commit: () => deleteImages(admin, [current]),
@@ -64,11 +64,13 @@ export async function planPhotos(
   try {
     for (const item of items) {
       if ("url" in item) {
-        photos.push({ url: item.url, alt: item.alt });
+        // Keep the stored size so pages can reserve space before the photo loads.
+        const saved = current.find((p) => p.url === item.url);
+        photos.push({ ...saved, url: item.url, alt: item.alt });
       } else {
-        const url = await publishImage(admin, item.upload, kind, userId);
-        created.push(url);
-        photos.push({ url, alt: item.alt });
+        const image = await publishImage(admin, item.upload, kind, userId);
+        created.push(image.url);
+        photos.push({ url: image.url, alt: item.alt, width: image.width, height: image.height });
       }
     }
   } catch (error) {

@@ -27,7 +27,7 @@ export interface TeamMember {
   description?: string;
   image: string;
   /** All photos in order; the first is `image`. */
-  photos?: { url: string; alt: string }[];
+  photos?: { url: string; alt: string; width?: number; height?: number }[];
   href?: string;
   profile?: ProfileData;
 }

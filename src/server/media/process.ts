@@ -31,6 +31,8 @@ interface PresetRules {
 const PRESETS: Record<Exclude<MediaPreset, "pdf">, PresetRules> = {
   // Square, cropped around the most interesting area (usually the face).
   portrait: { width: 1000, height: 1000, fit: "cover", minSide: 200, quality: 80 },
+  // Story photos: the whole picture, so group photos aren't cut. Cards crop on display.
+  photo: { width: 1600, height: 1600, fit: "inside", minSide: 200, quality: 80 },
   // Logos keep their whole shape and transparency.
   logo: { width: 600, height: 600, fit: "inside", minSide: 64, quality: 90 },
   wide: { width: 1920, fit: "inside", minSide: 400, quality: 80 },

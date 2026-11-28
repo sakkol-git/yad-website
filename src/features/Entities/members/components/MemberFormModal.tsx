@@ -157,7 +157,7 @@ export function MemberFormModal({ isOpen, onClose, mode, initialData }: MemberFo
           label={LABELS.photos}
           id={id("photos")}
           error={form.errors.photos}
-          description="The first photo is shown on the member card."
+          description="The first photo is shown on the member card and at the top of the profile. The others appear through the story."
           initial={
             initialData?.photos?.length
               ? initialData.photos
@@ -172,21 +172,24 @@ export function MemberFormModal({ isOpen, onClose, mode, initialData }: MemberFo
         <FormField {...field("bio")} description="One or two sentences for the member card.">
           <FormTextarea inputSize="md" name="bio" rows={2} defaultValue={initialData?.bio ?? ""} />
         </FormField>
-        <FormField {...field("biography")}>
+        <FormField
+          {...field("biography")}
+          description="Leave a blank line between paragraphs. To place a photo, write [photo 2] (or 3, 4, 5) on its own line; other photos are placed automatically."
+        >
           <FormTextarea
             inputSize="md"
             name="biography"
-            rows={4}
+            rows={12}
             defaultValue={profile?.biography || ""}
           />
         </FormField>
-        <FormField {...field("khmer_biography")}>
+        <FormField {...field("khmer_biography")} description="The same photo markers work here.">
           <FormTextarea
             inputSize="md"
             name="khmer_biography"
-            rows={4}
+            rows={12}
             lang="km"
-            defaultValue={profile?.khmer_biography || ""}
+            defaultValue={profile?.khmerBiography || profile?.khmer_biography || ""}
           />
         </FormField>
         <FormField {...field("quote")}>
