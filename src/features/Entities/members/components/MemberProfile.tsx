@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { ImageRevealMask } from "@/shared/components/animations/ImageRevealMask";
 import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
 import { StaggerGroup } from "@/shared/components/animations/StaggerGroup";
 import type { TeamMember } from "@/features/Entities/members/types/member.types";
@@ -23,133 +22,104 @@ export function MemberProfile({ member }: MemberProfileProps) {
         ? "km"
         : "en";
 
-  const hasPortraitSide = !!(profile?.vision || profile?.experience?.length);
+  const socialLinks = (
+    [
+      ["LinkedIn", profile?.socialLinks?.linkedin],
+      ["Twitter", profile?.socialLinks?.twitter],
+      ["Facebook", profile?.socialLinks?.facebook],
+    ] as const
+  ).filter(([, href]) => !!href);
 
   return (
-    <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop w-full flex flex-col gap-16 md:gap-20 py-12">
-      {/* Header Section: Role, Name, Description & Quote */}
-      <section className="w-full flex justify-center">
-        <div className="max-w-4xl flex flex-col items-center text-center">
-          <div className="flex flex-wrap items-center justify-center gap-4 mb-8">
-            <span className="inline-block border border-outline-variant/50 text-primary px-4 py-2 rounded-md kicker-label bg-transparent">
-              {member.role}
-            </span>
-
-            {/* Social Links Row next to Role Badge */}
-            {profile?.socialLinks && Object.keys(profile.socialLinks).length > 0 && (
-              <div className="flex gap-2">
-                {profile.socialLinks.linkedin && (
-                  <a
-                    href={profile.socialLinks.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="LinkedIn profile"
-                    className="w-10 h-10 border border-outline-variant/30 rounded-md bg-transparent flex items-center justify-center text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-200 ease-in-out"
-                  >
-                    <span className="material-symbols-outlined text-lg">work</span>
-                  </a>
-                )}
-                {profile.socialLinks.twitter && (
-                  <a
-                    href={profile.socialLinks.twitter}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Twitter profile"
-                    className="w-10 h-10 border border-outline-variant/30 rounded-md bg-transparent flex items-center justify-center text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-200 ease-in-out"
-                  >
-                    <span className="material-symbols-outlined text-lg">tag</span>
-                  </a>
-                )}
-                {profile.socialLinks.facebook && (
-                  <a
-                    href={profile.socialLinks.facebook}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Facebook profile"
-                    className="w-10 h-10 border border-outline-variant/30 rounded-md bg-transparent flex items-center justify-center text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-200 ease-in-out"
-                  >
-                    <span className="material-symbols-outlined text-lg">public</span>
-                  </a>
-                )}
-              </div>
-            )}
-          </div>
-
-          <h1 className="text-4xl md:text-6xl font-light tracking-tighter text-on-surface mb-6 leading-none">
-            {member.name}
-          </h1>
-          <p className="text-lg font-light text-on-surface-variant mb-8 leading-relaxed max-w-3xl">
-            {member.description}
-          </p>
-
-          {/* Elegant Blockquote style */}
-          {profile?.quote && (
-            <blockquote className="mx-auto my-8 max-w-3xl border-l border-primary pl-8 text-left">
-              <p className="text-2xl font-light text-on-surface tracking-tight leading-relaxed">
-                &ldquo;{profile.quote}&rdquo;
-              </p>
-            </blockquote>
-          )}
-        </div>
-      </section>
-
-      <RevealOnScroll className="mx-auto w-full max-w-5xl">
-        <div
-          className={
-            hasPortraitSide
-              ? "grid grid-cols-1 items-stretch gap-gutter lg:grid-cols-12"
-              : "mx-auto w-full max-w-md"
-          }
-        >
-          {/* Left Column: Portrait */}
-          <ImageRevealMask
-            className={`relative aspect-square w-full overflow-hidden rounded-md border border-outline-variant/30 ${
-              hasPortraitSide ? "lg:col-span-5" : ""
-            }`}
-          >
+    <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop w-full flex flex-col gap-16 md:gap-20 pb-12">
+      {/* Profile summary: everything a visitor needs first, with no scrolling or reveal animation. */}
+      <section
+        aria-labelledby="member-name"
+        className="mx-auto grid w-full max-w-5xl grid-cols-1 items-start gap-6 md:grid-cols-12 md:gap-10"
+      >
+        {member.image && (
+          <div className="relative mx-auto aspect-square w-full max-w-sm overflow-hidden rounded-md border border-outline-variant/30 md:col-span-5 md:max-w-none">
             <Image
               alt={member.photos?.[0]?.alt || `${member.name} — ${member.role} at YAD`}
               src={member.image}
               fill
-              sizes="(max-width: 1024px) 100vw, 420px"
+              sizes="(max-width: 768px) 100vw, 410px"
               className="object-cover object-top"
-              priority
+              preload
             />
-          </ImageRevealMask>
+          </div>
+        )}
 
-          {/* Right Column: Vision & Experience block */}
-          {hasPortraitSide && (
-            <div className="lg:col-span-7 flex">
-              {(profile?.vision || (profile?.experience && profile.experience.length > 0)) && (
-                <div className="bg-surface border border-outline-variant/30 rounded-md p-8 md:p-12 text-on-surface w-full flex flex-col justify-center">
-                  {profile.vision && (
-                    <div className="mb-12">
-                      <h2 className="kicker-label text-primary mb-4">Vision</h2>
-                      <p className="text-lg font-light leading-relaxed">{profile.vision}</p>
-                    </div>
-                  )}
+        <div className={`flex flex-col gap-5 ${member.image ? "md:col-span-7" : "md:col-span-12"}`}>
+          <header>
+            <p className="kicker-label mb-3 text-primary">{member.role}</p>
+            <h1
+              id="member-name"
+              className="text-4xl font-light leading-tight tracking-tighter text-on-surface lg:text-5xl"
+            >
+              {member.name}
+            </h1>
+            {member.description && (
+              <p className="mt-3 text-base font-light leading-relaxed text-on-surface-variant">
+                {member.description}
+              </p>
+            )}
+          </header>
 
-                  {profile.experience && profile.experience.length > 0 && (
-                    <div>
-                      <h2 className="kicker-label text-primary mb-6">Experience</h2>
-                      <ul className="space-y-6">
-                        {profile.experience.map((exp, index) => (
-                          <li key={index} className="flex items-start gap-4">
-                            <span className="material-symbols-outlined text-primary text-xl shrink-0">
-                              work_history
-                            </span>
-                            <p className="text-sm font-light leading-relaxed">{exp}</p>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
+          {profile?.quote && (
+            <blockquote className="border-l-2 border-primary pl-5">
+              <p className="text-lg font-light leading-relaxed tracking-tight text-on-surface">
+                &ldquo;{profile.quote}&rdquo;
+              </p>
+            </blockquote>
+          )}
+
+          {(profile?.vision || !!profile?.experience?.length) && (
+            <div className="flex flex-col gap-5 border-t border-outline-variant/30 pt-5">
+              {profile.vision && (
+                <div>
+                  <h2 className="kicker-label mb-2 text-primary">Vision</h2>
+                  <p className="text-base font-light leading-relaxed text-on-surface">
+                    {profile.vision}
+                  </p>
+                </div>
+              )}
+
+              {!!profile.experience?.length && (
+                <div>
+                  <h2 className="kicker-label mb-2 text-primary">Experience</h2>
+                  <ul className="list-disc space-y-1 pl-5 text-sm font-light leading-relaxed text-on-surface marker:text-primary">
+                    {profile.experience.map((exp, index) => (
+                      <li key={index}>{exp}</li>
+                    ))}
+                  </ul>
                 </div>
               )}
             </div>
           )}
+
+          {socialLinks.length > 0 && (
+            <ul className="-mt-2 flex flex-wrap gap-x-5">
+              {socialLinks.map(([label, href]) => (
+                <li key={label}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-10 items-center gap-1 text-sm text-primary underline-offset-4 hover:underline"
+                  >
+                    {label}
+                    <span className="material-symbols-outlined text-base" aria-hidden="true">
+                      open_in_new
+                    </span>
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-      </RevealOnScroll>
+      </section>
 
       {/* Biography Section */}
       {(profile?.biography || profile?.khmerBiography) && (
