@@ -22,7 +22,7 @@ export default function ContactPage() {
   ];
 
   return (
-    <main className="flex-grow pt-32 pb-section-gap px-margin-mobile md:px-margin-desktop bg-surface">
+    <main className="flex-grow pt-32 pb-section-gap px-margin-mobile md:px-margin-desktop bg-background">
       <BreadcrumbSchema items={breadcrumbs} />
 
       <div className="max-w-container-max mx-auto">
@@ -104,7 +104,7 @@ export default function ContactPage() {
             </div>
 
             {/* Business Hours */}
-            <div className="bg-surface-container-lowest p-8 border border-outline-variant/30">
+            <div className="bg-surface p-8 border border-outline-variant/30">
               <TextReveal
                 as="h2"
                 text="Business Hours"

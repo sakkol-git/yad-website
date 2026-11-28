@@ -16,9 +16,9 @@ export default async function DonorsShowcasePage() {
   const validDonors = await getDonors().catch(() => []);
 
   return (
-    <main className="min-h-screen bg-surface-container-lowest pb-24">
+    <main className="min-h-screen bg-background pb-24">
       {/* Editorial Hero Section */}
-      <section className="relative w-full bg-surface pt-36 pb-16 lg:pt-48 lg:pb-20 overflow-hidden border-b border-outline-variant/30">
+      <section className="relative w-full bg-background pt-36 pb-16 lg:pt-48 lg:pb-20 overflow-hidden border-b border-outline-variant/30">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-container-max">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
             {/* Left Column: Typographic Focus */}
@@ -118,7 +118,7 @@ export default async function DonorsShowcasePage() {
           </StaggerGroup>
         ) : (
           <div className="bg-surface p-12 text-center border border-outline-variant/30">
-            <div className="w-24 h-24 border border-outline-variant/30 mx-auto flex items-center justify-center mb-6 bg-surface-container-lowest">
+            <div className="w-24 h-24 border border-outline-variant/30 mx-auto flex items-center justify-center mb-6 bg-surface">
               <span className="material-symbols-outlined text-[40px] text-primary">
                 volunteer_activism
               </span>

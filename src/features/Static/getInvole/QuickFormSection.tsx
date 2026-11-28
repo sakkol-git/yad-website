@@ -32,8 +32,8 @@ export function QuickFormSection() {
 
   if (formState === "success") {
     return (
-      <section className="py-24 md:py-32 px-6 md:px-12 lg:px-16 bg-surface">
-        <div className="max-w-3xl mx-auto border border-outline-variant/30 p-12 text-center bg-surface-container-low">
+      <section className="py-24 md:py-32 px-6 md:px-12 lg:px-16 bg-background">
+        <div className="max-w-3xl mx-auto border border-outline-variant/30 p-12 text-center bg-surface">
           <h2 className="font-headline-lg text-4xl text-primary mb-6 tracking-tight">
             Submission Received
           </h2>
@@ -54,7 +54,7 @@ export function QuickFormSection() {
   }
 
   return (
-    <section className="py-24 md:py-32 px-6 md:px-12 lg:px-16 bg-surface-container-lowest">
+    <section className="py-24 md:py-32 px-6 md:px-12 lg:px-16 bg-background">
       <RevealOnScroll className="max-w-4xl mx-auto">
         <div className="mb-16">
           <span className="block text-primary uppercase tracking-[0.2em] font-label-bold text-xs mb-4">

@@ -13,7 +13,7 @@ import "./cambodia-impact-map.css";
 const CambodiaMapClient = dynamic(() => import("./CambodiaMapClient"), {
   ssr: false,
   loading: () => (
-    <div className="w-full h-[600px] flex items-center justify-center bg-surface-container-lowest">
+    <div className="w-full h-[600px] flex items-center justify-center bg-surface">
       <div className="flex flex-col items-center gap-3">
         <span className="material-symbols-outlined text-primary animate-spin">refresh</span>
         <span className="text-sm font-label-bold uppercase tracking-widest text-on-surface-variant">

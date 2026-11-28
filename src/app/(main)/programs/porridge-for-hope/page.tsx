@@ -19,7 +19,7 @@ export default function PorridgeForHopePage() {
   ];
 
   return (
-    <main className="relative w-full bg-surface pt-36 pb-16 lg:pt-48 lg:pb-24 overflow-hidden border-b border-outline-variant/30">
+    <main className="relative w-full bg-background pt-36 pb-16 lg:pt-48 lg:pb-24 overflow-hidden border-b border-outline-variant/30">
       <SectionContainer as="div" padY={false}>
         <RevealOnScroll>
           <BreadcrumbSchema items={breadcrumbs} />
@@ -51,7 +51,7 @@ export default function PorridgeForHopePage() {
                 vital nutritional milestones are met.
               </p>
 
-              <div className="bg-surface-container-high dark:bg-surface-container-high backdrop-blur-xl border border-outline-variant/30 hover:border-primary/40 transition-colors duration-300 p-8 rounded-md mb-8">
+              <div className="bg-surface dark:bg-surface backdrop-blur-xl border border-outline-variant/30 hover:border-primary/40 transition-colors duration-300 p-8 rounded-md mb-8">
                 <h3 className="text-2xl font-light text-on-surface tracking-tight mb-4 flex items-center gap-3">
                   <span className="material-symbols-outlined text-primary text-3xl">
                     local_dining
@@ -82,7 +82,7 @@ export default function PorridgeForHopePage() {
               </p>
             </div>
 
-            <div className="bg-surface-container-high dark:bg-surface-container-high backdrop-blur-xl border border-outline-variant/30 rounded-md overflow-hidden shadow-ambient p-4 group h-fit">
+            <div className="bg-surface dark:bg-surface backdrop-blur-xl border border-outline-variant/30 rounded-md overflow-hidden shadow-ambient p-4 group h-fit">
               <div className="rounded-sm overflow-hidden w-full h-auto">
                 <Image
                   src="/assets/images/yad-1.webp"

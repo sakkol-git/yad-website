@@ -165,7 +165,7 @@ export function MemberProfile({ member }: MemberProfileProps) {
         <RevealOnScroll className="w-full">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8 border-b border-outline-variant/30 pb-4">
             <h2 className="text-3xl font-light text-on-surface tracking-tight">My Story</h2>
-            <div className="flex items-center gap-2 bg-surface-container-lowest border border-outline-variant/30 p-1 rounded-md">
+            <div className="flex items-center gap-2 bg-surface border border-outline-variant/30 p-1 rounded-md">
               <button
                 lang="en"
                 disabled={!profile.biography}

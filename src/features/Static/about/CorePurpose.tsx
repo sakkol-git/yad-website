@@ -56,7 +56,7 @@ export function CorePurpose() {
   return (
     <section
       ref={containerRef}
-      className="relative min-h-[80vh] md:min-h-screen flex items-center py-20 lg:py-32 px-4 sm:px-6 lg:px-8 overflow-hidden bg-surface border-t border-outline-variant/30"
+      className="relative min-h-[80vh] md:min-h-screen flex items-center py-20 lg:py-32 px-4 sm:px-6 lg:px-8 overflow-hidden bg-background border-t border-outline-variant/30"
     >
       <div className="absolute inset-0 z-0 hidden md:block">
         <div ref={bgRef} className="w-full h-full relative origin-center">

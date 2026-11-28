@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicyPage() {
   return (
-    <main className="bg-surface pb-section-gap">
+    <main className="bg-background pb-section-gap">
       <SectionContainer as="div" padY={false}>
         {/* Editorial Page Header */}
         <div className="pt-32 pb-16 lg:pt-40 lg:pb-20 border-b border-outline-variant/30 mb-16 md:mb-24">

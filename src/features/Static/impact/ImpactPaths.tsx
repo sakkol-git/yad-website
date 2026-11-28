@@ -7,7 +7,7 @@ import { PATHS } from "@/shared/constants/impact";
 export function ImpactPaths() {
   return (
     <section
-      className="py-24 md:py-32 px-6 md:px-12 lg:px-16 bg-surface-container-lowest"
+      className="py-24 md:py-32 px-6 md:px-12 lg:px-16 bg-background"
       id="pathways"
     >
       <div className="max-w-container-max mx-auto">

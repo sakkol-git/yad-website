@@ -45,7 +45,7 @@ const WAFFLE_PROGRAMS = [
 
 export function MeasurableImpactSection() {
   return (
-    <section className="py-24 border-b border-outline-variant/30 bg-surface">
+    <section className="py-24 border-b border-outline-variant/30 bg-background">
       <div className="max-w-container-max mx-auto px-6 md:px-12 lg:px-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-8 items-start">
           {/* Left: Editorial Header */}

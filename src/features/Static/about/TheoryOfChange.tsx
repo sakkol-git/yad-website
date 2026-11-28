@@ -115,7 +115,7 @@ export function TheoryOfChange() {
   return (
     <section
       ref={ref}
-      className="bg-surface-container-lowest border-t border-outline-variant/30 py-20 lg:py-28"
+      className="bg-background border-t border-outline-variant/30 py-20 lg:py-28"
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
         {/* Section Header */}

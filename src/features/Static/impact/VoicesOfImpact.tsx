@@ -6,7 +6,7 @@ import { ImageRevealMask } from "@/shared/components/animations/ImageRevealMask"
 
 export function VoicesOfImpact() {
   return (
-    <section className="py-24 md:py-32 px-6 md:px-12 lg:px-16 bg-surface">
+    <section className="py-24 md:py-32 px-6 md:px-12 lg:px-16 bg-background">
       <div className="max-w-container-max mx-auto">
         {/* Editorial Header */}
         <div className="flex flex-col md:flex-row justify-between items-end mb-20 gap-8">

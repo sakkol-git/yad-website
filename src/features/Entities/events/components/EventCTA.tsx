@@ -5,7 +5,7 @@ import { TextReveal } from "@/shared/components/animations/TextReveal";
 
 export function EventCTA() {
   return (
-    <section className="py-24 bg-surface border-t border-outline-variant/30">
+    <section className="py-24 bg-background border-t border-outline-variant/30">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-container-max">
         <div className="bg-primary p-12 md:p-24 text-center rounded-md relative overflow-hidden shadow-2xl">
           {/* Decorative Glows */}

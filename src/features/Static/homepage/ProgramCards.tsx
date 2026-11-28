@@ -7,7 +7,7 @@ import { PROGRAMS } from "@/shared/constants/homepage";
 
 export function ProgramCards() {
   return (
-    <section className="py-24 md:py-32 bg-surface">
+    <section className="py-24 md:py-32 bg-background">
       <div className="max-w-container-max mx-auto px-6 md:px-12 lg:px-16">
         {/* Section Header */}
         <div className="mb-20 md:mb-32 flex flex-col md:flex-row md:items-end justify-between gap-8">

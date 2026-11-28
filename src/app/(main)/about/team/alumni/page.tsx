@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function AlumniTeamPage() {
   return (
-    <main className="pb-section-gap bg-surface">
+    <main className="pb-section-gap bg-background">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-container-max">
         {/* Editorial Page Header */}
         <div className="pt-36 pb-20 lg:pt-48 lg:pb-28 border-b border-outline-variant/30 mb-16">

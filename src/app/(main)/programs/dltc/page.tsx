@@ -19,7 +19,7 @@ export default function DLTCPage() {
   ];
 
   return (
-    <main className="relative w-full bg-surface pt-36 pb-16 lg:pt-48 lg:pb-24 overflow-hidden border-b border-outline-variant/30">
+    <main className="relative w-full bg-background pt-36 pb-16 lg:pt-48 lg:pb-24 overflow-hidden border-b border-outline-variant/30">
       <SectionContainer as="div" padY={false}>
         <RevealOnScroll>
           <BreadcrumbSchema items={breadcrumbs} />
@@ -74,7 +74,7 @@ export default function DLTCPage() {
               </ul>
             </div>
 
-            <div className="bg-surface-container-high dark:bg-surface-container-high backdrop-blur-xl border border-outline-variant/30 rounded-md overflow-hidden shadow-ambient p-4 group h-fit">
+            <div className="bg-surface dark:bg-surface backdrop-blur-xl border border-outline-variant/30 rounded-md overflow-hidden shadow-ambient p-4 group h-fit">
               <div className="rounded-sm overflow-hidden w-full h-auto">
                 <Image
                   src="/assets/images/yad-6.webp"

@@ -7,7 +7,7 @@ import { PageTransition } from "@/shared/components/layout/PageTransition";
 export default function MainLayout({ children }: { children: React.ReactNode }) {
   return (
     <LenisProvider>
-      <div className="flex flex-col min-h-screen">
+      <div className="public-site flex flex-col min-h-screen bg-background">
         <ScrollTriggerRefresh />
         <Navbar />
         <div id="main-content" tabIndex={-1} className="flex-grow">

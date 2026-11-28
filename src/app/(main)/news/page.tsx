@@ -24,7 +24,7 @@ export default function NewsPage() {
   ];
 
   return (
-    <main className="flex-grow pt-32 pb-section-gap px-margin-mobile md:px-margin-desktop bg-surface relative overflow-hidden">
+    <main className="flex-grow pt-32 pb-section-gap px-margin-mobile md:px-margin-desktop bg-background relative overflow-hidden">
       <BreadcrumbSchema items={breadcrumbs} />
 
       <div className="max-w-container-max mx-auto relative z-10">

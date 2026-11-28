@@ -45,7 +45,7 @@ export async function GlobalFootprint() {
         />
       </RevealOnScroll>
       <StaggerGroup stagger={0.08} y={12} className="grid grid-cols-1 gap-6 md:grid-cols-3">
-        <Card className="flex flex-col justify-between gap-8 bg-surface-container-low p-6 shadow-ambient md:col-span-2 md:p-8">
+        <Card className="flex flex-col justify-between gap-8 bg-surface p-6 shadow-ambient md:col-span-2 md:p-8">
           <div className="flex items-start justify-between gap-4">
             <span className="grid size-16 place-items-center rounded-full bg-secondary-container text-on-secondary-container">
               <MapPin aria-hidden="true" size={30} />
@@ -77,7 +77,7 @@ export async function GlobalFootprint() {
             </div>
           </Card>
         ))}
-        <Card className="bg-surface-container-highest p-6 md:col-span-2 md:p-8">
+        <Card className="bg-surface p-6 md:col-span-2 md:p-8">
           <h3 className="font-headline-md text-headline-md text-primary">Programs by location</h3>
           <ul
             className="mt-6 flex items-end gap-3"

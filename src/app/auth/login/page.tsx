@@ -5,7 +5,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-surface flex items-center justify-center">
+        <div className="min-h-screen bg-background flex items-center justify-center">
           Just a moment...
         </div>
       }

@@ -85,7 +85,7 @@ export default function ApplyPage() {
         </p>
       </section>
 
-      <section className="py-16 bg-surface-container-lowest">
+      <section className="py-16 bg-background">
         <div className="max-w-3xl mx-auto px-margin-mobile md:px-margin-desktop">
           <form
             onChange={() => setIsDirty(true)}

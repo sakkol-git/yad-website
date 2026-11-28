@@ -122,7 +122,7 @@ export function RegisterForm() {
   };
 
   return (
-    <div className="min-h-screen bg-surface flex flex-col lg:flex-row-reverse">
+    <div className="min-h-screen bg-background flex flex-col lg:flex-row-reverse">
       {/* Branding/Image (Right Side on Desktop due to flex-row-reverse) */}
       <div className="hidden lg:flex lg:w-1/2 bg-primary items-center justify-center p-12 relative overflow-hidden">
         <div className="absolute top-0 left-0 w-full h-full opacity-10">
@@ -151,7 +151,7 @@ export function RegisterForm() {
 
       {/* Form (Left Side on Desktop due to flex-row-reverse) */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-4 sm:p-8 lg:p-12 overflow-y-auto">
-        <div className="w-full max-w-md py-8">
+        <div className="w-full max-w-md rounded-control border border-outline-variant/30 bg-surface p-6 sm:p-8">
           <div className="flex flex-col items-center mb-8">
             <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-4 text-primary">
               <span className="material-symbols-outlined text-4xl">person_add</span>

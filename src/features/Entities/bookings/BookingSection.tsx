@@ -58,7 +58,7 @@ export function BookingSection() {
           Thank you. We received your request and will email you.
         </p>
       ) : (
-        <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6 rounded-control border border-outline-variant/30 bg-surface p-6 sm:grid-cols-2 sm:p-8">
           <Honeypot />
           <label>
             <FormLabel>Check-in date</FormLabel>

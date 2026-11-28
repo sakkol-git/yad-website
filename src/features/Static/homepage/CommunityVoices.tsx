@@ -58,7 +58,7 @@ function VoiceCard({ voice }: { voice: (typeof VOICES_DATA)[number] }) {
       <div
         className="
         absolute inset-0 z-0
-        bg-surface-container-low
+        bg-surface
         border border-outline-variant/30
         transition-[transform,border-color] duration-300 ease-out 
         group-hover:-translate-y-1 group-hover:border-outline-variant/60
@@ -108,7 +108,7 @@ function VoiceCard({ voice }: { voice: (typeof VOICES_DATA)[number] }) {
 
 export function CommunityVoices() {
   return (
-    <section className="py-24 md:py-32 bg-surface relative overflow-hidden border-t border-outline-variant/30">
+    <section className="py-24 md:py-32 bg-background relative overflow-hidden border-t border-outline-variant/30">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-container-max">
         <div className="mb-20 md:mb-32 flex flex-col md:flex-row md:items-end justify-between gap-8">
           <div className="max-w-2xl">

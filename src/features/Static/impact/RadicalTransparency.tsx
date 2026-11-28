@@ -17,7 +17,7 @@ interface RadicalTransparencyProps {
 
 export function RadicalTransparency({ reports }: RadicalTransparencyProps) {
   return (
-    <section className="py-24 md:py-32 px-6 md:px-12 lg:px-16 bg-surface-container-lowest">
+    <section className="py-24 md:py-32 px-6 md:px-12 lg:px-16 bg-background">
       <div className="max-w-container-max mx-auto grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-8 items-start">
         {/* Left: Editorial Manifesto */}
         <div className="lg:col-span-5 lg:sticky lg:top-32">

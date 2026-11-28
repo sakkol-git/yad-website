@@ -6,7 +6,7 @@ import Link from "next/link";
 
 export function DormitoryProgram() {
   return (
-    <section className="py-24 md:py-32 bg-surface-container-lowest">
+    <section className="py-24 md:py-32 bg-background">
       <div className="max-w-container-max mx-auto px-6 md:px-12 lg:px-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           {/* Left/Top: Immersive Media */}

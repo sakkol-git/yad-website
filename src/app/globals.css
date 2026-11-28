@@ -352,6 +352,21 @@ html {
   }
 }
 
+/* Public route layouts own this theme; portals retain the global neutral tokens. */
+.public-site {
+  --color-background: var(--color-cream);
+  --color-surface: #ffffff;
+}
+
+.public-site
+  :where(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]),
+    select,
+    textarea
+  ) {
+  background-color: var(--color-surface);
+}
+
 /* Staff portal motion: only in answer to an action (docs/ADMIN_UI.md). */
 @keyframes overlay-in {
   from {

@@ -4,7 +4,7 @@ import { StaggerGroup } from "@/shared/components/animations/StaggerGroup";
 
 export function VisionSection() {
   return (
-    <section className="relative py-24 bg-surface overflow-hidden">
+    <section className="relative py-24 bg-background overflow-hidden">
       <div className="container relative mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
         {/* Section Header */}
         <div className="mb-20 flex flex-col md:flex-row md:items-end justify-between gap-8 border-b border-outline-variant/30 pb-8">
@@ -26,7 +26,7 @@ export function VisionSection() {
           {/* Left Column: Mission Statement */}
           <StaggerGroup
             y={24}
-            className="flex flex-col h-full bg-surface-container-lowest p-8 md:p-12 rounded-md border border-outline-variant/30 justify-center"
+            className="flex flex-col h-full bg-surface p-8 md:p-12 rounded-md border border-outline-variant/30 justify-center"
           >
             <div className="inline-flex items-center gap-4 mb-8">
               <div className="w-6 h-[1px] bg-primary" />

@@ -3,7 +3,7 @@ import { TextReveal } from "@/shared/components/animations/TextReveal";
 
 export function DonationImpact() {
   return (
-    <section className="bg-surface border-t border-outline-variant/30 py-24">
+    <section className="bg-background border-t border-outline-variant/30 py-24">
       <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop text-center">
         <TextReveal
           as="h2"

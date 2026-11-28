@@ -15,7 +15,7 @@ export default function DonatePage() {
   return (
     <>
       <Navbar />
-      <main id="main-content" tabIndex={-1} className="flex-grow bg-surface-container-lowest">
+      <main id="main-content" tabIndex={-1} className="flex-grow bg-background">
         <DonateHero />
         <DonationPortal />
         <DonationImpact />

@@ -30,7 +30,7 @@ async function AnnualReportsList() {
         {reports.map((report) => (
           <Card
             key={report.id}
-            className="bg-surface-container-low border border-outline-variant/30 hover:border-outline transition-colors shadow-none rounded-none"
+            className="bg-surface border border-outline-variant/30 hover:border-outline transition-colors shadow-none rounded-none"
           >
             <CardHeader>
               <CardTitle className="text-primary text-xl font-light">{report.title}</CardTitle>
@@ -61,7 +61,7 @@ async function AnnualReportsList() {
   }
 
   return (
-    <div className="bg-surface-container-low border border-outline-variant/30 p-10 text-center">
+    <div className="bg-surface border border-outline-variant/30 p-10 text-center">
       <span className="material-symbols-outlined text-4xl text-on-surface-variant/70 mb-4">
         description
       </span>
@@ -83,7 +83,7 @@ function ReportsSkeleton() {
       {[1, 2, 3].map((i) => (
         <Card
           key={i}
-          className="bg-surface-container-low border border-outline-variant/30 shadow-none rounded-none"
+          className="bg-surface border border-outline-variant/30 shadow-none rounded-none"
         >
           <CardHeader>
             <div className="h-6 bg-surface-variant/30 rounded-none w-3/4 animate-pulse mb-2"></div>
@@ -100,7 +100,7 @@ function ReportsSkeleton() {
 
 export default function FinancialsPage() {
   return (
-    <main className="pb-section-gap bg-surface">
+    <main className="pb-section-gap bg-background">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-container-max">
         {/* Editorial Page Header */}
         <div className="pt-36 pb-20 lg:pt-48 lg:pb-28 border-b border-outline-variant/30 mb-16">
