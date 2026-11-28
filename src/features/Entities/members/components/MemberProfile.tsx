@@ -154,7 +154,7 @@ export function MemberProfile({ member }: MemberProfileProps) {
       {/* Biography Section */}
       {(profile?.biography || profile?.khmerBiography) && (
         <RevealOnScroll className="w-full">
-          <div className="mx-auto mb-8 flex w-full max-w-3xl flex-col items-start justify-between gap-4 border-b border-outline-variant/30 pb-4 sm:flex-row sm:items-center">
+          <div className="mx-auto mb-8 flex w-full max-w-5xl flex-col items-start justify-between gap-4 border-b border-outline-variant/30 pb-4 sm:flex-row sm:items-center">
             <h2 className="text-3xl font-light text-on-surface tracking-tight">My Story</h2>
             <div className="flex items-center gap-2 bg-surface-container-lowest border border-outline-variant/30 p-1 rounded-md">
               <button
@@ -200,7 +200,7 @@ export function MemberProfile({ member }: MemberProfileProps) {
       )}
 
       {!profile?.biography && !profile?.khmerBiography && (member.photos?.length ?? 0) > 1 && (
-        <section aria-labelledby="member-photos" className="w-full">
+        <section aria-labelledby="member-photos" className="mx-auto w-full max-w-5xl">
           <h2
             id="member-photos"
             className="mb-6 text-3xl font-light tracking-tight text-on-surface"

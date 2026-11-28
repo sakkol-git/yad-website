@@ -61,8 +61,8 @@ export function PhotoStory({ text, photos, name, lang, firstShownElsewhere }: Ph
       <div
         lang={lang}
         className={cn(
-          // A comfortable reading column, centred, with room for photos beside the text.
-          "mx-auto flow-root w-full max-w-3xl text-[17px] font-normal text-on-surface",
+          // Same width as the portrait and vision cards above, with room for photos beside the text.
+          "mx-auto flow-root w-full max-w-5xl text-[17px] font-normal text-on-surface",
           lang === "km" ? "leading-loose" : "leading-[1.8]",
         )}
         style={{ fontFamily: lang === "km" ? "var(--font-kantumruy-pro)" : undefined }}
@@ -94,7 +94,7 @@ export function PhotoStory({ text, photos, name, lang, firstShownElsewhere }: Ph
                       {photoButton(
                         photo,
                         "w-full aspect-[4/3] [&_img]:h-full [&_img]:object-cover",
-                        "(max-width: 768px) 50vw, 260px",
+                        "(max-width: 768px) 50vw, 504px",
                       )}
                     </li>
                   ))}
@@ -112,7 +112,7 @@ export function PhotoStory({ text, photos, name, lang, firstShownElsewhere }: Ph
                   block.side === "right" ? "md:float-right md:ml-8" : "md:float-left md:mr-8",
                 )}
               >
-                {photoButton(block.photo, "w-full", "(max-width: 768px) 100vw, 340px")}
+                {photoButton(block.photo, "w-full", "(max-width: 768px) 100vw, 460px")}
               </figure>
             </Fragment>
           );
