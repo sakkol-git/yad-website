@@ -1,70 +1,37 @@
-"use client";
+import { ChevronDown } from "lucide-react";
+import type { JourneyStage } from "@/shared/constants/infographic-tokens";
 
-import { JOURNEY_STAGES, CHART_HEX } from "@/shared/constants/infographic-tokens";
-
-interface StageCardProps {
-  stage: (typeof JOURNEY_STAGES)[number];
-  isActive: boolean;
-  index: number;
-}
-
-export function StageCard({ stage, isActive, index }: StageCardProps) {
+export function StageCard({ stage, index }: { stage: JourneyStage; index: number }) {
   return (
-    <div
-      className={`transition-all duration-700 ease-out ${
-        isActive ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
-      }`}
+    <details
+      name="student-journey-stage"
+      open={index === 0}
+      className="group rounded-sm open:bg-surface-container-low"
     >
-      <div
-        className={`relative p-6 border rounded-sm transition-colors duration-300 ${
-          isActive
-            ? "bg-surface border-primary/30"
-            : "bg-surface-container-low border-outline-variant/30"
-        }`}
-      >
-        {/* Stage number */}
-        <span className="absolute -top-3 left-4 bg-surface px-2 kicker-label text-on-surface-variant">
-          Stage {index + 1}
+      <summary className="flex cursor-pointer list-none items-center gap-4 px-3 py-5 text-primary focus-visible:outline-2 focus-visible:outline-offset-2 sm:px-6 [&::-webkit-details-marker]:hidden">
+        <span
+          aria-hidden="true"
+          className="grid size-10 shrink-0 place-items-center rounded-full border border-outline-variant font-mono text-sm group-open:border-primary group-open:bg-primary group-open:text-on-primary"
+        >
+          {String(index + 1).padStart(2, "0")}
         </span>
-
-        {/* Icon + Title */}
-        <div className="flex items-center gap-3 mb-3">
-          <div
-            className="w-10 h-10 rounded-sm flex items-center justify-center"
-            style={{
-              backgroundColor: isActive ? CHART_HEX.primary : CHART_HEX.surfaceVariant,
-              color: isActive ? "#ffffff" : CHART_HEX.onSurfaceVariant,
-              transition: "background-color 0.3s, color 0.3s",
-            }}
-          >
-            <span className="material-symbols-outlined text-xl">{stage.icon}</span>
-          </div>
-          <h4 className="text-base font-bold text-on-surface tracking-tight">{stage.title}</h4>
-        </div>
-
-        {/* Description */}
-        <p className="text-sm text-on-surface-variant font-light leading-relaxed mb-4">
-          {stage.description}
+        <span className="text-xl font-medium tracking-tight sm:text-2xl">{stage.title}</span>
+        <ChevronDown
+          aria-hidden="true"
+          size={18}
+          className="ml-auto shrink-0 group-open:rotate-180 motion-safe:transition-transform"
+        />
+      </summary>
+      <div className="mx-4 mb-6 border-l-2 border-secondary/40 pl-4 sm:ml-11 sm:mr-8 sm:pl-8">
+        <p className="max-w-prose leading-relaxed text-on-surface-variant">{stage.description}</p>
+        <p className="mt-5 flex flex-wrap items-baseline gap-x-3 text-primary">
+          <strong className="text-4xl font-medium tracking-tight">{stage.statNumber}</strong>
+          <span className="text-sm">{stage.statLabel}</span>
         </p>
-
-        {/* Stat */}
-        <div className="flex items-end gap-2 mb-2">
-          <span className="text-3xl font-light text-primary tracking-tighter tabular-nums">
-            {stage.statNumber}
-          </span>
-          <span className="text-xs text-on-surface-variant font-light pb-1">{stage.statLabel}</span>
-        </div>
-
-        {/* Donor impact callout */}
         {stage.donorImpact && (
-          <div className="mt-3 pt-3 border-t border-outline-variant/20 flex items-center gap-2">
-            <span className="material-symbols-outlined text-base text-secondary">
-              volunteer_activism
-            </span>
-            <span className="text-xs text-secondary font-bold">{stage.donorImpact}</span>
-          </div>
+          <p className="mt-3 text-sm font-semibold text-secondary">{stage.donorImpact}</p>
         )}
       </div>
-    </div>
+    </details>
   );
 }
