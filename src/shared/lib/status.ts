@@ -3,7 +3,7 @@
  * - success: done, good or active
  * - warning: waiting on staff (the only use of amber)
  * - info: scheduled, in progress, or waiting on someone else
- * - error: refused or failed
+ * - error: refused, failed or inactive member
  * - neutral: finished, closed, cancelled or inactive
  */
 export type StatusTone = "success" | "warning" | "info" | "error" | "neutral";
@@ -51,7 +51,7 @@ const TONES: Record<StatusDomain, Record<string, StatusTone>> = {
     failed: "error",
     refunded: "neutral",
   },
-  member: { active: "success", pending: "warning", inactive: "neutral", archived: "neutral" },
+  member: { active: "success", pending: "warning", inactive: "error", archived: "neutral" },
   role: { admin: "info", manager: "info", user: "neutral" },
 };
 

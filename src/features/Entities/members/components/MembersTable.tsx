@@ -115,6 +115,11 @@ export function MembersTable({
         pageSize={pageSize}
         isFiltered={filtered}
         onRowClick={setEditing}
+        rowClassName={(member) =>
+          member.status.trim().toLowerCase() === "inactive"
+            ? "text-error [&>td]:bg-error-container/40 hover:[&>td]:bg-error-container/70"
+            : undefined
+        }
         toolbar={
           <FilterBar
             bare
