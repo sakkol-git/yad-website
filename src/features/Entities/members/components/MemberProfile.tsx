@@ -6,6 +6,7 @@ import { ImageRevealMask } from "@/shared/components/animations/ImageRevealMask"
 import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
 import { StaggerGroup } from "@/shared/components/animations/StaggerGroup";
 import type { TeamMember } from "@/features/Entities/members/types/member.types";
+import { PhotoStory } from "./PhotoStory";
 
 interface MemberProfileProps {
   member: TeamMember;
@@ -136,30 +137,6 @@ export function MemberProfile({ member }: MemberProfileProps) {
         </div>
       </RevealOnScroll>
 
-      {member.photos && member.photos.length > 1 && (
-        <section aria-labelledby="member-photos" className="w-full">
-          <h2 id="member-photos" className="kicker-label text-primary mb-6">
-            More photos
-          </h2>
-          <ul className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            {member.photos.slice(1).map((photo) => (
-              <li
-                key={photo.url}
-                className="relative aspect-square overflow-hidden rounded-md border border-outline-variant/30"
-              >
-                <Image
-                  src={photo.url}
-                  alt={photo.alt || `${member.name}`}
-                  fill
-                  sizes="(max-width: 768px) 50vw, 25vw"
-                  className="object-cover"
-                />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
       {/* Biography Section */}
       {(profile?.biography || profile?.khmerBiography) && (
         <RevealOnScroll className="w-full">
@@ -194,20 +171,36 @@ export function MemberProfile({ member }: MemberProfileProps) {
               </button>
             </div>
           </div>
-          <div
+          <PhotoStory
             lang={storyLang}
-            className={`text-base font-light text-on-surface-variant max-w-[68ch] whitespace-pre-wrap leading-relaxed ${
-              storyLang === "km" ? "text-base leading-loose" : ""
-            }`}
-            style={{
-              fontFamily: storyLang === "km" ? "var(--font-kantumruy-pro)" : "inherit",
-            }}
-          >
-            {storyLang === "en"
-              ? profile.biography || profile.khmerBiography
-              : profile.khmerBiography || profile.biography}
-          </div>
+            name={member.name}
+            photos={member.photos ?? []}
+            firstShownElsewhere
+            text={
+              (storyLang === "en"
+                ? profile.biography || profile.khmerBiography
+                : profile.khmerBiography || profile.biography) ?? ""
+            }
+          />
         </RevealOnScroll>
+      )}
+
+      {!profile?.biography && !profile?.khmerBiography && (member.photos?.length ?? 0) > 1 && (
+        <section aria-labelledby="member-photos" className="w-full">
+          <h2
+            id="member-photos"
+            className="mb-6 text-3xl font-light tracking-tight text-on-surface"
+          >
+            Photos
+          </h2>
+          <PhotoStory
+            lang="en"
+            name={member.name}
+            photos={member.photos ?? []}
+            firstShownElsewhere
+            text=""
+          />
+        </section>
       )}
 
       {/* Education & Achievements */}

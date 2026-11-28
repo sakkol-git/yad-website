@@ -60,7 +60,7 @@ async function discardPending(admin: SupabaseClient, path: string) {
 }
 
 /**
- * Turns a pending image upload into a processed public image and returns its link.
+ * Turns a pending image upload into a processed public image; returns its link and size.
  * The pending file is removed either way once it has been read.
  */
 export async function publishImage(
@@ -71,8 +71,8 @@ export async function publishImage(
 ) {
   const bytes = await readPendingUpload(admin, pendingPath, kind, userId);
   try {
-    const { buffer } = await processImage(bytes, MEDIA_KINDS[kind].preset);
-    return await storeImage(admin, kind, buffer);
+    const { buffer, width, height } = await processImage(bytes, MEDIA_KINDS[kind].preset);
+    return { url: await storeImage(admin, kind, buffer), width, height };
   } finally {
     await discardPending(admin, pendingPath);
   }

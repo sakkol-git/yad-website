@@ -64,7 +64,12 @@ const KIND = {
   Programs: "program",
 } as const;
 
-async function replaceLink(admin: SupabaseClient, item: LinkedImage, newUrl: string) {
+async function replaceLink(
+  admin: SupabaseClient,
+  item: LinkedImage,
+  image: { url: string; width: number; height: number },
+) {
+  const newUrl = image.url;
   if (item.area === "Members") {
     const { data, error } = await admin
       .from("members")
@@ -74,7 +79,7 @@ async function replaceLink(admin: SupabaseClient, item: LinkedImage, newUrl: str
     if (error) throw error;
     const photos = readPhotos(data.photos);
     const list = photos.length ? photos : [{ url: data.avatar_url ?? "", alt: "" }];
-    const next = list.map((p) => (p.url === item.url ? { ...p, url: newUrl } : p));
+    const next = list.map((p) => (p.url === item.url ? { ...p, ...image } : p));
     const { error: updateError } = await admin
       .from("members")
       .update({ photos: next, avatar_url: next[0]?.url ?? null })
@@ -121,9 +126,9 @@ export const importLinkedImagesAction = createSafeAction(
       try {
         const bytes = await fetchLinkedImage(item.url);
         const kind = KIND[item.area];
-        const { buffer } = await processImage(bytes, MEDIA_KINDS[kind].preset);
+        const { buffer, width, height } = await processImage(bytes, MEDIA_KINDS[kind].preset);
         const url = await storeImage(adminClient, kind, buffer);
-        await replaceLink(adminClient, item, url);
+        await replaceLink(adminClient, item, { url, width, height });
         results.push({ ...item, ok: true, message: "Copied" });
       } catch (error) {
         results.push({
