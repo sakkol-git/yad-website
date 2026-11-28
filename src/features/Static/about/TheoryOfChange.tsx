@@ -1,273 +1,298 @@
 "use client";
 
+import Link from "next/link";
 import { useInViewAnimation } from "@/shared/hooks/useInViewAnimation";
 import { TextReveal } from "@/shared/components/animations/TextReveal";
 import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
 import { CHART_HEX } from "@/shared/constants/infographic-tokens";
+import { cn } from "@/shared/lib/utils";
 
-const COLUMNS = [
+/** Each stage is a step in a tree's growth, echoing the tree in the YAD logo. */
+const STAGES = [
   {
     id: "donors",
-    icon: "volunteer_activism",
+    stage: "Inputs",
+    verb: "Plant",
     title: "Donors & Partners",
-    subtitle: "Inputs",
-    color: "primary" as const,
     items: ["Scholarship Funding", "Operational Grants", "In-kind Support"],
+    art: SeedArt,
+    accent: CHART_HEX.primary,
+    ink: CHART_HEX.primary,
+    tint: "#e6eeea",
+    // Desktop: each step starts higher than the one before.
+    rise: "lg:pt-36",
   },
   {
     id: "programs",
-    icon: "hub",
+    stage: "Activities",
+    verb: "Nurture",
     title: "YAD Programs",
-    subtitle: "Activities",
-    color: "secondary" as const,
     items: ["DLTC Dormitory", "Porridge for Hope", "Community Schools"],
+    art: SproutArt,
+    accent: CHART_HEX.secondary,
+    ink: "#8a5600",
+    tint: CHART_HEX.secondaryContainer,
+    rise: "lg:pt-24",
   },
   {
     id: "graduates",
-    icon: "emoji_events",
+    stage: "Outcomes",
+    verb: "Grow",
     title: "Empowered Youth",
-    subtitle: "Outcomes",
-    color: "tertiary" as const,
     items: ["94% Career Placement", "University Graduates", "Community Leaders"],
+    art: TreeArt,
+    accent: CHART_HEX.tertiary,
+    ink: "#13617f",
+    tint: CHART_HEX.tertiaryContainer,
+    rise: "lg:pt-12",
   },
   {
     id: "cambodia",
-    icon: "public",
+    stage: "Impact",
+    verb: "Flourish",
     title: "A Better Cambodia",
-    subtitle: "Impact",
-    color: "primary" as const,
     items: ["Reduced Youth Poverty", "Civic Participation", "Systemic Change"],
+    art: GroveArt,
+    accent: CHART_HEX.primary,
+    ink: CHART_HEX.primary,
+    tint: "#e6eeea",
+    rise: "lg:pt-0",
   },
 ];
 
-const COLOR_MAP = {
-  primary: {
-    border: "border-primary/30",
-    icon: CHART_HEX.primary,
-    iconBg: `${CHART_HEX.primaryContainer}33`,
-    title: "text-primary",
-    arrow: CHART_HEX.primary,
-  },
-  secondary: {
-    border: "border-secondary/30",
-    icon: CHART_HEX.secondary,
-    iconBg: `${CHART_HEX.secondaryContainer}66`,
-    title: "text-secondary",
-    arrow: CHART_HEX.secondary,
-  },
-  tertiary: {
-    border: "border-tertiary/30",
-    icon: CHART_HEX.tertiary,
-    iconBg: `${CHART_HEX.tertiaryContainer}66`,
-    title: "text-tertiary",
-    arrow: CHART_HEX.tertiary,
-  },
-};
-
-// Horizontal animated arrow between columns
-function ArrowConnector({
-  isInView,
-  delay,
-  color,
-}: {
-  isInView: boolean;
-  delay: number;
-  color: string;
-}) {
-  return (
-    <div className="hidden lg:flex flex-col items-center justify-center flex-shrink-0 w-12">
-      <svg width="48" height="24" viewBox="0 0 48 24" overflow="visible">
-        {/* Animated horizontal line */}
-        <line
-          x1="0"
-          y1="12"
-          x2="40"
-          y2="12"
-          stroke={color}
-          strokeWidth="1.5"
-          strokeDasharray="40"
-          strokeDashoffset={isInView ? "0" : "40"}
-          strokeLinecap="round"
-          style={{
-            transition: `stroke-dashoffset 0.7s cubic-bezier(0.05, 0.7, 0.1, 1) ${delay}ms`,
-          }}
-        />
-        {/* Arrowhead */}
-        <polygon
-          points="38,7 48,12 38,17"
-          fill={color}
-          opacity={isInView ? 1 : 0}
-          style={{
-            transition: `opacity 0.3s ease ${delay + 400}ms`,
-          }}
-        />
-      </svg>
-    </div>
-  );
-}
-
 export function TheoryOfChange() {
-  const [ref, isInView] = useInViewAnimation<HTMLElement>({ threshold: 0.3 });
+  const [ref, isInView] = useInViewAnimation<HTMLDivElement>({ threshold: 0.15 });
 
   return (
-    <section
-      ref={ref}
-      className="bg-background border-t border-outline-variant/30 py-20 lg:py-28"
-    >
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
+    <section className="overflow-hidden border-t border-outline-variant/30 bg-background py-20 lg:py-28">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <RevealOnScroll className="mb-16">
-          <div className="flex items-center gap-4 mb-6">
-            <div className="w-6 h-[1px] bg-primary" />
-            <span className="uppercase tracking-[0.2em] text-xs font-bold text-primary">
+        <RevealOnScroll className="mb-12 lg:mb-4">
+          <div className="mb-6 flex items-center gap-4">
+            <div className="h-[1px] w-6 bg-primary" />
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary">
               Theory of Change
             </span>
           </div>
           <TextReveal
             as="h2"
             text="How your support creates change."
-            className="text-[2.5rem] md:text-[3.5rem] text-primary tracking-tighter leading-[1.0] mb-4"
+            className="mb-4 text-[2.5rem] leading-[1.0] tracking-tighter text-primary md:text-[3.5rem]"
           />
-          <p className="text-base text-on-surface-variant font-light leading-relaxed max-w-2xl">
+          <p className="max-w-2xl text-base font-light leading-relaxed text-on-surface-variant">
             Every dollar donated follows a clear, measurable pathway from input to lasting societal
             impact. This is our accountability framework.
           </p>
         </RevealOnScroll>
 
-        {/* Flow Diagram */}
-        <div className="flex flex-col lg:flex-row items-stretch gap-4 lg:gap-0">
-          {COLUMNS.map((col, i) => {
-            const colors = COLOR_MAP[col.color];
-            const isLast = i === COLUMNS.length - 1;
+        {/* Growth journey: a rising path on wide screens, a vertical one on phones. */}
+        <div ref={ref} className="relative">
+          {/* The path passes through the centre of each illustration. */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 800 240"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-x-0 top-0 hidden h-60 w-full transition-[clip-path] duration-[1600ms] ease-out motion-reduce:transition-none lg:block"
+            style={{ clipPath: isInView ? "inset(0 0% 0 0)" : "inset(0 100% 0 0)" }}
+          >
+            <defs>
+              <linearGradient
+                id="growth-path"
+                x1="0"
+                y1="0"
+                x2="800"
+                y2="0"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop offset="0.12" stopColor={CHART_HEX.primary} />
+                <stop offset="0.38" stopColor={CHART_HEX.secondary} />
+                <stop offset="0.62" stopColor={CHART_HEX.tertiary} />
+                <stop offset="0.88" stopColor={CHART_HEX.primary} />
+              </linearGradient>
+            </defs>
+            <path
+              d="M100 192 C200 192 200 144 300 144 C400 144 400 96 500 96 C600 96 600 48 700 48"
+              fill="none"
+              stroke="url(#growth-path)"
+              strokeWidth="4"
+              strokeDasharray="2 11"
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
 
-            return (
-              <div key={col.id} className="flex flex-row lg:flex-col lg:flex-1 items-center">
-                <div
-                  className={`relative flex-1 w-full p-6 lg:p-8 rounded-2xl border backdrop-blur-xl shadow-sm hover:shadow-ambient overflow-hidden group bg-surface ${colors.border} transition-all duration-700`}
-                  style={{
-                    opacity: isInView ? 1 : 0,
-                    transform: isInView ? "translateY(0)" : "translateY(24px)",
-                    transitionDelay: `${i * 150}ms`,
-                  }}
+          <ol
+            aria-label="How support moves from inputs to impact"
+            className="relative flex flex-col gap-6 lg:grid lg:grid-cols-4 lg:gap-0"
+          >
+            {STAGES.map((item, i) => {
+              const Art = item.art;
+              const isLast = i === STAGES.length - 1;
+
+              return (
+                <li
+                  key={item.id}
+                  className={cn(
+                    "group relative flex items-start gap-4 transition-[opacity,transform] duration-700 ease-out motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none lg:flex-col lg:items-center lg:gap-5 lg:px-3",
+                    isInView ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0",
+                    item.rise,
+                  )}
+                  style={{ transitionDelay: `${i * 220}ms` }}
                 >
-                  {/* Glass Shimmer / Gradient */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent dark:from-white/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-
-                  {/* Subtitle label */}
-                  <span className="text-[9px] uppercase tracking-[0.25em] font-bold text-on-surface-variant/60 block mb-3 relative z-10">
-                    {col.subtitle}
-                  </span>
-
-                  {/* Icon */}
-                  <div
-                    className="w-12 h-12 rounded-sm flex items-center justify-center mb-4"
-                    style={{ backgroundColor: colors.iconBg }}
-                  >
+                  {!isLast && (
                     <span
-                      className="material-symbols-outlined text-[22px]"
-                      style={{ color: colors.icon }}
+                      aria-hidden="true"
+                      className="absolute -bottom-6 left-8 top-16 border-l-2 border-dashed lg:hidden"
+                      style={{ borderColor: item.accent }}
+                    />
+                  )}
+
+                  <div
+                    aria-hidden="true"
+                    className="relative z-10 flex size-16 shrink-0 items-center justify-center rounded-full border-2 bg-surface shadow-sm transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105 motion-reduce:group-hover:rotate-0 motion-reduce:group-hover:scale-100 motion-reduce:transition-none lg:size-24"
+                    style={{ borderColor: item.accent, color: item.accent }}
+                  >
+                    <Art />
+                  </div>
+
+                  <div
+                    className={cn(
+                      "relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border p-5 shadow-sm transition-[transform,box-shadow] duration-300 group-hover:-translate-y-1 group-hover:shadow-ambient motion-reduce:group-hover:translate-y-0 motion-reduce:transition-none lg:w-full lg:p-6",
+                      isLast
+                        ? "border-primary bg-primary text-on-primary"
+                        : "border-outline-variant/40 bg-surface text-on-surface",
+                    )}
+                  >
+                    <p
+                      className="mb-2 text-xs font-bold uppercase tracking-[0.18em]"
+                      style={{ color: isLast ? CHART_HEX.secondaryContainer : item.ink }}
                     >
-                      {col.icon}
+                      {item.verb} · {item.stage}
+                    </p>
+                    <h3 className="mb-4 text-xl font-bold leading-snug tracking-tight">
+                      {item.title}
+                    </h3>
+                    <ul className="relative z-10 flex flex-wrap gap-2">
+                      {item.items.map((entry) => (
+                        <li
+                          key={entry}
+                          className={cn(
+                            "rounded-full px-3 py-1 text-sm leading-snug",
+                            isLast ? "bg-white/15 text-on-primary" : "text-on-surface",
+                          )}
+                          style={isLast ? undefined : { backgroundColor: item.tint }}
+                        >
+                          {entry}
+                        </li>
+                      ))}
+                    </ul>
+                    {/* Step number: fills the extra height of the taller steps. */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none mt-auto hidden select-none self-end pt-4 text-7xl font-extrabold leading-none opacity-15 lg:block"
+                      style={{ color: isLast ? "#ffffff" : item.accent }}
+                    >
+                      {i + 1}
                     </span>
                   </div>
-
-                  {/* Title */}
-                  <h3 className={`text-base font-bold tracking-tight mb-4 ${colors.title}`}>
-                    {col.title}
-                  </h3>
-
-                  {/* Items */}
-                  <ul className="space-y-2">
-                    {col.items.map((item) => (
-                      <li key={item} className="flex items-center gap-2">
-                        <div
-                          className="w-1 h-1 rounded-full shrink-0"
-                          style={{ backgroundColor: colors.icon }}
-                        />
-                        <span className="text-xs text-on-surface-variant font-light leading-snug">
-                          {item}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Mobile: downward arrow */}
-                {!isLast && (
-                  <div className="flex lg:hidden items-center justify-center w-12 py-1">
-                    <svg width="24" height="36" viewBox="0 0 24 36">
-                      <line
-                        x1="12"
-                        y1="0"
-                        x2="12"
-                        y2="28"
-                        stroke={colors.arrow}
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeDasharray="28"
-                        strokeDashoffset={isInView ? "0" : "28"}
-                        style={{ transition: `stroke-dashoffset 0.7s ease ${i * 150}ms` }}
-                      />
-                      <polygon
-                        points="6,26 12,36 18,26"
-                        fill={colors.arrow}
-                        opacity={isInView ? 1 : 0}
-                        style={{ transition: `opacity 0.3s ease ${i * 150 + 500}ms` }}
-                      />
-                    </svg>
-                  </div>
-                )}
-
-                {/* Desktop: rightward arrow connector */}
-                {!isLast && (
-                  <ArrowConnector
-                    isInView={isInView}
-                    delay={i * 150 + 600}
-                    color={CHART_HEX.primary}
-                  />
-                )}
-              </div>
-            );
-          })}
+                </li>
+              );
+            })}
+          </ol>
         </div>
 
         {/* Bottom attribution */}
-        <RevealOnScroll className="mt-10 pt-6 border-t border-outline-variant/30 flex flex-wrap gap-3 items-center justify-between">
-          <p className="text-xs text-on-surface-variant/60 font-light">
+        <RevealOnScroll className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant/30 pt-6">
+          <p className="text-xs font-light text-on-surface-variant">
             Based on the Logical Framework Approach (LFA) — the international standard for NGO
             impact reporting.
           </p>
-          <a
+          <Link
             href="/about/financials"
-            className="text-xs font-bold uppercase tracking-widest text-primary hover:underline flex items-center gap-1"
+            className="flex min-h-10 items-center gap-1 text-xs font-bold uppercase tracking-widest text-primary hover:underline"
           >
             View Full Financials
-            <span className="material-symbols-outlined text-sm">arrow_forward</span>
-          </a>
+            <span className="material-symbols-outlined text-sm" aria-hidden="true">
+              arrow_forward
+            </span>
+          </Link>
         </RevealOnScroll>
-
-        {/* Accessibility: hidden data table */}
-        <div className="sr-only">
-          <table aria-label="YAD Theory of Change framework">
-            <thead>
-              <tr>
-                <th>Stage</th>
-                <th>Name</th>
-                <th>Outputs</th>
-              </tr>
-            </thead>
-            <tbody>
-              {COLUMNS.map((col) => (
-                <tr key={col.id}>
-                  <td>{col.subtitle}</td>
-                  <td>{col.title}</td>
-                  <td>{col.items.join(", ")}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
       </div>
     </section>
+  );
+}
+
+/* Small drawings of the four growth stages. They take the stage colour. */
+
+function Art({ children }: { children: React.ReactNode }) {
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      className="size-11 lg:size-16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {children}
+    </svg>
+  );
+}
+
+function SeedArt() {
+  return (
+    <Art>
+      <path
+        d="M32 8c5 7 8 11 8 15a8 8 0 0 1-16 0c0-4 3-8 8-15Z"
+        fill="currentColor"
+        fillOpacity="0.15"
+      />
+      <ellipse cx="32" cy="43" rx="7" ry="5" fill="currentColor" transform="rotate(-18 32 43)" />
+      <path d="M8 52c8-5 16-6 24-6s16 1 24 6" />
+    </Art>
+  );
+}
+
+function SproutArt() {
+  return (
+    <Art>
+      <path d="M32 50V30" />
+      <path d="M32 34c-1-9-8-14-18-13 1 9 8 14 18 13Z" fill="currentColor" fillOpacity="0.2" />
+      <path d="M32 29c1-10 8-16 18-15-1 10-8 16-18 15Z" fill="currentColor" fillOpacity="0.35" />
+      <path d="M10 53c7-3 15-4 22-4s15 1 22 4" />
+    </Art>
+  );
+}
+
+function TreeArt() {
+  return (
+    <Art>
+      <path
+        d="M20 38a11 11 0 0 1-3-21 15 15 0 0 1 29-1 11 11 0 0 1-1 22Z"
+        fill="currentColor"
+        fillOpacity="0.2"
+      />
+      <path d="M32 54V28M32 40l-8-8M32 35l8-8" />
+      <path d="M18 55h28" />
+    </Art>
+  );
+}
+
+function GroveArt() {
+  return (
+    <Art>
+      <circle
+        cx="49"
+        cy="13"
+        r="6"
+        stroke={CHART_HEX.secondary}
+        fill={CHART_HEX.secondaryContainer}
+      />
+      <circle cx="29" cy="25" r="13" fill="currentColor" fillOpacity="0.2" />
+      <circle cx="13" cy="39" r="8" fill="currentColor" fillOpacity="0.35" />
+      <circle cx="48" cy="37" r="9" fill="currentColor" fillOpacity="0.35" />
+      <path d="M29 54V25M13 54V39M48 54V37M29 41l-6-6M5 55h54" />
+    </Art>
   );
 }
