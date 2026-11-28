@@ -15,6 +15,7 @@ export interface Room {
   name: string;
   capacity: number;
   status: "Available" | "Occupied" | "Maintenance" | string;
+  photos?: { url: string; alt: string }[] | null;
 }
 
 const STATUS_OPTIONS = ["Available", "Occupied", "Maintenance"].map((value) => ({
@@ -44,7 +45,36 @@ export function HomestaysTable({
     {
       id: "name",
       header: "Room",
-      cell: (room) => <span className="font-semibold">{room.name}</span>,
+      cell: (room) => {
+        const cover = room.photos?.[0];
+        return (
+          <span className="flex items-center gap-3">
+            {cover ? (
+              <img
+                src={cover.url}
+                alt=""
+                className="size-10 shrink-0 rounded-control object-cover"
+                loading="lazy"
+              />
+            ) : (
+              <span
+                aria-hidden="true"
+                className="flex size-10 shrink-0 items-center justify-center rounded-control bg-surface-container-low text-on-surface-variant material-symbols-outlined text-[20px]"
+              >
+                bed
+              </span>
+            )}
+            <span>
+              <span className="font-semibold">{room.name}</span>
+              <span className="block text-xs text-on-surface-variant">
+                {room.photos?.length
+                  ? `${room.photos.length} photo${room.photos.length === 1 ? "" : "s"}`
+                  : "No photos"}
+              </span>
+            </span>
+          </span>
+        );
+      },
     },
     {
       id: "capacity",

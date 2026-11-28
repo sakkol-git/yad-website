@@ -95,7 +95,7 @@ export function MemberProfile({ member }: MemberProfileProps) {
           {/* Left Column: Portrait */}
           <ImageRevealMask className="lg:col-span-5 relative w-full aspect-square rounded-md border border-outline-variant/30 overflow-hidden">
             <Image
-              alt={`${member.name} — ${member.role} at YAD`}
+              alt={member.photos?.[0]?.alt || `${member.name} — ${member.role} at YAD`}
               src={member.image}
               fill
               sizes="(max-width: 1024px) 100vw, 42vw"
@@ -135,6 +135,30 @@ export function MemberProfile({ member }: MemberProfileProps) {
           </div>
         </div>
       </RevealOnScroll>
+
+      {member.photos && member.photos.length > 1 && (
+        <section aria-labelledby="member-photos" className="w-full">
+          <h2 id="member-photos" className="kicker-label text-primary mb-6">
+            More photos
+          </h2>
+          <ul className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            {member.photos.slice(1).map((photo) => (
+              <li
+                key={photo.url}
+                className="relative aspect-square overflow-hidden rounded-md border border-outline-variant/30"
+              >
+                <Image
+                  src={photo.url}
+                  alt={photo.alt || `${member.name}`}
+                  fill
+                  sizes="(max-width: 768px) 50vw, 25vw"
+                  className="object-cover"
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {/* Biography Section */}
       {(profile?.biography || profile?.khmerBiography) && (

@@ -6,23 +6,9 @@ import { MembersRepository } from "@/server/repositories/members";
 import { createStaticClient } from "@/shared/lib/supabase/server";
 import { getMemberBySlug } from "@/server/public-data";
 import type { TeamMember } from "@/features/Entities/members/types/member.types";
+import { mapToTeamMember } from "@/features/Entities/members/mapMember";
 
 const membersRepo = new MembersRepository();
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function mapToTeamMember(row: any): TeamMember {
-  return {
-    id: row.id,
-    slug: row.slug || "",
-    category: row.type.toLowerCase(),
-    name: `${row.first_name} ${row.last_name}`.trim(),
-    role: row.role || "",
-    description: row.bio || "",
-    image: row.avatar_url || "",
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    profile: row.profile as any,
-  };
-}
 
 interface PageProps {
   params: Promise<{ slug: string }>;

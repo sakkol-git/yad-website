@@ -85,6 +85,7 @@ export const NAV_GROUPS: NavGroup[] = [
       },
       { name: "Homestays", href: "/admin/homestays", icon: "home", adminOnly: true },
       { name: "Audit log", href: "/admin/audit", icon: "history", adminOnly: true },
+      { name: "Image storage", href: "/admin/media", icon: "photo_library", adminOnly: true },
     ],
   },
 ];

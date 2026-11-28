@@ -2,6 +2,9 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { createSafeAction } from "@/shared/lib/safe-action";
+import { planImage, saveWithMedia } from "../media/apply";
+import { deleteImages } from "../media/storage";
+import { UserFacingError } from "../errors";
 import { partnersService } from "../services/partners.service";
 import { recordAudit } from "../services/audit.service";
 import {
@@ -27,8 +30,11 @@ export const getPartners = createSafeAction(
 
 export const createPartner = createSafeAction(
   { schema: partnerDataSchema, role: "manager" },
-  async (data, { sessionClient, user }) => {
-    const created = await partnersService.create(sessionClient, data);
+  async ({ logo, ...data }, { sessionClient, adminClient, user }) => {
+    const logoPlan = await planImage(adminClient, logo, null, "partner", user!.id);
+    const created = await saveWithMedia([logoPlan], () =>
+      partnersService.create(sessionClient, { ...data, logo_url: logoPlan.value }),
+    );
     await recordAudit(user!.id, "CREATE", "partners", created.id);
     refresh();
     return true;
@@ -37,8 +43,17 @@ export const createPartner = createSafeAction(
 
 export const updatePartner = createSafeAction(
   { schema: updatePartnerSchema, role: "manager" },
-  async ({ id, data }, { sessionClient, user }) => {
-    await partnersService.update(sessionClient, id, data);
+  async ({ id, data: { logo, ...data } }, { sessionClient, adminClient, user }) => {
+    const { data: current } = await adminClient
+      .from("partners")
+      .select("logo_url")
+      .eq("id", id)
+      .maybeSingle();
+    if (!current) throw new UserFacingError("This partner no longer exists.");
+    const logoPlan = await planImage(adminClient, logo, current.logo_url, "partner", user!.id);
+    await saveWithMedia([logoPlan], () =>
+      partnersService.update(sessionClient, id, { ...data, logo_url: logoPlan.value }),
+    );
     await recordAudit(user!.id, "UPDATE", "partners", id);
     refresh();
     return true;
@@ -47,8 +62,14 @@ export const updatePartner = createSafeAction(
 
 export const deletePartner = createSafeAction(
   { schema: deletePartnerSchema, role: "manager" },
-  async ({ id }, { sessionClient, user }) => {
+  async ({ id }, { sessionClient, adminClient, user }) => {
+    const { data: current } = await adminClient
+      .from("partners")
+      .select("logo_url")
+      .eq("id", id)
+      .maybeSingle();
     await partnersService.delete(sessionClient, id);
+    await deleteImages(adminClient, [current?.logo_url]);
     await recordAudit(user!.id, "DELETE", "partners", id);
     refresh();
     return true;

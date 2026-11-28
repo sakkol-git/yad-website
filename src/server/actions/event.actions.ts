@@ -5,6 +5,9 @@ import { revalidatePath, updateTag } from "next/cache";
 import { recordAudit } from "../services/audit.service";
 import { CACHE_TAGS } from "@/server/cache-tags";
 import { eventsService } from "../services/events.service";
+import { planImage, saveWithMedia } from "../media/apply";
+import { deleteImages } from "../media/storage";
+import { UserFacingError } from "../errors";
 import { z } from "zod";
 import {
   getEventsSchema,
@@ -36,16 +39,21 @@ export const getEvents = createSafeAction(
 
 export const createEvent = createSafeAction(
   { schema: eventDataSchema, role: "manager" },
-  async (parsedData, { sessionClient, user }) => {
+  async (parsedData, { sessionClient, adminClient, user }) => {
+    const image = await planImage(adminClient, parsedData.image, null, "event", user!.id);
     const dataToSubmit = {
       name: parsedData.name,
       description: parsedData.description || null,
       venue: parsedData.venue || null,
       capacity: parsedData.capacity || null,
       status: parsedData.status,
+      image_url: image.value,
+      image_alt: image.value ? parsedData.image_alt || null : null,
     };
 
-    const created = await eventsService.create(sessionClient, dataToSubmit);
+    const created = await saveWithMedia([image], () =>
+      eventsService.create(sessionClient, dataToSubmit),
+    );
     await recordAudit(user!.id, "CREATE", "events", created.id);
     revalidatePath("/admin/events");
     updateTag(CACHE_TAGS.events);
@@ -56,16 +64,31 @@ export const createEvent = createSafeAction(
 
 export const updateEvent = createSafeAction(
   { schema: updateEventSchema, role: "manager" },
-  async ({ id, data: parsedData }, { sessionClient, user }) => {
+  async ({ id, data: parsedData }, { sessionClient, adminClient, user }) => {
+    const { data: current } = await adminClient
+      .from("events")
+      .select("image_url")
+      .eq("id", id)
+      .maybeSingle();
+    if (!current) throw new UserFacingError("This event no longer exists.");
+    const image = await planImage(
+      adminClient,
+      parsedData.image,
+      current.image_url,
+      "event",
+      user!.id,
+    );
     const dataToSubmit = {
       name: parsedData.name,
       description: parsedData.description || null,
       venue: parsedData.venue || null,
       capacity: parsedData.capacity || null,
       status: parsedData.status,
+      image_url: image.value,
+      image_alt: image.value ? parsedData.image_alt || null : null,
     };
 
-    await eventsService.update(sessionClient, id, dataToSubmit);
+    await saveWithMedia([image], () => eventsService.update(sessionClient, id, dataToSubmit));
     await recordAudit(user!.id, "UPDATE", "events", id);
     revalidatePath("/admin/events");
     updateTag(CACHE_TAGS.events);
@@ -76,8 +99,14 @@ export const updateEvent = createSafeAction(
 
 export const deleteEvent = createSafeAction(
   { schema: deleteEventSchema, role: "manager" },
-  async ({ id }, { sessionClient }) => {
+  async ({ id }, { sessionClient, adminClient }) => {
+    const { data: current } = await adminClient
+      .from("events")
+      .select("image_url")
+      .eq("id", id)
+      .maybeSingle();
     await eventsService.delete(sessionClient, id);
+    await deleteImages(adminClient, [current?.image_url]);
     revalidatePath("/admin/events");
     updateTag(CACHE_TAGS.events);
     updateTag(CACHE_TAGS.impact);

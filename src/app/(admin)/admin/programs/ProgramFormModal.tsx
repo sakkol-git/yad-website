@@ -1,6 +1,7 @@
 "use client";
 
 import { z } from "zod";
+import { imageChangeField } from "@/server/validators/media.schema";
 import {
   createProgramAction,
   updateProgramAction,
@@ -9,11 +10,12 @@ import {
 import { FormField } from "@/shared/components/admin/forms/FormField";
 import { StaffFormDialog } from "@/shared/components/admin/forms/StaffFormDialog";
 import { useStaffForm } from "@/shared/components/admin/forms/useStaffForm";
+import { ImageUploadField } from "@/shared/components/admin/forms/MediaFields";
 import { FormInput } from "@/shared/components/ui/FormInput";
 import { FormSelect } from "@/shared/components/ui/FormSelect";
 import { FormTextarea } from "@/shared/components/ui/FormTextarea";
 
-// Stricter than the server: staff must give a start date, and the image must be a full link.
+// Stricter than the server: staff must give a start date.
 const programSchema = z.object({
   title: z.string().trim().min(1, "Enter a program title"),
   description: z.string().trim().min(1, "Enter a short description"),
@@ -22,10 +24,7 @@ const programSchema = z.object({
   start_date: z.string().min(1, "Choose a start date"),
   end_date: z.string().optional(),
   beneficiaries_count: z.number({ error: "Enter a number" }).int().min(0, "Enter 0 or more"),
-  image_url: z
-    .url({ error: "Enter a full link starting with https://" })
-    .optional()
-    .or(z.literal("")),
+  image: imageChangeField,
 });
 
 const LABELS = {
@@ -36,7 +35,7 @@ const LABELS = {
   start_date: "Start date",
   end_date: "End date",
   beneficiaries_count: "People reached",
-  image_url: "Image link",
+  image: "Image",
 };
 
 export function ProgramFormModal({
@@ -61,7 +60,6 @@ export function ProgramFormModal({
       const data = {
         ...values,
         end_date: values.end_date || null,
-        image_url: values.image_url || null,
       } as ProgramFormData;
       return editing ? updateProgramAction({ id: editing.id, data }) : createProgramAction(data);
     },
@@ -164,20 +162,8 @@ export function ProgramFormModal({
         />
       </FormField>
 
-      <FormField
-        label={LABELS.image_url}
-        htmlFor={id("image_url")}
-        description="A web address starting with https://"
-        error={form.errors.image_url}
-        optional
-      >
-        <FormInput
-          inputSize="md"
-          name="image_url"
-          type="url"
-          placeholder="https://"
-          defaultValue={initialData?.image_url ?? ""}
-        />
+      <FormField label={LABELS.image} htmlFor={id("image")} error={form.errors.image} optional>
+        <ImageUploadField name="image" kind="program" currentUrl={initialData?.image_url} />
       </FormField>
     </StaffFormDialog>
   );

@@ -93,6 +93,32 @@ INSERT INTO t.results VALUES
 ('47','record partial refund','rows=0',t.run('service_role',NULL,'update donations set refunded_amount=1 where false')),
 ('webhook','ledger hidden from users','rows=0',t.run('authenticated','aaaaaaaa-0000-4000-8000-000000000002','select * from stripe_webhook_events'));
 
+-- Media uploads
+INSERT INTO storage.objects(bucket_id,name,created_at) VALUES
+  ('media','member/a.webp',now()),
+  ('uploads','incoming/member/u/new',now()),
+  ('uploads','incoming/member/u/old',now() - interval '2 days');
+INSERT INTO rooms(id,name) VALUES('bbbbbbbb-0000-4000-8000-000000000002','Room 2');
+INSERT INTO t.results VALUES
+('media','anon reads public images','rows=1',t.run('anon',NULL,'select * from storage.objects where bucket_id=''media''')),
+('media','anon cannot read pending uploads','rows=0',t.run('anon',NULL,'select * from storage.objects where bucket_id=''uploads''')),
+('media','staff cannot read pending uploads','rows=0',t.run('authenticated','aaaaaaaa-0000-4000-8000-000000000001','select * from storage.objects where bucket_id=''uploads''')),
+('media','anon cannot add files','denied',t.run('anon',NULL,'insert into storage.objects(bucket_id,name) values(''media'',''x'')')),
+('media','staff cannot add files directly','denied',t.run('authenticated','aaaaaaaa-0000-4000-8000-000000000001','insert into storage.objects(bucket_id,name) values(''media'',''x'')')),
+('media','anon cannot delete images','rows=0',t.run('anon',NULL,'delete from storage.objects where bucket_id=''media''')),
+('media','uploads bucket is private','rows=1',t.run('postgres',NULL,'select 1 from storage.buckets where id=''uploads'' and public=false and file_size_limit=20971520')),
+('media','media bucket is public webp only','rows=1',t.run('postgres',NULL,'select 1 from storage.buckets where id=''media'' and public and allowed_mime_types=array[''image/webp'']')),
+('media','stale uploads listed','rows=1',t.run('service_role',NULL,'select * from stale_uploads()')),
+('media','anon cannot list uploads','denied',t.run('anon',NULL,'select * from stale_uploads()')),
+('media','staff cannot list uploads','denied',t.run('authenticated','aaaaaaaa-0000-4000-8000-000000000001','select * from stale_uploads()')),
+('photos','five member photos allowed','rows=1',t.run('service_role',NULL,'insert into members(first_name,last_name,slug,photos) values(''p'',''5'',''p5'',''[{"url":"a"},{"url":"b"},{"url":"c"},{"url":"d"},{"url":"e"}]'')')),
+('photos','six member photos refused','denied',t.run('service_role',NULL,'insert into members(first_name,last_name,slug,photos) values(''p'',''6'',''p6'',''[{"url":"a"},{"url":"b"},{"url":"c"},{"url":"d"},{"url":"e"},{"url":"f"}]'')')),
+('photos','photos must be a list','denied',t.run('service_role',NULL,'insert into members(first_name,last_name,slug,photos) values(''p'',''o'',''po'',''{"url":"a"}'')')),
+('photos','seven room photos refused','denied',t.run('service_role',NULL,'update rooms set photos=''[1,2,3,4,5,6,7]'' where id=''bbbbbbbb-0000-4000-8000-000000000002''')),
+('photos','six room photos allowed','rows=1',t.run('service_role',NULL,'update rooms set photos=''[1,2,3,4,5,6]'' where id=''bbbbbbbb-0000-4000-8000-000000000002''')),
+('photos','public view shows photos','rows=1',t.run('anon',NULL,'select photos from public_members where slug=''act''')),
+('photos','public view hides email','denied',t.run('anon',NULL,'select email from public_members'));
+
 \pset pager off
 SELECT item, name, expected, got FROM t.results WHERE expected <> got ORDER BY item;
 SELECT count(*) AS checks, count(*) FILTER (WHERE expected <> got) AS failed FROM t.results;

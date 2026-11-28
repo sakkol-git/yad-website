@@ -13,7 +13,10 @@ for file in migrations/*.sql; do
   echo "apply $file"
   run -1 -f "$file"
 done
-for file in migrations/2026112[7-9]*.sql; do
+# Re-apply the newest batch (same date prefix) to prove it can be run again. Older
+# migrations are not re-run after newer ones: a deployed database never does that.
+latest=$(ls migrations/*.sql | sed -E 's#.*/([0-9]{8}).*#\1#' | sort | tail -1)
+for file in migrations/"$latest"*.sql; do
   echo "re-apply $file"
   run -1 -f "$file"
 done

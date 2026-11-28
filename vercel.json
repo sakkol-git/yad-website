@@ -1,5 +1,7 @@
 {
-  "regions": ["sin1"],
+  "regions": [
+    "sin1"
+  ],
   "cleanUrls": true,
   "trailingSlash": false,
   "headers": [
@@ -43,6 +45,12 @@
       "source": "/about/governace",
       "destination": "/about/governance",
       "permanent": true
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/media-cleanup",
+      "schedule": "30 20 * * *"
     }
   ]
 }

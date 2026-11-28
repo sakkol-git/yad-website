@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { paginationShape } from "./pagination.schema";
+import { imageChangeField } from "./media.schema";
 
 export const getProgramsSchema = z.object({
   ...paginationShape,
@@ -23,7 +24,7 @@ export const programDataSchema = z.object({
     .optional()
     .transform((v) => v || null),
   beneficiaries_count: z.number().int().min(0).default(0),
-  image_url: z.string().optional(),
+  image: imageChangeField,
 });
 
 export const updateProgramSchema = z.object({

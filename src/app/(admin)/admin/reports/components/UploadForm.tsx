@@ -1,31 +1,28 @@
 "use client";
 
-import { z } from "zod";
 import { uploadReportAction } from "@/server/actions/report.actions";
-import { uploadReportSchema, validateReportFile } from "@/server/validators/report.schema";
+import { newReportSchema } from "@/server/validators/report.schema";
 import { FormField } from "@/shared/components/admin/forms/FormField";
 import { StaffFormDialog } from "@/shared/components/admin/forms/StaffFormDialog";
 import { useStaffForm } from "@/shared/components/admin/forms/useStaffForm";
-import { FileInput } from "@/shared/components/admin/forms/SpecialInputs";
+import { DocumentUploadField } from "@/shared/components/admin/forms/MediaFields";
 import { FormInput } from "@/shared/components/ui/FormInput";
-
-const uploadSchema = uploadReportSchema.extend({
-  file: z.any().superRefine((file, ctx) => {
-    const problem = validateReportFile(file instanceof File ? file : null);
-    if (problem) ctx.addIssue({ code: "custom", message: problem });
-  }),
-});
 
 const LABELS = { title: "Title", year: "Year", file: "PDF file" };
 
 /** "Add report" dialog: title, year and the PDF. */
 export function UploadForm({ open, onClose }: { open: boolean; onClose: () => void }) {
   const form = useStaffForm({
-    schema: uploadSchema,
+    schema: newReportSchema,
     prepare: (values) => ({ ...values, year: values.year === "" ? NaN : Number(values.year) }),
     successMessage: "Report added",
     onSuccess: onClose,
-    onSubmit: (_values, formData) => uploadReportAction(formData),
+    onSubmit: (values) =>
+      uploadReportAction({
+        title: String(values.title ?? ""),
+        year: Number(values.year),
+        file: String(values.file ?? ""),
+      }),
   });
   const id = form.fieldId;
   return (
@@ -66,7 +63,7 @@ export function UploadForm({ open, onClose }: { open: boolean; onClose: () => vo
         description="PDF only, up to 20 MB."
         error={form.errors.file}
       >
-        <FileInput name="file" accept="application/pdf,.pdf" required />
+        <DocumentUploadField name="file" kind="report" />
       </FormField>
     </StaffFormDialog>
   );

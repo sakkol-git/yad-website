@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { paginationShape } from "./pagination.schema";
+import { imageChangeField } from "./media.schema";
 
 export const getEventsSchema = z.object({
   ...paginationShape,
@@ -12,6 +13,8 @@ export const eventDataSchema = z.object({
   venue: z.string().optional().or(z.literal("")),
   capacity: z.coerce.number().positive().optional().or(z.literal("")),
   status: z.enum(["Upcoming", "Ongoing", "Completed", "Cancelled"]).default("Upcoming"),
+  image: imageChangeField,
+  image_alt: z.string().trim().max(200, "Keep the description under 200 characters").optional(),
 });
 
 export const updateEventSchema = z.object({

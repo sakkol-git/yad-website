@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { paginationShape } from "./pagination.schema";
+import { imageChangeField } from "./media.schema";
 
 export const getPartnersSchema = z.object(paginationShape);
 
@@ -23,10 +24,7 @@ export const partnerDataSchema = z.object({
   phone: optionalText(50),
   partnership_type: optionalText(100),
   notes: optionalText(2000),
-  logo_url: z
-    .union([z.literal(""), z.url({ protocol: /^https?$/, error: "Must be a valid URL" })])
-    .optional()
-    .transform((v) => v || null),
+  logo: imageChangeField,
 });
 
 export const updatePartnerSchema = z.object({

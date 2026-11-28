@@ -5,6 +5,8 @@ import { memberDataSchema } from "@/server/validators/member.schema";
 import { FormField, FormSection } from "@/shared/components/admin/forms/FormField";
 import { StaffFormDialog } from "@/shared/components/admin/forms/StaffFormDialog";
 import { useStaffForm } from "@/shared/components/admin/forms/useStaffForm";
+import { PhotoListField } from "@/shared/components/admin/forms/MediaFields";
+import { PHOTO_LIMITS } from "@/shared/constants/media";
 import { FormInput } from "@/shared/components/ui/FormInput";
 import { FormSelect } from "@/shared/components/ui/FormSelect";
 import { FormTextarea } from "@/shared/components/ui/FormTextarea";
@@ -18,6 +20,7 @@ interface Member {
   status: string;
   bio: string | null;
   avatar_url?: string | null;
+  photos?: { url: string; alt: string }[] | null;
   role?: string | null;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   profile?: any | null;
@@ -40,7 +43,7 @@ const LABELS = {
   bio: "Short bio",
   biography: "Story in English",
   khmer_biography: "Story in Khmer",
-  avatar_url: "Photo link",
+  photos: "Photos",
   quote: "Quote",
   vision: "Vision",
   education: "Education",
@@ -147,15 +150,22 @@ export function MemberFormModal({ isOpen, onClose, mode, initialData }: MemberFo
         <FormField {...field("role")} description="For example: board member, program lead">
           <FormInput inputSize="md" name="role" defaultValue={initialData?.role ?? ""} />
         </FormField>
-        <FormField {...field("avatar_url")} description="A web address starting with https://">
-          <FormInput
-            inputSize="md"
-            name="avatar_url"
-            type="url"
-            placeholder="https://"
-            defaultValue={initialData?.avatar_url ?? ""}
-          />
-        </FormField>
+        <PhotoListField
+          name="photos"
+          kind="member"
+          max={PHOTO_LIMITS.member}
+          label={LABELS.photos}
+          id={id("photos")}
+          error={form.errors.photos}
+          description="The first photo is shown on the member card."
+          initial={
+            initialData?.photos?.length
+              ? initialData.photos
+              : initialData?.avatar_url
+                ? [{ url: initialData.avatar_url, alt: "" }]
+                : []
+          }
+        />
       </FormSection>
 
       <FormSection title="Profile" className="border-t border-outline-variant/60 pt-5">

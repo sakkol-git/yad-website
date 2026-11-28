@@ -23,6 +23,7 @@ export interface Database {
       };
       members: {
         Row: {
+          photos: Json;
           id: string;
           first_name: string;
           last_name: string;
@@ -38,6 +39,7 @@ export interface Database {
           updated_at: string;
         };
         Insert: {
+          photos?: Json;
           id?: string;
           first_name: string;
           last_name: string;
@@ -53,6 +55,7 @@ export interface Database {
           updated_at?: string;
         };
         Update: {
+          photos?: Json;
           id?: string;
           first_name?: string;
           last_name?: string;
@@ -507,6 +510,7 @@ export interface Database {
       };
       rooms: {
         Row: {
+          photos: Json;
           id: string;
           name: string;
           capacity: number;
@@ -515,6 +519,7 @@ export interface Database {
           updated_at: string;
         };
         Insert: {
+          photos?: Json;
           id?: string;
           name: string;
           capacity?: number;
@@ -523,6 +528,7 @@ export interface Database {
           updated_at?: string;
         };
         Update: {
+          photos?: Json;
           id?: string;
           name?: string;
           capacity?: number;
@@ -686,6 +692,7 @@ export interface Database {
           bio: string | null;
           avatar_url: string | null;
           created_at: string;
+          photos: Json;
         };
         Relationships: [];
       };

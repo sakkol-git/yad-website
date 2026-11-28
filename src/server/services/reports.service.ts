@@ -4,13 +4,10 @@ import { ReportsRepository, type Report } from "../repositories/reports";
 import { requireAdmin } from "../permissions";
 import { recordAudit } from "./audit.service";
 import { UserFacingError } from "../errors";
-import {
-  uploadReportSchema,
-  updateReportSchema,
-  validateReportFile,
-} from "../validators/report.schema";
+import { uploadReportSchema, updateReportSchema } from "../validators/report.schema";
 
 import { createAdminClient } from "@/shared/lib/supabase/admin";
+import { takePendingPdf } from "../media/storage";
 
 const STORAGE_BUCKET = "reports";
 
@@ -40,33 +37,28 @@ export class ReportsService {
   async uploadReport(
     supabase: SupabaseClient<Database>,
     rawData: { title: string; year: number },
-    file: File,
+    pendingPath: string,
   ) {
     const user = await requireAdmin(supabase);
 
     // Validate metadata
     const validated = uploadReportSchema.parse(rawData);
 
-    // Validate file
-    const fileError = validateReportFile(file);
-    if (fileError) throw new UserFacingError(fileError);
+    // The browser sent the file straight to private storage; check it really is a PDF.
+    const adminClient = createAdminClient();
+    const bytes = await takePendingPdf(adminClient, pendingPath, user.id);
 
     // Build a deterministic, collision-safe storage path
-    const fileExt = file.name.split(".").pop()?.toLowerCase() ?? "pdf";
-    const fileName = `annual-report-${validated.year}-${Date.now()}.${fileExt}`;
+    const fileName = `annual-report-${validated.year}-${Date.now()}.pdf`;
     const filePath = `reports/${fileName}`;
 
-    // Upload to Supabase Storage using the admin client (service role)
-    // to bypass Storage RLS, while the session client handles DB and auth.
-    const adminClient = createAdminClient();
-    const arrayBuffer = await file.arrayBuffer();
-
+    // Stored with the service role; the session client handles the database record.
     const { error: uploadError } = await adminClient.storage
       .from(STORAGE_BUCKET)
-      .upload(filePath, arrayBuffer, {
+      .upload(filePath, bytes, {
         cacheControl: "3600",
         upsert: false,
-        contentType: file.type || "application/pdf",
+        contentType: "application/pdf",
       });
 
     if (uploadError) {
@@ -88,7 +80,7 @@ export class ReportsService {
         year: validated.year,
         file_url: fileUrl,
         file_path: filePath,
-        file_size_bytes: file.size,
+        file_size_bytes: bytes.byteLength,
       })
       .select()
       .single();

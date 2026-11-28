@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { paginationShape } from "./pagination.schema";
+import { imageChangeField } from "./media.schema";
 
 export const getDonorsSchema = z.object({
   ...paginationShape,
@@ -11,7 +12,7 @@ export const donorDataSchema = z.object({
   amount: z.coerce.number().positive().optional().or(z.literal("")),
   donation_date: z.string().optional().or(z.literal("")),
   description: z.string().optional().or(z.literal("")),
-  avatar_url: z.string().url("Must be a valid URL").optional().or(z.literal("")),
+  photo: imageChangeField,
   country: z.string().optional().or(z.literal("")),
   is_public: z.coerce.boolean().default(false),
   status: z.enum(["Active", "Archived"]).default("Active"),

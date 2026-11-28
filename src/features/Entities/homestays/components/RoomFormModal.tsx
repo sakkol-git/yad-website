@@ -5,11 +5,13 @@ import { roomDataSchema } from "@/server/validators/room.schema";
 import { FormField } from "@/shared/components/admin/forms/FormField";
 import { StaffFormDialog } from "@/shared/components/admin/forms/StaffFormDialog";
 import { useStaffForm } from "@/shared/components/admin/forms/useStaffForm";
+import { PhotoListField } from "@/shared/components/admin/forms/MediaFields";
+import { PHOTO_LIMITS } from "@/shared/constants/media";
 import { FormInput } from "@/shared/components/ui/FormInput";
 import { FormSelect } from "@/shared/components/ui/FormSelect";
 import type { Room } from "./HomestaysTable";
 
-const LABELS = { name: "Room name", capacity: "Sleeps", status: "Status" };
+const LABELS = { name: "Room name", capacity: "Sleeps", status: "Status", photos: "Photos" };
 type RoomStatus = "Available" | "Occupied" | "Maintenance";
 
 /** "Add room", or "Edit" when a room is given. */
@@ -31,6 +33,7 @@ export function RoomFormModal({
         name: String(values.name ?? ""),
         capacity: Number(values.capacity),
         status: String(values.status) as RoomStatus,
+        photos: String(values.photos ?? "[]"),
       };
       return room ? updateRoomAction({ id: room.id, data }) : createRoomAction(data);
     },
@@ -40,7 +43,7 @@ export function RoomFormModal({
     <StaffFormDialog
       open={open}
       onClose={onClose}
-      size="sm"
+      size="md"
       title={room ? `Edit ${room.name}` : "Add room"}
       submitLabel={room ? "Save changes" : "Add room"}
       form={form}
@@ -76,6 +79,16 @@ export function RoomFormModal({
           </FormSelect>
         </FormField>
       </div>
+      <PhotoListField
+        name="photos"
+        kind="room"
+        max={PHOTO_LIMITS.room}
+        label={LABELS.photos}
+        id={id("photos")}
+        error={form.errors.photos}
+        description="The first photo represents the room."
+        initial={room?.photos ?? []}
+      />
     </StaffFormDialog>
   );
 }

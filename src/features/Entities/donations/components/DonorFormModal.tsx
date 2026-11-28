@@ -7,6 +7,7 @@ import { StaffFormDialog } from "@/shared/components/admin/forms/StaffFormDialog
 import { useStaffForm } from "@/shared/components/admin/forms/useStaffForm";
 import { MoneyInput } from "@/shared/components/admin/forms/SpecialInputs";
 import { Checkbox } from "@/shared/components/admin/ui/Checkbox";
+import { ImageUploadField } from "@/shared/components/admin/forms/MediaFields";
 import { FormInput } from "@/shared/components/ui/FormInput";
 import { FormSelect } from "@/shared/components/ui/FormSelect";
 import { FormTextarea } from "@/shared/components/ui/FormTextarea";
@@ -38,7 +39,7 @@ const LABELS = {
   donation_date: "Donation date",
   status: "Status",
   country: "Country",
-  avatar_url: "Photo link",
+  photo: "Photo",
   description: "About this donor",
 };
 
@@ -118,18 +119,12 @@ export function DonorFormModal({ isOpen, onClose, mode, initialData }: DonorForm
       />
 
       <FormField
-        label={LABELS.avatar_url}
-        htmlFor={id("avatar_url")}
-        description="A web address starting with https://"
-        error={form.errors.avatar_url}
+        label={LABELS.photo}
+        htmlFor={id("photo")}
+        description="Shown on the public donor page when the donor is public."
+        error={form.errors.photo}
       >
-        <FormInput
-          inputSize="md"
-          name="avatar_url"
-          type="url"
-          placeholder="https://"
-          defaultValue={initialData?.avatar_url ?? ""}
-        />
+        <ImageUploadField name="photo" kind="donor" currentUrl={initialData?.avatar_url} />
       </FormField>
 
       <FormField

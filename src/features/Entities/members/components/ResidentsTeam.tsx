@@ -1,22 +1,7 @@
 import { TeamMemberCard } from "./TeamMemberCard";
 import { getMembersByCategory } from "@/server/public-data";
 import { StaggerGroup } from "@/shared/components/animations/StaggerGroup";
-import type { TeamMember } from "@/features/Entities/members/types/member.types";
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function mapToTeamMember(row: any): TeamMember {
-  return {
-    id: row.id,
-    slug: row.slug || "",
-    category: row.type.toLowerCase(),
-    name: `${row.first_name} ${row.last_name}`.trim(),
-    role: row.role || "",
-    description: row.bio || "",
-    image: row.avatar_url || "",
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    profile: row.profile as any,
-  };
-}
+import { mapToTeamMember } from "@/features/Entities/members/mapMember";
 
 export async function ResidentsTeam() {
   const dbResidents = await getMembersByCategory("Resident");

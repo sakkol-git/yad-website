@@ -5,6 +5,7 @@ import { eventDataSchema } from "@/server/validators/event.schema";
 import { FormField } from "@/shared/components/admin/forms/FormField";
 import { StaffFormDialog } from "@/shared/components/admin/forms/StaffFormDialog";
 import { useStaffForm } from "@/shared/components/admin/forms/useStaffForm";
+import { ImageUploadField } from "@/shared/components/admin/forms/MediaFields";
 import { FormInput } from "@/shared/components/ui/FormInput";
 import { FormSelect } from "@/shared/components/ui/FormSelect";
 import { FormTextarea } from "@/shared/components/ui/FormTextarea";
@@ -16,6 +17,8 @@ interface Event {
   venue: string | null;
   capacity: number | null;
   status: string;
+  image_url?: string | null;
+  image_alt?: string | null;
 }
 
 interface EventFormModalProps {
@@ -31,6 +34,8 @@ const LABELS = {
   venue: "Venue",
   status: "Status",
   capacity: "Places",
+  image: "Image",
+  image_alt: "Describe the image",
 };
 
 export function EventFormModal({ isOpen, onClose, mode, initialData }: EventFormModalProps) {
@@ -102,6 +107,28 @@ export function EventFormModal({ isOpen, onClose, mode, initialData }: EventForm
           />
         </FormField>
       </div>
+
+      <FormField
+        label={LABELS.image}
+        htmlFor={id("image")}
+        description="Shown on the events page."
+        error={form.errors.image}
+      >
+        <ImageUploadField name="image" kind="event" currentUrl={initialData?.image_url} />
+      </FormField>
+      <FormField
+        label={LABELS.image_alt}
+        htmlFor={id("image_alt")}
+        description="For people who can't see the image. Leave empty if it adds nothing."
+        error={form.errors.image_alt}
+      >
+        <FormInput
+          inputSize="md"
+          name="image_alt"
+          maxLength={200}
+          defaultValue={initialData?.image_alt ?? ""}
+        />
+      </FormField>
     </StaffFormDialog>
   );
 }

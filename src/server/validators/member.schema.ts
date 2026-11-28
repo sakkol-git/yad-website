@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { paginationShape } from "./pagination.schema";
+import { photoListField } from "./media.schema";
+import { PHOTO_LIMITS } from "@/shared/constants/media";
 
 export const getMembersSchema = z.object({
   ...paginationShape,
@@ -14,7 +16,7 @@ export const memberDataSchema = z.object({
   type: z.enum(["Founder", "Resident", "Alumni"]).default("Resident"),
   status: z.enum(["Pending", "Active", "Inactive", "Archived"]).default("Pending"),
   bio: z.string().optional().or(z.literal("")),
-  avatar_url: z.string().url("Must be a valid URL").optional().or(z.literal("")),
+  photos: photoListField(PHOTO_LIMITS.member),
   role: z.string().optional().or(z.literal("")),
 
   // Profile nested fields that we extract from raw data

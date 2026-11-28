@@ -5,6 +5,7 @@ import { partnerDataSchema } from "@/server/validators/partner.schema";
 import { FormField } from "@/shared/components/admin/forms/FormField";
 import { StaffFormDialog } from "@/shared/components/admin/forms/StaffFormDialog";
 import { useStaffForm } from "@/shared/components/admin/forms/useStaffForm";
+import { ImageUploadField } from "@/shared/components/admin/forms/MediaFields";
 import { FormInput } from "@/shared/components/ui/FormInput";
 import { FormTextarea } from "@/shared/components/ui/FormTextarea";
 
@@ -32,7 +33,7 @@ const LABELS = {
   email: "Email",
   phone: "Phone",
   partnership_type: "Partnership type",
-  logo_url: "Logo link",
+  logo: "Logo",
   notes: "Notes",
 };
 
@@ -45,7 +46,7 @@ export function PartnerFormModal({ isOpen, onClose, mode, initialData }: Partner
     onSubmit: (_values, formData) =>
       editing
         ? updatePartner({ id: editing.id, data: Object.fromEntries(formData) })
-        : createPartner(formData),
+        : createPartner(Object.fromEntries(formData)),
   });
   const id = form.fieldId;
 
@@ -109,18 +110,12 @@ export function PartnerFormModal({ isOpen, onClose, mode, initialData }: Partner
       </FormField>
 
       <FormField
-        label={LABELS.logo_url}
-        htmlFor={id("logo_url")}
-        description="A web address starting with https://"
-        error={form.errors.logo_url}
+        label={LABELS.logo}
+        htmlFor={id("logo")}
+        description="The whole logo is kept, with its transparent background."
+        error={form.errors.logo}
       >
-        <FormInput
-          inputSize="md"
-          name="logo_url"
-          type="url"
-          placeholder="https://"
-          defaultValue={initialData?.logo_url ?? ""}
-        />
+        <ImageUploadField name="logo" kind="partner" currentUrl={initialData?.logo_url} />
       </FormField>
 
       <FormField label={LABELS.notes} htmlFor={id("notes")} error={form.errors.notes}>

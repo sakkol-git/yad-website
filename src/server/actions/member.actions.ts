@@ -5,6 +5,10 @@ import { revalidatePath, updateTag } from "next/cache";
 import { recordAudit } from "../services/audit.service";
 import { CACHE_TAGS } from "@/server/cache-tags";
 import { membersService } from "../services/members.service";
+import { planPhotos, saveWithMedia } from "../media/apply";
+import { deleteImages } from "../media/storage";
+import { readPhotos } from "../validators/media.schema";
+import { UserFacingError } from "../errors";
 import {
   getMembersSchema,
   memberDataSchema,
@@ -56,8 +60,9 @@ export const getMembers = createSafeAction(
 
 export const createMember = createSafeAction(
   { schema: memberDataSchema, role: "manager" },
-  async (parsedData, { sessionClient, user }) => {
+  async (parsedData, { sessionClient, adminClient, user }) => {
     const profile = extractProfileData(parsedData);
+    const photos = await planPhotos(adminClient, parsedData.photos, [], "member", user!.id);
 
     const randomSuffix = Math.random().toString(36).substring(2, 6);
     const slug = `${parsedData.first_name}-${parsedData.last_name}-${randomSuffix}`
@@ -73,13 +78,17 @@ export const createMember = createSafeAction(
       type: parsedData.type,
       status: parsedData.status,
       bio: parsedData.bio || null,
-      avatar_url: parsedData.avatar_url || null,
+      // The first photo is the profile photo shown on member cards.
+      avatar_url: photos.value[0]?.url ?? null,
+      photos: photos.value,
       role: parsedData.role || null,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       profile: profile as any,
     };
 
-    const created = await membersService.create(sessionClient, dataToSubmit);
+    const created = await saveWithMedia([photos], () =>
+      membersService.create(sessionClient, dataToSubmit),
+    );
     await recordAudit(user!.id, "CREATE", "members", created.id);
     revalidatePath("/admin/members");
     updateTag(CACHE_TAGS.members);
@@ -92,8 +101,21 @@ export const createMember = createSafeAction(
 
 export const updateMember = createSafeAction(
   { schema: updateMemberSchema, role: "manager" },
-  async ({ id, data: parsedData }, { sessionClient, user }) => {
+  async ({ id, data: parsedData }, { sessionClient, adminClient, user }) => {
     const profile = extractProfileData(parsedData);
+    const { data: current } = await adminClient
+      .from("members")
+      .select("photos")
+      .eq("id", id)
+      .maybeSingle();
+    if (!current) throw new UserFacingError("This member no longer exists.");
+    const photos = await planPhotos(
+      adminClient,
+      parsedData.photos,
+      readPhotos(current.photos),
+      "member",
+      user!.id,
+    );
 
     const dataToSubmit = {
       first_name: parsedData.first_name,
@@ -102,13 +124,14 @@ export const updateMember = createSafeAction(
       type: parsedData.type,
       status: parsedData.status,
       bio: parsedData.bio || null,
-      avatar_url: parsedData.avatar_url || null,
+      avatar_url: photos.value[0]?.url ?? null,
+      photos: photos.value,
       role: parsedData.role || null,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       profile: profile as any,
     };
 
-    await membersService.update(sessionClient, id, dataToSubmit);
+    await saveWithMedia([photos], () => membersService.update(sessionClient, id, dataToSubmit));
     await recordAudit(user!.id, "UPDATE", "members", id);
     revalidatePath("/admin/members");
     updateTag(CACHE_TAGS.members);
@@ -121,8 +144,17 @@ export const updateMember = createSafeAction(
 
 export const deleteMember = createSafeAction(
   { schema: deleteMemberSchema, role: "manager" },
-  async ({ id }, { sessionClient, user }) => {
+  async ({ id }, { sessionClient, adminClient, user }) => {
+    const { data: current } = await adminClient
+      .from("members")
+      .select("photos, avatar_url")
+      .eq("id", id)
+      .maybeSingle();
     await membersService.delete(sessionClient, id);
+    await deleteImages(adminClient, [
+      current?.avatar_url,
+      ...readPhotos(current?.photos).map((p) => p.url),
+    ]);
     await recordAudit(user!.id, "DELETE", "members", id);
     updateTag(CACHE_TAGS.members);
     revalidatePath("/admin/members");

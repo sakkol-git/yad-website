@@ -5,23 +5,19 @@ import { revalidatePath, updateTag } from "next/cache";
 import { reportsService } from "@/server/services/reports.service";
 import { toUserMessage } from "@/server/errors";
 import { CACHE_TAGS } from "@/server/cache-tags";
+import { newReportSchema } from "@/server/validators/report.schema";
 
 /**
  * Uploads a new annual report PDF.
  * Auth: requires admin session.
- * Validates title, year, and file via the service layer.
+ * The PDF was already sent to private storage by the browser; `file` is its pending path.
  */
-export async function uploadReportAction(formData: FormData) {
+export async function uploadReportAction(input: { title: string; year: number; file: string }) {
   // Use the session client so requireAdmin can check the user's role
   const supabase = await createClient();
 
-  const title = formData.get("title") as string;
-  const yearStr = formData.get("year") as string;
-  const file = formData.get("file") as File;
-
-  const year = parseInt(yearStr, 10);
-
   try {
+    const { title, year, file } = newReportSchema.parse(input);
     // requireAdmin is called inside the service with the session client
     await reportsService.uploadReport(supabase, { title, year }, file);
 
