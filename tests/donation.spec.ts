@@ -1,26 +1,25 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-test("Donation flow requires inputs", async ({ page }) => {
-  await page.goto("/donate/flow");
-
-  // Submit button should be disabled initially or validation should prevent it
-  const submitButton = page.locator('button[type="submit"]').first();
-  await expect(submitButton).toBeDisabled();
-
-  // Checking that email input exists
-  const emailInput = page.locator('input[type="email"]').first();
-  await expect(emailInput).toBeVisible();
-});
-
-test("checkout keeps exit and support links in a dedicated shell", async ({ page }) => {
-  await page.goto("/donate/flow");
-  await expect(
-    page.getByRole("banner").getByRole("link", { name: "Back to donations" }),
-  ).toHaveAttribute("href", "/donate");
-  await expect(
-    page.getByRole("contentinfo").getByRole("link", { name: "Contact" }),
-  ).toHaveAttribute("href", "/contact");
-  await expect(
-    page.getByRole("main").getByRole("heading", { name: "Donation details" }),
-  ).toBeVisible();
-});
+for (const path of [
+  "/donate",
+  "/donate/flow?amount=150",
+  "/donate/review",
+  "/payment?type=donation",
+  "/payment/local?type=donation",
+  "/payment/stripe?type=donation",
+]) {
+  test(`direct donation page from ${path}`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/donate$/);
+    const main = page.getByRole("main");
+    await expect(main.getByRole("heading", { name: "Donate to YAD" })).toBeVisible();
+    const qr = main.getByAltText("YAD ACLEDA Bank donation QR code, merchant ID 24482224");
+    await expect(qr).toBeVisible();
+    await expect(qr).toHaveJSProperty("naturalWidth", 398);
+    await expect(main.getByRole("link", { name: "Save QR image" })).toHaveAttribute(
+      "href",
+      "/assets/images/Bank-image-qr.jpg",
+    );
+    await expect(main.locator("form, iframe")).toHaveCount(0);
+  });
+}

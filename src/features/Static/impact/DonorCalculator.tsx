@@ -161,7 +161,7 @@ export function DonorCalculator() {
 
           {/* CTA */}
           <Button asChild className="w-full" size="lg">
-            <Link href={`/donate?amount=${amount}`}>Donate ${amount} Now</Link>
+            <Link href="/donate">Donate to YAD</Link>
           </Button>
         </div>
       </RevealOnScroll>

@@ -17,7 +17,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/news", priority: 0.6, changeFrequency: "weekly" as const },
     { path: "/report", priority: 0.6, changeFrequency: "monthly" as const },
     { path: "/get-involved/volunteer", priority: 0.6, changeFrequency: "monthly" as const },
-    { path: "/donate/flow", priority: 0.8, changeFrequency: "monthly" as const },
     { path: "/apply", priority: 0.6, changeFrequency: "monthly" as const },
     { path: "/impact", priority: 0.8, changeFrequency: "monthly" as const },
     { path: "/get-involved", priority: 0.8, changeFrequency: "monthly" as const },

@@ -38,22 +38,9 @@ test("the first keyboard focus remains visible in forced colors", async ({ page 
   await expect(skipLink).toHaveCSS("outline-width", "2px");
 });
 
-test("donation details show a formatted total and link to financial reporting", async ({
-  page,
-}) => {
-  await page.goto("/donate/flow?amount=150");
-  await expect(page.getByRole("heading", { name: "Donation details" })).toBeVisible();
-  await expect(page.getByRole("main").getByText("$150.00 USD", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Read our financial reports" })).toHaveAttribute(
-    "href",
-    "/about/financials",
-  );
-  await expect(page.getByText("Fund Allocation", { exact: true })).toHaveCount(0);
-});
-
 test("visitors are not asked for cookie permission", async ({ page, context }) => {
-  await page.goto("/donate/flow");
-  await expect(page.getByRole("heading", { name: "Donation details" })).toBeVisible();
+  await page.goto("/donate");
+  await expect(page.getByRole("heading", { name: "Donate to YAD" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Decline Optional" })).toHaveCount(0);
   await expect(page.getByText("Cookie preferences")).toHaveCount(0);
   expect((await context.cookies()).map((cookie) => cookie.name)).not.toContain(

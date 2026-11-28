@@ -67,18 +67,3 @@ test("signed-out portal visitors reach login with their entry route", async ({ p
   expect(new URL(page.url()).searchParams.get("redirectedFrom")).toBe("/portal/bookings");
   await expect(page.getByRole("textbox", { name: /email/i })).toBeVisible();
 });
-
-test("donation presets show selection independently of color at 320px", async ({ page }) => {
-  await page.emulateMedia({ forcedColors: "active" });
-  await page.goto("/donate/flow?amount=50");
-  const preset = page.getByRole("button", { name: "$50", exact: true });
-  const alternative = page.getByRole("button", { name: "$100", exact: true });
-  await expect(preset).toHaveAttribute("aria-pressed", "true");
-  await expect(preset.locator("svg")).toBeVisible();
-  await alternative.focus();
-  await page.keyboard.press("Space");
-  await expect(alternative).toHaveAttribute("aria-pressed", "true");
-  await expect(alternative.locator("svg")).toBeVisible();
-  await expect(preset).toHaveAttribute("aria-pressed", "false");
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-});

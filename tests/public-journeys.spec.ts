@@ -29,20 +29,6 @@ test("homestay request form asks for dates and no card details", async ({ page }
   await expect(page.getByPlaceholder("0000 0000 0000 0000")).toHaveCount(0);
 });
 
-test("donation form rejects amounts outside the displayed bounds", async ({ page }) => {
-  await page.goto("/donate/flow");
-  const amount = page.getByRole("spinbutton", { name: "Custom Amount" });
-  for (const [value, valid] of [
-    ["0", false],
-    ["1.01", true],
-    ["100000", true],
-    ["100001", false],
-  ] as const) {
-    await amount.fill(value);
-    expect(await amount.evaluate((input: HTMLInputElement) => input.validity.valid)).toBe(valid);
-  }
-});
-
 test("navigation heading preserves words for assistive technology", async ({ page }) => {
   await page.goto("/get-involved");
   await expect(
@@ -61,15 +47,6 @@ for (const route of ["/about", "/impact", "/about/financials"]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   });
 }
-
-test("legacy review returns to details and a preset gift carries into the form", async ({
-  page,
-}) => {
-  await page.goto("/donate/review");
-  await expect(page).toHaveURL(/\/donate\/flow$/);
-  await page.goto("/donate/flow?amount=150");
-  await expect(page.getByRole("spinbutton", { name: "Custom Amount" })).toHaveValue("150");
-});
 
 test("skip link moves keyboard focus to the public content", async ({ page }) => {
   await gotoSettled(page, "/get-involved");

@@ -18,7 +18,9 @@ export default async function LocalPaymentPage({ searchParams }: LocalPaymentPag
   const id = resolvedSearchParams.id as string;
   const type = resolvedSearchParams.type as "donation" | "booking";
 
-  if (!id || !type || (type !== "donation" && type !== "booking")) {
+  if (type === "donation") redirect("/donate");
+
+  if (!id || type !== "booking") {
     redirect("/");
   }
 
