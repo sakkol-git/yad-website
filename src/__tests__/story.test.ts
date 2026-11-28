@@ -1,46 +1,82 @@
 import { describe, expect, it } from "vitest";
-import { buildStory, type StoryBlock } from "@/shared/lib/story";
+import { buildStory, splitLongParagraph, type StoryBlock } from "@/shared/lib/story";
 
 const photos = [1, 2, 3, 4, 5].map((n) => ({ url: `https://x/${n}.webp`, alt: `p${n}` }));
-const paragraphs = (count: number) =>
-  Array.from({ length: count }, (_, i) => `Paragraph ${i + 1}.`).join("\n\n");
+const sentence = "My name is Sample and I study in Phnom Penh with support from YAD. ";
+const paragraph = (n: number) => `Paragraph ${n}. ${sentence.repeat(3).trim()}`;
+const paragraphs = (count: number, join = "\n\n") =>
+  Array.from({ length: count }, (_, i) => paragraph(i + 1)).join(join);
 
-/** "T" for a paragraph, the photo number for a photo, e.g. "T 2 T T 3". */
+/** "T" for a paragraph, the number for a photo, "[2 3]" for photos side by side. */
 const shape = (blocks: StoryBlock[]) =>
-  blocks.map((b) => (b.type === "text" ? "T" : String(b.number))).join(" ");
+  blocks
+    .map((b) =>
+      b.type === "text"
+        ? "T"
+        : b.type === "photo"
+          ? String(b.number)
+          : `[${b.photos.map((p) => p.number).join(" ")}]`,
+    )
+    .join(" ");
 
 describe("buildStory", () => {
-  it("spreads photos evenly between paragraphs, skipping the portrait", () => {
-    const blocks = buildStory(paragraphs(8), photos, { firstShownElsewhere: true });
-    const order = shape(blocks);
-    expect(order).toBe("T T 2 T T 3 T 4 T T 5 T");
-    // Text before the first photo and after the last, and never two photos in a row.
-    expect(order.startsWith("T")).toBe(true);
-    expect(order.endsWith("T")).toBe(true);
-    expect(order).not.toMatch(/\d \d/);
+  it("spreads photos through the text with text before, after and between them", () => {
+    const order = shape(buildStory(paragraphs(8), photos, { firstShownElsewhere: true }));
+    expect(order).toMatch(/^T/);
+    expect(order).toMatch(/T$/);
+    expect(order).not.toMatch(/\d \d|\[/); // no two photos together, no gallery needed
+    expect(order.match(/\d/g)).toEqual(["2", "3", "4", "5"]);
   });
 
-  it("never starts with a photo and alternates sides", () => {
-    const blocks = buildStory(paragraphs(2), photos.slice(0, 3), { firstShownElsewhere: true });
-    expect(blocks[0].type).toBe("text");
+  it("treats each line as a paragraph when the story has no blank lines", () => {
+    const blocks = buildStory(paragraphs(6, "\n"), photos, { firstShownElsewhere: true });
+    expect(blocks.filter((b) => b.type === "text")).toHaveLength(6);
+    expect(shape(blocks)).not.toMatch(/\[/);
+  });
+
+  it("breaks one huge paragraph at sentence ends so photos can sit inside it", () => {
+    const wall = sentence.repeat(60).trim(); // about 4,000 characters, no line breaks
+    const blocks = buildStory(wall, photos, { firstShownElsewhere: true });
+    const texts = blocks.filter((b) => b.type === "text");
+    expect(texts.length).toBeGreaterThan(5);
+    expect(texts.every((b) => b.type === "text" && b.text.length <= 700)).toBe(true);
+    expect(shape(blocks)).not.toMatch(/\d \d|\[/);
+  });
+
+  it("splits Khmer text at the Khmer full stop", () => {
+    const khmer = "ខ្ញុំរៀននៅភ្នំពេញ។ ".repeat(80);
+    const parts = splitLongParagraph(khmer);
+    expect(parts.length).toBeGreaterThan(1);
+    expect(parts.every((p) => p.endsWith("។"))).toBe(true);
+  });
+
+  it("leaves short paragraphs whole", () => {
+    expect(splitLongParagraph("Short. Text.")).toEqual(["Short. Text."]);
+  });
+
+  it("shows photos that have nowhere else to go side by side, not stacked", () => {
+    const blocks = buildStory("Only one short paragraph.", photos, { firstShownElsewhere: true });
+    expect(shape(blocks)).toBe("T [2 3 4 5]");
+  });
+
+  it("alternates sides for photos beside the text", () => {
+    const blocks = buildStory(paragraphs(6), photos.slice(0, 3), { firstShownElsewhere: true });
     const sides = blocks.flatMap((b) => (b.type === "photo" ? [b.side] : []));
     expect(sides).toEqual(["right", "left"]);
   });
 
-  it("puts photos that don't fit after the last paragraph", () => {
-    const blocks = buildStory("Only one paragraph.", photos, { firstShownElsewhere: true });
-    expect(shape(blocks)).toBe("T 2 3 4 5");
-  });
-
   it("places marked photos exactly and spreads the rest", () => {
-    const text = "Intro.\n\nMiddle.\n[photo 4]\nAfter the marker.\n\nEnd.";
+    const text = `${paragraph(1)}\n\n${paragraph(2)}\n[photo 4]\n${paragraph(3)}\n\n${paragraph(4)}`;
     const blocks = buildStory(text, photos, { firstShownElsewhere: true });
-    const middle = blocks.findIndex((b) => b.type === "text" && b.text === "Middle.");
-    expect(blocks[middle + 1]).toMatchObject({ type: "photo", number: 4 });
-    expect(blocks[middle + 2]).toMatchObject({ type: "text", text: "After the marker." });
-    const numbers = blocks.flatMap((b) => (b.type === "photo" ? [b.number] : []));
-    expect(numbers.sort()).toEqual([2, 3, 4, 5]);
+    const second = blocks.findIndex((b) => b.type === "text" && b.text.startsWith("Paragraph 2"));
+    expect(blocks[second + 1]).toMatchObject({ type: "photo", number: 4 });
     expect(blocks.some((b) => b.type === "text" && b.text.includes("[photo"))).toBe(false);
+    expect(shape(blocks).match(/\d+/g)?.filter((n) => Number(n) < 6).sort()).toEqual([
+      "2",
+      "3",
+      "4",
+      "5",
+    ]);
   });
 
   it("drops markers for the portrait, unknown or repeated photos", () => {
@@ -54,19 +90,18 @@ describe("buildStory", () => {
     expect(shape(blocks)).toBe("T 2 T");
   });
 
-  it("keeps single line breaks inside a paragraph", () => {
-    const blocks = buildStory("Line one\nline two\n\nNext", []);
-    expect(blocks).toEqual([
+  it("keeps single line breaks inside a paragraph when blank lines are used", () => {
+    expect(buildStory("Line one\nline two\n\nNext", [])).toEqual([
       { type: "text", text: "Line one\nline two" },
       { type: "text", text: "Next" },
     ]);
   });
 
   it("returns only photos when there is no text", () => {
-    expect(shape(buildStory("  \n\n ", photos, { firstShownElsewhere: true }))).toBe("2 3 4 5");
+    expect(shape(buildStory("  \n\n ", photos, { firstShownElsewhere: true }))).toBe("[2 3 4 5]");
   });
 
   it("uses every photo when none is shown elsewhere", () => {
-    expect(shape(buildStory(paragraphs(1), photos.slice(0, 2)))).toBe("T 1 2");
+    expect(shape(buildStory(paragraphs(3), photos.slice(0, 2)))).toMatch(/^T 1 T 2 T$/);
   });
 });

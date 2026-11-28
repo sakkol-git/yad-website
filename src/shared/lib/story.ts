@@ -7,10 +7,44 @@ export interface StoryPhoto {
 
 export type StoryBlock =
   | { type: "text"; text: string }
-  | { type: "photo"; photo: StoryPhoto; number: number; side: "left" | "right" };
+  | { type: "photo"; photo: StoryPhoto; number: number; side: "left" | "right" }
+  /** Several photos with no text between them: shown side by side, not stacked. */
+  | { type: "gallery"; photos: { photo: StoryPhoto; number: number }[] };
 
 /** A line that is only "[photo 3]" (English or Khmer word, any case or spacing). */
 const MARKER = /^\s*\[\s*(?:photo|រូបថត|រូប)\s*(\d+)\s*\]\s*$/i;
+
+/** Paragraphs longer than this are split at sentence ends so the story stays readable. */
+const LONG_PARAGRAPH = 900;
+const TARGET_PARAGRAPH = 550;
+
+/** Splits one long paragraph into a few readable ones at sentence ends (English or Khmer). */
+export function splitLongParagraph(text: string): string[] {
+  if (text.length <= LONG_PARAGRAPH) return [text];
+  const sentences = text.match(/[^.!?។៕]+(?:[.!?។៕]+["'”’)\]]*|$)\s*/g) ?? [text];
+  const chunks: string[] = [];
+  let current = "";
+  for (const sentence of sentences) {
+    if (current && current.length + sentence.length > TARGET_PARAGRAPH) {
+      chunks.push(current.trim());
+      current = "";
+    }
+    current += sentence;
+  }
+  if (current.trim()) chunks.push(current.trim());
+  return chunks;
+}
+
+/**
+ * Finds paragraphs: blank lines separate them. When the author used no blank lines at all, each
+ * line is a paragraph. Very long paragraphs are split at sentence ends.
+ */
+function toBlocks(text: string): string[] {
+  const normalized = text.replace(/\r\n?/g, "\n").trim();
+  if (!normalized) return [];
+  const byBlankLine = normalized.split(/\n[ \t]*\n/);
+  return byBlankLine.length > 1 ? byBlankLine : normalized.split("\n");
+}
 
 interface Options {
   /** Photo 1 is already shown above the story (e.g. the profile portrait). */
@@ -18,9 +52,10 @@ interface Options {
 }
 
 /**
- * Lays out a story with its photos. The text is split into paragraphs at blank lines. A line such
- * as "[photo 3]" places that photo exactly there; the other photos are spread evenly between
- * paragraphs. Photos alternate right and left so text can flow around them.
+ * Lays out a story with its photos. A line such as "[photo 3]" places that photo exactly there;
+ * the other photos are spread evenly through the text (by length, not paragraph count), never
+ * two together where there is text to put between them, and never before the first paragraph.
+ * Photos alternate right and left so text can flow around them.
  */
 export function buildStory(
   text: string,
@@ -34,15 +69,16 @@ export function buildStory(
   // 1. Paragraphs and markers, in reading order.
   type Raw = { type: "text"; text: string } | { type: "marker"; number: number };
   const raw: Raw[] = [];
-  const paragraphs = text.replace(/\r\n?/g, "\n").split(/\n[ \t]*\n/);
-  for (const paragraph of paragraphs) {
+  for (const block of toBlocks(text)) {
     let lines: string[] = [];
     const flush = () => {
       const joined = lines.join("\n").trim();
-      if (joined) raw.push({ type: "text", text: joined });
+      for (const paragraph of joined ? splitLongParagraph(joined) : []) {
+        raw.push({ type: "text", text: paragraph });
+      }
       lines = [];
     };
-    for (const line of paragraph.split("\n")) {
+    for (const line of block.split("\n")) {
       const marker = line.match(MARKER);
       if (!marker) {
         lines.push(line);
@@ -59,45 +95,75 @@ export function buildStory(
     flush();
   }
 
-  // 2. Spread the photos without a marker evenly between paragraphs, avoiding the places just
-  //    before an author-placed photo so two photos never land together.
-  const unplaced: number[] = [];
-  for (let n = first; n <= photos.length; n++) if (!used.has(n)) unplaced.push(n);
-  const slots: number[] = []; // text ordinals (1-based) a photo may follow
-  let ordinalSeen = 0;
+  // 2. Places a photo may go: after a paragraph that isn't already followed by a placed photo.
+  const slots: { ordinal: number; end: number }[] = [];
+  let ordinal = 0;
+  let length = 0;
   raw.forEach((block, index) => {
     if (block.type !== "text") return;
-    ordinalSeen++;
-    if (raw[index + 1]?.type !== "marker") slots.push(ordinalSeen);
+    ordinal++;
+    length += block.text.length;
+    if (raw[index + 1]?.type !== "marker") slots.push({ ordinal, end: length });
   });
-  const after = new Map<number, number[]>(); // text ordinal -> photo numbers (0 = before all)
+
+  // 3. Spread the remaining photos evenly through the text, one per place where possible.
+  const unplaced: number[] = [];
+  for (let n = first; n <= photos.length; n++) if (!used.has(n)) unplaced.push(n);
+  const after = new Map<number, number[]>(); // paragraph ordinal -> photo numbers
+  const taken = new Set<number>();
   unplaced.forEach((number, i) => {
-    const slot =
-      slots.length === 0
-        ? ordinalSeen // no free place: after the last paragraph (0 when there is no text)
-        : slots[
-            Math.min(slots.length - 1, Math.floor(((i + 1) * slots.length) / (unplaced.length + 1)))
-          ];
+    let slot = ordinal; // nowhere better: after the last paragraph (0 when there is no text)
+    const free = slots.filter((s) => !taken.has(s.ordinal));
+    const candidates = free.length > 0 ? free : slots;
+    if (candidates.length > 0) {
+      const target = ((i + 1) * length) / (unplaced.length + 1);
+      slot = candidates.reduce((best, s) =>
+        Math.abs(s.end - target) < Math.abs(best.end - target) ? s : best,
+      ).ordinal;
+    }
+    taken.add(slot);
     after.set(slot, [...(after.get(slot) ?? []), number]);
   });
 
-  // 3. Final order, alternating sides.
-  const blocks: StoryBlock[] = [];
-  let side: "left" | "right" = "right";
-  const addPhoto = (number: number) => {
-    blocks.push({ type: "photo", photo: photos[number - 1], number, side });
-    side = side === "right" ? "left" : "right";
-  };
-  (after.get(0) ?? []).forEach(addPhoto);
-  let ordinal = 0;
+  // 4. Final order; photos that end up next to each other become one gallery row.
+  const sequence: (Raw | { type: "photo"; number: number })[] = [];
+  for (const n of after.get(0) ?? []) sequence.push({ type: "photo", number: n });
+  ordinal = 0;
   for (const block of raw) {
     if (block.type === "marker") {
-      addPhoto(block.number);
+      sequence.push({ type: "photo", number: block.number });
       continue;
     }
-    blocks.push(block);
+    sequence.push(block);
     ordinal++;
-    (after.get(ordinal) ?? []).forEach(addPhoto);
+    for (const n of (after.get(ordinal) ?? []).sort((a, b) => a - b)) {
+      sequence.push({ type: "photo", number: n });
+    }
+  }
+
+  const blocks: StoryBlock[] = [];
+  let side: "left" | "right" = "right";
+  for (let i = 0; i < sequence.length; i++) {
+    const item = sequence[i];
+    if (item.type === "text") {
+      blocks.push(item);
+      continue;
+    }
+    if (item.type === "marker") continue; // already converted above
+    const run = [item.number];
+    while (sequence[i + 1]?.type === "photo") {
+      i++;
+      run.push((sequence[i] as { number: number }).number);
+    }
+    if (run.length === 1) {
+      blocks.push({ type: "photo", photo: photos[run[0] - 1], number: run[0], side });
+      side = side === "right" ? "left" : "right";
+    } else {
+      blocks.push({
+        type: "gallery",
+        photos: run.map((number) => ({ photo: photos[number - 1], number })),
+      });
+    }
   }
   return blocks;
 }

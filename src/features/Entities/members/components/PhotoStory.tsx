@@ -30,7 +30,6 @@ export function PhotoStory({ text, photos, name, lang, firstShownElsewhere }: Ph
   const [open, setOpen] = useState<StoryPhoto | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
   const blocks = buildStory(text, photos, { firstShownElsewhere });
-  const hasText = blocks.some((b) => b.type === "text");
   const describe = (photo: StoryPhoto) => photo.alt || `Photo of ${name}`;
 
   const photoButton = (photo: StoryPhoto, className: string, sizes: string) => (
@@ -59,47 +58,66 @@ export function PhotoStory({ text, photos, name, lang, firstShownElsewhere }: Ph
 
   return (
     <>
-      {hasText ? (
-        <div
-          lang={lang}
-          className={cn(
-            "flow-root max-w-3xl text-base font-light text-on-surface-variant",
-            lang === "km" ? "leading-loose" : "leading-relaxed",
-          )}
-          style={{ fontFamily: lang === "km" ? "var(--font-kantumruy-pro)" : undefined }}
-        >
-          {blocks.map((block, index) =>
-            block.type === "text" ? (
-              <p key={index} className="mb-6 whitespace-pre-line">
+      <div
+        lang={lang}
+        className={cn(
+          // Same width as the portrait and vision cards above, with room for photos beside the text.
+          "mx-auto flow-root w-full max-w-5xl text-[17px] font-normal text-on-surface",
+          lang === "km" ? "leading-loose" : "leading-[1.8]",
+        )}
+        style={{ fontFamily: lang === "km" ? "var(--font-kantumruy-pro)" : undefined }}
+      >
+        {blocks.map((block, index) => {
+          if (block.type === "text") {
+            const isFirst = index === blocks.findIndex((b) => b.type === "text");
+            return (
+              <p
+                key={index}
+                className={cn("mb-6 whitespace-pre-line", isFirst && "text-lg md:text-xl")}
+              >
                 {block.text}
               </p>
-            ) : (
+            );
+          }
+          if (block.type === "gallery") {
+            return (
               <Fragment key={index}>
-                {/* Ends the previous photo's wrap, so this photo starts level with the next paragraph. */}
-                <div aria-hidden="true" className="md:clear-both" />
-                <figure
+                <div aria-hidden="true" className="clear-both" />
+                <ul
                   className={cn(
-                    "mb-6 md:mb-4 md:w-[45%]",
-                    block.side === "right" ? "md:float-right md:ml-8" : "md:float-left md:mr-8",
+                    "mb-8 grid grid-cols-2 gap-3 md:gap-4",
+                    block.photos.length >= 3 && "md:grid-cols-3",
                   )}
                 >
-                  {photoButton(block.photo, "w-full", "(max-width: 768px) 100vw, 340px")}
-                </figure>
+                  {block.photos.map(({ photo, number }) => (
+                    <li key={number}>
+                      {photoButton(
+                        photo,
+                        "w-full aspect-[4/3] [&_img]:h-full [&_img]:object-cover",
+                        "(max-width: 768px) 50vw, 504px",
+                      )}
+                    </li>
+                  ))}
+                </ul>
               </Fragment>
-            ),
-          )}
-        </div>
-      ) : (
-        <ul className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          {blocks.map((block, index) =>
-            block.type === "photo" ? (
-              <li key={index}>
-                {photoButton(block.photo, "w-full", "(max-width: 768px) 50vw, 25vw")}
-              </li>
-            ) : null,
-          )}
-        </ul>
-      )}
+            );
+          }
+          return (
+            <Fragment key={index}>
+              {/* Ends the previous photo's wrap, so this photo starts level with the next paragraph. */}
+              <div aria-hidden="true" className="md:clear-both" />
+              <figure
+                className={cn(
+                  "mb-6 md:mb-4 md:w-[45%]",
+                  block.side === "right" ? "md:float-right md:ml-8" : "md:float-left md:mr-8",
+                )}
+              >
+                {photoButton(block.photo, "w-full", "(max-width: 768px) 100vw, 460px")}
+              </figure>
+            </Fragment>
+          );
+        })}
+      </div>
 
       <Dialog open={!!open} onOpenChange={(next) => !next && setOpen(null)}>
         <DialogContent
