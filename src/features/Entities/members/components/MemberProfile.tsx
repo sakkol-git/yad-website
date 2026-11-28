@@ -23,6 +23,8 @@ export function MemberProfile({ member }: MemberProfileProps) {
         ? "km"
         : "en";
 
+  const hasPortraitSide = !!(profile?.vision || profile?.experience?.length);
+
   return (
     <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop w-full flex flex-col gap-16 md:gap-20 py-12">
       {/* Header Section: Role, Name, Description & Quote */}
@@ -82,7 +84,7 @@ export function MemberProfile({ member }: MemberProfileProps) {
 
           {/* Elegant Blockquote style */}
           {profile?.quote && (
-            <blockquote className="border-l border-primary pl-8 my-8 max-w-3xl text-left">
+            <blockquote className="mx-auto my-8 max-w-3xl border-l border-primary pl-8 text-left">
               <p className="text-2xl font-light text-on-surface tracking-tight leading-relaxed">
                 &ldquo;{profile.quote}&rdquo;
               </p>
@@ -91,56 +93,68 @@ export function MemberProfile({ member }: MemberProfileProps) {
         </div>
       </section>
 
-      <RevealOnScroll className="w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-stretch">
+      <RevealOnScroll className="mx-auto w-full max-w-5xl">
+        <div
+          className={
+            hasPortraitSide
+              ? "grid grid-cols-1 items-stretch gap-gutter lg:grid-cols-12"
+              : "mx-auto w-full max-w-md"
+          }
+        >
           {/* Left Column: Portrait */}
-          <ImageRevealMask className="lg:col-span-5 relative w-full aspect-square rounded-md border border-outline-variant/30 overflow-hidden">
+          <ImageRevealMask
+            className={`relative aspect-square w-full overflow-hidden rounded-md border border-outline-variant/30 ${
+              hasPortraitSide ? "lg:col-span-5" : ""
+            }`}
+          >
             <Image
               alt={member.photos?.[0]?.alt || `${member.name} — ${member.role} at YAD`}
               src={member.image}
               fill
-              sizes="(max-width: 1024px) 100vw, 42vw"
+              sizes="(max-width: 1024px) 100vw, 420px"
               className="object-cover object-top"
               priority
             />
           </ImageRevealMask>
 
           {/* Right Column: Vision & Experience block */}
-          <div className="lg:col-span-7 flex">
-            {(profile?.vision || (profile?.experience && profile.experience.length > 0)) && (
-              <div className="bg-surface border border-outline-variant/30 rounded-md p-8 md:p-12 text-on-surface w-full flex flex-col justify-center">
-                {profile.vision && (
-                  <div className="mb-12">
-                    <h2 className="kicker-label text-primary mb-4">Vision</h2>
-                    <p className="text-lg font-light leading-relaxed">{profile.vision}</p>
-                  </div>
-                )}
+          {hasPortraitSide && (
+            <div className="lg:col-span-7 flex">
+              {(profile?.vision || (profile?.experience && profile.experience.length > 0)) && (
+                <div className="bg-surface border border-outline-variant/30 rounded-md p-8 md:p-12 text-on-surface w-full flex flex-col justify-center">
+                  {profile.vision && (
+                    <div className="mb-12">
+                      <h2 className="kicker-label text-primary mb-4">Vision</h2>
+                      <p className="text-lg font-light leading-relaxed">{profile.vision}</p>
+                    </div>
+                  )}
 
-                {profile.experience && profile.experience.length > 0 && (
-                  <div>
-                    <h2 className="kicker-label text-primary mb-6">Experience</h2>
-                    <ul className="space-y-6">
-                      {profile.experience.map((exp, index) => (
-                        <li key={index} className="flex items-start gap-4">
-                          <span className="material-symbols-outlined text-primary text-xl shrink-0">
-                            work_history
-                          </span>
-                          <p className="text-sm font-light leading-relaxed">{exp}</p>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
+                  {profile.experience && profile.experience.length > 0 && (
+                    <div>
+                      <h2 className="kicker-label text-primary mb-6">Experience</h2>
+                      <ul className="space-y-6">
+                        {profile.experience.map((exp, index) => (
+                          <li key={index} className="flex items-start gap-4">
+                            <span className="material-symbols-outlined text-primary text-xl shrink-0">
+                              work_history
+                            </span>
+                            <p className="text-sm font-light leading-relaxed">{exp}</p>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </RevealOnScroll>
 
       {/* Biography Section */}
       {(profile?.biography || profile?.khmerBiography) && (
         <RevealOnScroll className="w-full">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8 border-b border-outline-variant/30 pb-4">
+          <div className="mx-auto mb-8 flex w-full max-w-3xl flex-col items-start justify-between gap-4 border-b border-outline-variant/30 pb-4 sm:flex-row sm:items-center">
             <h2 className="text-3xl font-light text-on-surface tracking-tight">My Story</h2>
             <div className="flex items-center gap-2 bg-surface-container-lowest border border-outline-variant/30 p-1 rounded-md">
               <button
@@ -206,7 +220,7 @@ export function MemberProfile({ member }: MemberProfileProps) {
       {/* Education & Achievements */}
       {((profile?.education && profile.education.length > 0) ||
         (profile?.achievements && profile.achievements.length > 0)) && (
-        <section className="w-full">
+        <section className="mx-auto w-full max-w-5xl">
           <StaggerGroup
             y={28}
             className="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch mt-12"
