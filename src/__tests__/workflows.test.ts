@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { BookingTransitions, createGuestInquirySchema } from "@/server/validators/booking.schema";
+import {
+  approveBookingSchema,
+  BookingTransitions,
+  createGuestInquirySchema,
+} from "@/server/validators/booking.schema";
 import { UsersService } from "@/server/services/users.service";
 import { toUserMessage, UserFacingError } from "@/server/errors";
 
@@ -27,7 +31,12 @@ describe("homestay request rules", () => {
     expect(createGuestInquirySchema.safeParse({ ...inquiry, ...change }).success).toBe(false);
   });
 
-  it("only reaches payment through approval, and never leaves a finished state", () => {
+  it("accepts a room assignment without a price", () => {
+    const id = "00000000-0000-4000-8000-000000000001";
+    expect(approveBookingSchema.safeParse({ id, roomId: id }).success).toBe(true);
+  });
+
+  it("requires room assignment to confirm and keeps finished states closed", () => {
     expect(BookingTransitions.Inquiry).not.toContain("Payment Pending");
     expect(BookingTransitions.Inquiry).not.toContain("Confirmed");
     for (const done of ["Checked Out", "Cancelled", "No Show"] as const) {

@@ -59,6 +59,7 @@ export async function getPaymentTarget(
     const { data, error } = await admin
       .from("bookings")
       .select("id, guest_name, amount, status")
+      .gt("amount", 0)
       .eq("id", id)
       .single();
     if (error || !data) throw error ?? new Error("Booking not found");

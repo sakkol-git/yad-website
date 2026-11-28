@@ -50,6 +50,7 @@ export function UserBookingsTable({ bookings }: UserBookingsTableProps) {
     router.push(`/payment?id=${booking.id}&type=booking`);
   };
 
+  const hasPricedBookings = bookings.some((booking) => booking.amount > 0);
   const columns: ColumnDef<UserBooking>[] = [
     {
       id: "room",
@@ -73,7 +74,11 @@ export function UserBookingsTable({ bookings }: UserBookingsTableProps) {
     {
       id: "amount",
       header: "Amount",
-      cell: (row) => <span className="text-on-surface-variant font-bold">${row.amount || 0}</span>,
+      cell: (row) => (
+        <span className="text-on-surface-variant font-bold">
+          {row.amount > 0 ? `$${row.amount}` : "—"}
+        </span>
+      ),
     },
     {
       id: "status",
@@ -128,7 +133,11 @@ export function UserBookingsTable({ bookings }: UserBookingsTableProps) {
       />
 
       <DataTable
-        columns={columns}
+        columns={
+          hasPricedBookings
+            ? columns
+            : columns.filter(({ id }) => id !== "amount" && id !== "actions")
+        }
         data={filteredBookings}
         keyExtractor={(row) => row.id}
         emptyMessage="You have no booking history matching this search."

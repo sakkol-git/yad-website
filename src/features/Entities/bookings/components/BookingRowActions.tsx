@@ -11,7 +11,6 @@ import { ConfirmationDialog } from "@/shared/components/admin/feedback/Confirmat
 import { FormField } from "@/shared/components/admin/forms/FormField";
 import { StaffFormDialog } from "@/shared/components/admin/forms/StaffFormDialog";
 import { useStaffForm } from "@/shared/components/admin/forms/useStaffForm";
-import { MoneyInput } from "@/shared/components/admin/forms/SpecialInputs";
 import { FormSelect } from "@/shared/components/ui/FormSelect";
 import { formatDateRange } from "@/shared/lib/format";
 import { statusLabel } from "@/shared/lib/status";
@@ -37,7 +36,6 @@ const MOVES: Partial<Record<BookingStatusType, { label: string; done: string; da
 
 const approveSchema = z.object({
   roomId: z.string().min(1, "Choose a room"),
-  amount: z.number({ error: "Enter the total amount" }).positive("Enter an amount above 0"),
 });
 
 export function BookingRowActions({ booking, rooms }: { booking: Booking; rooms: RoomOption[] }) {
@@ -73,23 +71,18 @@ export function BookingRowActions({ booking, rooms }: { booking: Booking; rooms:
 
   const approval = useStaffForm({
     schema: approveSchema,
-    prepare: (values) => ({
-      ...values,
-      amount: values.amount === "" ? NaN : Number(values.amount),
-    }),
-    successMessage: "Booking approved. The guest has been sent a payment link.",
+    successMessage: "Stay confirmed.",
     onSuccess: () => setApproving(false),
     onSubmit: (values) =>
       approveBookingAction({
         id: booking.id,
         roomId: String(values.roomId),
-        amount: Number(values.amount),
       }),
   });
 
   const primaryMove = moves.find((status) => !MOVES[status]?.danger);
   const primary = canApprove
-    ? { label: "Approve", onClick: () => setApproving(true) }
+    ? { label: "Confirm stay", onClick: () => setApproving(true) }
     : primaryMove
       ? {
           label: MOVES[primaryMove]?.label ?? statusLabel(primaryMove),
@@ -127,41 +120,31 @@ export function BookingRowActions({ booking, rooms }: { booking: Booking; rooms:
       <StaffFormDialog
         open={approving}
         onClose={() => setApproving(false)}
-        title={`Approve booking for ${booking.guest_name}`}
+        title={`Confirm stay for ${booking.guest_name}`}
         description={`${formatDateRange(booking.check_in, booking.check_out)}, ${booking.guests_count ?? "unknown number of"} guest(s).${booking.special_request ? ` Request: ${booking.special_request}` : ""}`}
-        submitLabel="Approve and send payment link"
+        submitLabel="Confirm stay"
         form={approval}
-        labels={{ roomId: "Room", amount: "Total amount" }}
+        labels={{ roomId: "Room" }}
       >
         {rooms.length === 0 ? (
           <p>Add a room under Homestays before approving bookings.</p>
         ) : (
-          <>
-            <FormField
-              label="Room"
-              htmlFor={approval.fieldId("roomId")}
-              error={approval.errors.roomId}
-            >
-              <FormSelect inputSize="md" name="roomId" required defaultValue="">
-                <option value="" disabled>
-                  Choose a room
+          <FormField
+            label="Room"
+            htmlFor={approval.fieldId("roomId")}
+            error={approval.errors.roomId}
+          >
+            <FormSelect inputSize="md" name="roomId" required defaultValue="">
+              <option value="" disabled>
+                Choose a room
+              </option>
+              {rooms.map((room) => (
+                <option key={room.id} value={room.id}>
+                  {room.name} (sleeps {room.capacity})
                 </option>
-                {rooms.map((room) => (
-                  <option key={room.id} value={room.id}>
-                    {room.name} (sleeps {room.capacity})
-                  </option>
-                ))}
-              </FormSelect>
-            </FormField>
-            <FormField
-              label="Total amount"
-              htmlFor={approval.fieldId("amount")}
-              description="The guest is asked to pay this amount."
-              error={approval.errors.amount}
-            >
-              <MoneyInput name="amount" min={1} required />
-            </FormField>
-          </>
+              ))}
+            </FormSelect>
+          </FormField>
         )}
       </StaffFormDialog>
     </>

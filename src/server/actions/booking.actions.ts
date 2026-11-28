@@ -14,7 +14,6 @@ import {
 import { notifyStaff } from "@/lib/email/notify";
 import { sendEmail } from "@/lib/email/send";
 import NoticeEmail from "@/lib/email/templates/NoticeEmail";
-import { getSiteUrl } from "@/lib/site-url";
 
 function refresh() {
   revalidatePath("/admin/bookings");
@@ -40,7 +39,6 @@ export const submitBookingInquiryAction = createSafeAction(
       room_preference: input.room_preference || null,
       special_request: input.special_request || null,
       status: "Inquiry",
-      payment_status: "Pending",
     });
     if (error) {
       throw new UserFacingError("We couldn't send your request. Please try again.");
@@ -55,7 +53,7 @@ export const submitBookingInquiryAction = createSafeAction(
           heading: "Your homestay request",
           lines: [
             `Dates: ${input.check_in} to ${input.check_out}, ${input.guests_count} guest(s).`,
-            "We will check availability and email you the price and a payment link.",
+            "Our team will check availability and email you about your stay.",
           ],
         },
       }),
@@ -71,7 +69,7 @@ export const submitBookingInquiryAction = createSafeAction(
 
 export const approveBookingAction = createSafeAction(
   { schema: approveBookingSchema, role: "admin" },
-  async ({ id, roomId, amount }, { adminClient, user }) => {
+  async ({ id, roomId }, { adminClient, user }) => {
     const { data: booking } = await adminClient
       .from("bookings")
       .select("check_in, check_out")
@@ -98,8 +96,7 @@ export const approveBookingAction = createSafeAction(
       .from("bookings")
       .update({
         room_id: roomId,
-        amount,
-        status: "Payment Pending",
+        status: "Confirmed",
         updated_at: new Date().toISOString(),
       })
       .eq("id", id)
@@ -115,20 +112,19 @@ export const approveBookingAction = createSafeAction(
     }
     if (!updated) throw new UserFacingError("This booking has already been processed.");
 
-    await recordAudit(user!.id, "APPROVE", "bookings", id, { roomId, amount });
+    await recordAudit(user!.id, "APPROVE", "bookings", id, { roomId });
 
     if (updated.email) {
       await sendEmail({
         to: updated.email,
-        subject: "Your homestay is available — complete your payment",
+        subject: "Your homestay booking is confirmed",
         template: NoticeEmail,
         props: {
-          heading: "Your homestay is available",
+          heading: "Your homestay is confirmed",
           lines: [
             `Dates: ${booking.check_in} to ${booking.check_out}.`,
-            `Amount due: USD ${amount.toFixed(2)}.`,
+            "We look forward to welcoming you.",
           ],
-          action: { label: "Pay now", url: `${getSiteUrl()}/payment?id=${id}&type=booking` },
         },
       });
     }

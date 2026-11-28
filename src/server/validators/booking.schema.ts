@@ -45,11 +45,10 @@ export const createGuestInquirySchema = z
 
 export type CreateGuestInquiryInput = z.input<typeof createGuestInquirySchema>;
 
-// Stage 2: staff assign a room and price
+// Staff confirm availability by assigning a room.
 export const approveBookingSchema = z.object({
   id: z.string().uuid(),
   roomId: z.string().uuid("Choose a room"),
-  amount: z.coerce.number().min(1, "Enter the amount to be paid").max(100_000),
 });
 
 export const BOOKING_STATUSES = [
@@ -67,12 +66,7 @@ export const BOOKING_STATUSES = [
 
 export type BookingStatusType = (typeof BOOKING_STATUSES)[number];
 
-/**
- * Inquiry/Availability Review -> (approve) -> Payment Pending
- * Payment Pending -> Pending Confirmation (guest submits a transfer) or Confirmed
- * Pending Confirmation -> Confirmed (verified) or back to Payment Pending (rejected)
- * Approval is a separate action because it needs a room and an amount.
- */
+// Confirmation of new requests uses the room assignment action. Payment states serve older bookings.
 export const BookingTransitions: Record<BookingStatusType, BookingStatusType[]> = {
   Inquiry: ["Availability Review", "Cancelled"],
   "Availability Review": ["Cancelled"],

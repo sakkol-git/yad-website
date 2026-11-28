@@ -65,12 +65,16 @@ export default async function BookingsPage({
               href: "/admin/bookings?status=Availability+Review",
               needsAction: true,
             },
-            {
-              label: "Payments to confirm",
-              value: countOf("Pending Confirmation"),
-              href: "/admin/bookings?status=Pending+Confirmation",
-              needsAction: true,
-            },
+            ...(countOf("Pending Confirmation")
+              ? [
+                  {
+                    label: "Payments to confirm",
+                    value: countOf("Pending Confirmation"),
+                    href: "/admin/bookings?status=Pending+Confirmation",
+                    needsAction: true,
+                  },
+                ]
+              : []),
             {
               label: "Arriving",
               value: countOf("Confirmed"),

@@ -35,7 +35,6 @@ interface BookingsTableProps {
 }
 
 const STATUS_OPTIONS = BOOKING_STATUSES.map((value) => ({ value, label: statusLabel(value) }));
-const PAYMENT_OPTIONS = ["Pending", "Paid", "Refunded"].map((value) => ({ value, label: value }));
 
 export function BookingsTable({
   bookings,
@@ -46,6 +45,7 @@ export function BookingsTable({
   rooms,
   canManage,
 }: BookingsTableProps) {
+  const hasPricedBookings = bookings.some((booking) => booking.amount > 0);
   const columns: ColumnDef<Booking>[] = [
     {
       id: "guest",
@@ -89,7 +89,8 @@ export function BookingsTable({
     {
       id: "payment",
       header: "Payment",
-      cell: (row) => <StatusBadge domain="payment" value={row.payment_status} />,
+      cell: (row) =>
+        row.amount > 0 ? <StatusBadge domain="payment" value={row.payment_status} /> : "—",
     },
     {
       id: "status",
@@ -113,7 +114,11 @@ export function BookingsTable({
     <DataTable
       label="Bookings"
       noun="bookings"
-      columns={columns}
+      columns={
+        hasPricedBookings
+          ? columns
+          : columns.filter(({ id }) => id !== "amount" && id !== "payment")
+      }
       data={bookings}
       keyExtractor={(row) => row.id}
       count={count}
@@ -131,12 +136,6 @@ export function BookingsTable({
               label: "Booking status",
               allLabel: "All statuses",
               options: STATUS_OPTIONS,
-            },
-            {
-              param: "paymentStatus",
-              label: "Payment status",
-              allLabel: "All payments",
-              options: PAYMENT_OPTIONS,
             },
           ]}
         />

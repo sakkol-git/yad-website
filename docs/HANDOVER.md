@@ -17,8 +17,8 @@ The Supabase PostgreSQL database is secured using explicit Row Level Security (R
 
 - **Stripe webhook**: point `/api/stripe/webhook` at the production domain and subscribe to `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `charge.refunded` and `charge.dispute.created`.
 - **Testing**: `stripe listen --forward-to localhost:3000/api/stripe/webhook`
-- **Bank/KHQR**: offered only when the `LOCAL_PAYMENT_*` variables are set. Staff verify each transfer under Admin > Donations or Bookings.
-- **Homestay flow**: guest request > admin approves with a room and price > guest receives a payment link > booking confirmed.
+- **Bank/KHQR**: offered only when the `LOCAL_PAYMENT_*` variables are set. Staff verify donation transfers under Admin > Donations. Older bookings with outstanding transfers remain under Admin > Bookings.
+- **Homestay flow**: Guests submit dates and contact details on Our Services. Under Admin > Bookings, an administrator checks availability, assigns a room and confirms the stay. The confirmation email includes the dates. New requests do not go through checkout.
 
 ## 3. Playwright E2E Testing
 

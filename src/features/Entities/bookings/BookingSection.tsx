@@ -10,10 +10,6 @@ import { FormSelect } from "@/shared/components/ui/FormSelect";
 import { FormTextarea } from "@/shared/components/ui/FormTextarea";
 import { Honeypot } from "@/shared/components/ui/Honeypot";
 
-/**
- * Homestay request form. No payment details are collected here: staff confirm
- * availability and price, then email a payment link.
- */
 export function BookingSection() {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -53,8 +49,8 @@ export function BookingSection() {
         Request a homestay
       </h2>
       <p className="mb-10 text-on-surface-variant">
-        Send your preferred dates. The team confirms availability and the price before you decide
-        whether to book. You pay nothing now.
+        Send your preferred dates and guest details. Our team will check availability and reply by
+        email.
       </p>
 
       {sent ? (
