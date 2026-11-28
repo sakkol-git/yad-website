@@ -100,7 +100,7 @@ export function CambodiaImpactMap() {
         {/* Map Column */}
         <div
           ref={mapContainerRef}
-          className="lg:col-span-8 relative bg-surface-container-lowest/50 backdrop-blur-md border border-outline-variant/30 rounded-2xl overflow-hidden shadow-sm hover:shadow-ambient transition-shadow duration-500"
+          className="lg:col-span-8 relative bg-surface backdrop-blur-md border border-outline-variant/30 rounded-2xl overflow-hidden shadow-sm hover:shadow-ambient transition-shadow duration-500"
           onMouseMove={handleMapMouseMove}
           style={{ minHeight: 400 }}
         >
@@ -139,7 +139,7 @@ export function CambodiaImpactMap() {
             className="w-full min-w-[30rem] text-left text-sm"
             aria-label="YAD Cambodia impact locations"
           >
-            <thead className="bg-surface-container">
+            <thead className="bg-background">
               <tr>
                 <th scope="col" className="px-4 py-3">
                   Location

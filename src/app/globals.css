@@ -367,6 +367,11 @@ html {
   background-color: var(--color-surface);
 }
 
+/* Shared overlays live outside the route wrapper. Keep their public surfaces white. */
+body:has(.public-site) [data-public-panel] {
+  background-color: #ffffff;
+}
+
 /* Staff portal motion: only in answer to an action (docs/ADMIN_UI.md). */
 @keyframes overlay-in {
   from {

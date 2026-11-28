@@ -13,7 +13,7 @@ interface FooterProps {
 export default function Footer({ variant = "full" }: FooterProps) {
   if (variant === "minimal") {
     return (
-      <footer className="w-full py-8 text-center bg-surface-container-lowest text-on-surface-variant font-body-md text-sm border-t border-outline-variant/30">
+      <footer className="w-full py-8 text-center bg-background text-on-surface-variant font-body-md text-sm border-t border-outline-variant/30">
         <p>{COPYRIGHT_TEXT}</p>
         <div className="flex justify-center gap-6 mt-4">
           <Link
@@ -40,10 +40,7 @@ export default function Footer({ variant = "full" }: FooterProps) {
   }
 
   return (
-    <footer className="bg-surface text-on-surface border-t border-outline-variant/30 mt-auto pt-24 pb-8 relative overflow-hidden">
-      {/* Background Decorative Elements */}
-      <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary/[0.03] rounded-full blur-[120px] pointer-events-none -translate-y-1/2" />
-      <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-secondary/5 rounded-full blur-[120px] pointer-events-none translate-y-1/2" />
+    <footer className="bg-background text-on-surface border-t border-outline-variant/30 mt-auto pt-24 pb-8 relative overflow-hidden">
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-container-max relative z-10">
         {/* Newsletter Section */}
@@ -59,7 +56,7 @@ export default function Footer({ variant = "full" }: FooterProps) {
               href="/"
               className="flex items-center gap-4 group w-fit focus-visible:outline-none"
             >
-              <div className="relative flex items-center justify-center w-14 h-14 bg-surface-container rounded-md border border-outline-variant/30 transition-transform duration-500 group-hover:scale-105 group-hover:border-primary/40 group-hover:shadow-md">
+              <div className="relative flex items-center justify-center w-14 h-14 bg-surface rounded-md border border-outline-variant/30 transition-transform duration-500 group-hover:scale-105 group-hover:border-primary/40 group-hover:shadow-md">
                 <Image
                   src="/assets/images/yad_logo.png"
                   alt="YAD Logo"

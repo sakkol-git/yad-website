@@ -25,7 +25,7 @@ export function CustomChartTooltip({
 
   return (
     <div
-      className="bg-surface-container-high border border-outline-variant/30 rounded-sm px-4 py-3 shadow-lg"
+      className="bg-surface border border-outline-variant/30 rounded-sm px-4 py-3 shadow-lg"
       style={{ color: CHART_HEX.onSurface }}
     >
       {label && <p className="kicker-label text-on-surface-variant mb-2">{label}</p>}

@@ -4,12 +4,10 @@ import { Button } from "@/shared/components/ui/Button";
 
 export default function NotFound() {
   return (
-    <main className="min-h-screen bg-surface flex flex-col items-center justify-center relative overflow-hidden px-6">
-      {/* Background ambient glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
+    <main className="public-site min-h-screen bg-background flex flex-col items-center justify-center relative overflow-hidden px-6">
 
       <RevealOnScroll className="relative z-10 w-full max-w-lg mx-auto text-center">
-        <div className="bg-surface/60 backdrop-blur-xl shadow-ambient border border-outline-variant/30 p-12 md:p-16">
+        <div className="bg-surface backdrop-blur-xl shadow-ambient border border-outline-variant/30 p-12 md:p-16">
           <div className="w-16 h-16 bg-primary/10 flex items-center justify-center mx-auto mb-8">
             <span className="material-symbols-outlined text-4xl text-primary" aria-hidden="true">
               explore_off

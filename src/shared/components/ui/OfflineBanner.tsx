@@ -9,6 +9,7 @@ export function OfflineBanner() {
 
   return (
     <div
+      data-public-panel
       className={`
         fixed inset-x-3 top-[max(.75rem,env(safe-area-inset-top))] z-[101] mx-auto max-w-md pointer-events-none
         bg-surface/80 backdrop-blur-xl border border-outline-variant/30

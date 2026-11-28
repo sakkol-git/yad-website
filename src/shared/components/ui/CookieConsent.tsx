@@ -47,7 +47,10 @@ export function CookieConsent({ hasConsentPreference }: { hasConsentPreference: 
 
   return (
     <div className="fixed bottom-0 left-0 right-0 z-[100] p-3 pb-[max(.75rem,env(safe-area-inset-bottom))] md:p-6 pointer-events-none">
-      <div className="max-h-[70dvh] overflow-y-auto max-w-4xl mx-auto bg-surface-container-highest border border-outline-variant/40 rounded-md shadow-2xl p-6 pointer-events-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div
+        data-public-panel
+        className="max-h-[70dvh] overflow-y-auto max-w-4xl mx-auto bg-surface-container-highest border border-outline-variant/40 rounded-md shadow-2xl p-6 pointer-events-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
+      >
         <div className="flex-1">
           <h2 className="mb-2 text-base font-semibold text-on-surface">Cookie preferences</h2>
           <p className="text-sm text-on-surface-variant">

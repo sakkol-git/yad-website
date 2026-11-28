@@ -42,7 +42,6 @@ const COLUMNS = [
 
 const COLOR_MAP = {
   primary: {
-    bg: "bg-primary-container/20",
     border: "border-primary/30",
     icon: CHART_HEX.primary,
     iconBg: `${CHART_HEX.primaryContainer}33`,
@@ -50,7 +49,6 @@ const COLOR_MAP = {
     arrow: CHART_HEX.primary,
   },
   secondary: {
-    bg: "bg-secondary-container/20",
     border: "border-secondary/30",
     icon: CHART_HEX.secondary,
     iconBg: `${CHART_HEX.secondaryContainer}66`,
@@ -58,7 +56,6 @@ const COLOR_MAP = {
     arrow: CHART_HEX.secondary,
   },
   tertiary: {
-    bg: "bg-tertiary-container/20",
     border: "border-tertiary/30",
     icon: CHART_HEX.tertiary,
     iconBg: `${CHART_HEX.tertiaryContainer}66`,
@@ -146,7 +143,7 @@ export function TheoryOfChange() {
             return (
               <div key={col.id} className="flex flex-row lg:flex-col lg:flex-1 items-center">
                 <div
-                  className={`relative flex-1 w-full p-6 lg:p-8 rounded-2xl border backdrop-blur-xl shadow-sm hover:shadow-ambient overflow-hidden group ${colors.bg} ${colors.border} transition-all duration-700`}
+                  className={`relative flex-1 w-full p-6 lg:p-8 rounded-2xl border backdrop-blur-xl shadow-sm hover:shadow-ambient overflow-hidden group bg-surface ${colors.border} transition-all duration-700`}
                   style={{
                     opacity: isInView ? 1 : 0,
                     transform: isInView ? "translateY(0)" : "translateY(24px)",

@@ -6,7 +6,7 @@ export function StageCard({ stage, index }: { stage: JourneyStage; index: number
     <details
       name="student-journey-stage"
       open={index === 0}
-      className="group rounded-sm open:bg-surface-container-low"
+      className="group rounded-sm bg-surface"
     >
       <summary className="flex cursor-pointer list-none items-center gap-4 px-3 py-5 text-primary focus-visible:outline-2 focus-visible:outline-offset-2 sm:px-6 [&::-webkit-details-marker]:hidden">
         <span
