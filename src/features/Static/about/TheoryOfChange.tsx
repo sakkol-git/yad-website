@@ -39,7 +39,7 @@ const STAGES = [
     stage: "Outcomes",
     verb: "Grow",
     title: "Empowered Youth",
-    items: ["94% Career Placement", "University Graduates", "Community Leaders"],
+    items: ["Work Experience", "University Graduates", "Community Leaders"],
     art: TreeArt,
     accent: CHART_HEX.tertiary,
     ink: "#13617f",
