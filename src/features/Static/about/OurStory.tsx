@@ -122,7 +122,7 @@ export function OurStory() {
     <section
       ref={sectionRef}
       id="our-history"
-      className="bg-background py-20 lg:py-32 scroll-mt-32 border-t border-outline-variant/30"
+      className="bg-background py-20 lg:py-32 border-t border-outline-variant/30"
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
         {/* Section Header */}

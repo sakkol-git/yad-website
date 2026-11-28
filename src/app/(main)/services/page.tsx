@@ -25,7 +25,7 @@ export default function ServicesPage() {
       <section
         id="homestay"
         aria-label="Homestay details"
-        className="container mx-auto max-w-container-max scroll-mt-24 px-4 sm:px-6 lg:px-8"
+        className="container mx-auto max-w-container-max px-4 sm:px-6 lg:px-8"
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12 mb-16">
           <div>

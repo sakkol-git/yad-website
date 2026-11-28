@@ -10,7 +10,7 @@ import { useAuth } from "@/providers/AuthProvider";
 import { createClient } from "@/shared/lib/supabase/client";
 import { useMagneticHover } from "@/shared/hooks/useMagneticHover";
 import { gsap } from "@/shared/lib/animations/gsap-config";
-import { useScrollHide } from "@/shared/hooks/useScrollHide";
+import { useScrolled } from "@/shared/hooks/useScrolled";
 import { useFocusTrap } from "@/shared/hooks/useFocusTrap";
 import { useLockBodyScroll } from "@/shared/hooks/useLockBodyScroll";
 
@@ -102,7 +102,7 @@ export default function Navbar() {
     return () => window.removeEventListener("keydown", handleEscape);
   }, [closeMenu, isMenuOpen]);
   
-  const { isScrolled, isHidden } = useScrollHide(isMenuOpen);
+  const isScrolled = useScrolled();
   useLockBodyScroll(isMenuOpen);
   useFocusTrap(drawerRef, isMenuOpen);
 
@@ -152,7 +152,7 @@ export default function Navbar() {
         isScrolled
           ? "bg-surface/60 backdrop-blur-xl border-b border-outline-variant/30 shadow-ambient"
           : "bg-transparent border-transparent"
-      } ${isHidden ? "-translate-y-full" : "translate-y-0"}`}
+      }`}
       aria-label="Main navigation"
     >
       <div className="flex justify-between items-center px-4 md:px-6 lg:px-8 py-3 md:py-4 max-w-[1440px] mx-auto">

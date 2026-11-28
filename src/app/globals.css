@@ -367,6 +367,11 @@ html {
   background-color: var(--color-surface);
 }
 
+/* The public header stays on screen: keep anchor and focus targets from landing beneath it. */
+html:has(.public-site) {
+  scroll-padding-top: 5rem;
+}
+
 /* Shared overlays live outside the route wrapper. Keep their public surfaces white. */
 body:has(.public-site) [data-public-panel] {
   background-color: #ffffff;
