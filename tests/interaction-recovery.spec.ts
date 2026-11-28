@@ -17,19 +17,12 @@ test("contact validation focuses the first error and preserves a valid field", a
   await expect(page.getByLabel("Last Name")).toHaveValue("Visitor");
 });
 
-test("offline notice and consent controls coexist without losing typed values", async ({
-  page,
-  context,
-}) => {
+test("offline notice appears and clears without losing typed values", async ({ page, context }) => {
   await page.goto("/contact");
   await page.getByLabel("First Name").fill("Visitor");
-  const decline = page.getByRole("button", { name: "Decline Optional" });
-  await expect(decline).toBeVisible();
   await context.setOffline(true);
   const notice = page.getByRole("alert").filter({ hasText: "Reconnect before submitting" });
   await expect(notice).toBeVisible();
-  await decline.click();
-  await expect(decline).toHaveCount(0);
   await context.setOffline(false);
   await expect(notice).toHaveCount(0);
   await expect(page.getByLabel("First Name")).toHaveValue("Visitor");
@@ -58,16 +51,12 @@ test("donation details show a formatted total and link to financial reporting", 
   await expect(page.getByText("Fund Allocation", { exact: true })).toHaveCount(0);
 });
 
-test("a saved consent choice is honored in the initial checkout response", async ({
-  page,
-  request,
-}) => {
-  const response = await request.get("/donate/flow");
-  expect(await response.text()).toContain("Decline Optional");
-
+test("visitors are not asked for cookie permission", async ({ page, context }) => {
   await page.goto("/donate/flow");
-  await page.getByRole("button", { name: "Decline Optional" }).click();
+  await expect(page.getByRole("heading", { name: "Donation details" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Decline Optional" })).toHaveCount(0);
-  const returning = await page.request.get("/donate/flow");
-  expect(await returning.text()).not.toContain("Decline Optional");
+  await expect(page.getByText("Cookie preferences")).toHaveCount(0);
+  expect((await context.cookies()).map((cookie) => cookie.name)).not.toContain(
+    "yad-cookie-consent",
+  );
 });

@@ -1,11 +1,8 @@
 import { SkipToContent } from "@/shared/components/layout/SkipToContent";
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Playfair_Display, Kantumruy_Pro } from "next/font/google";
-import { cookies } from "next/headers";
-import { CONSENT_PREFERENCE_KEY, isConsentPreference } from "@/shared/lib/consent-preference";
 import { getLocale } from "next-intl/server";
 import { AuthProvider } from "@/providers/AuthProvider";
-import { CookieConsent } from "@/shared/components/ui/CookieConsent";
 import { Toaster } from "sonner";
 import { OfflineBanner } from "@/shared/components/ui/OfflineBanner";
 import { ExitIntentToast } from "@/shared/components/ui/ExitIntentToast";
@@ -120,8 +117,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [locale, cookieStore] = await Promise.all([getLocale(), cookies()]);
-  const hasConsentPreference = isConsentPreference(cookieStore.get(CONSENT_PREFERENCE_KEY)?.value);
+  const locale = await getLocale();
   return (
     <html lang={locale} className="light" suppressHydrationWarning>
       <head>
@@ -172,7 +168,6 @@ export default async function RootLayout({
         <SkipToContent />
         <AuthProvider>
           {children}
-          <CookieConsent hasConsentPreference={hasConsentPreference} />
           <OfflineBanner />
           <ExitIntentToast />
           <Toaster position="top-center" />
