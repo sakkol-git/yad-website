@@ -60,18 +60,21 @@ export default async function TeamMemberPage({ params }: PageProps) {
   }
 
   return (
-    <main className="pt-36 lg:pt-48 pb-section-gap">
+    <main className="pt-20 md:pt-24 pb-section-gap">
       {/* Back Navigation */}
-      <div className="px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto mb-8">
-        <Link
-          href="/about/team/alumni"
-          className="inline-flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors duration-200 font-body-md text-body-md group"
-        >
-          <span className="material-symbols-outlined text-xl group-hover:-translate-x-1 transition-transform duration-200">
-            arrow_back
-          </span>
-          Back to Alumni
-        </Link>
+      <div className="px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto mb-4">
+        {/* Lined up with the profile column below. */}
+        <div className="mx-auto w-full max-w-5xl">
+          <Link
+            href="/about/team/alumni"
+            className="inline-flex min-h-10 items-center gap-2 text-on-surface-variant hover:text-primary transition-colors duration-200 font-body-md text-body-md group"
+          >
+            <span className="material-symbols-outlined text-xl group-hover:-translate-x-1 transition-transform duration-200">
+              arrow_back
+            </span>
+            Back to Alumni
+          </Link>
+        </div>
       </div>
 
       <MemberProfile member={member} />
