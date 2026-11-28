@@ -33,12 +33,12 @@ export function VisionSection() {
               <span className="kicker-label text-primary">Our Mission</span>
             </div>
             <h3 className="text-2xl md:text-3xl font-light text-on-surface tracking-tight leading-tight mb-6">
-              To empower a new generation of young leaders
+              Expand educational access and build community leadership
             </h3>
             <p className="text-base text-on-surface-variant font-light leading-relaxed mb-4">
-              Youth Advancement for Development (YAD), previously known as the Attitude Centre for
-              Education (ACE), is an independent Cambodian NGO that provides education, housing,
-              training, and work experience to disadvantaged youth in Cambodia.
+              Youth Advancement for Development Organization (YAD) is an independent Cambodian NGO
+              providing education, housing, English language and life skills training, and work
+              experience through community service.
             </p>
             <p className="text-base text-on-surface-variant font-light leading-relaxed">
               From teaching Life Skills and English to slum children to providing accommodation,
@@ -60,7 +60,7 @@ export function VisionSection() {
               </div>
               <div>
                 <h4 className="text-xl font-light text-on-surface mb-2 tracking-tight group-hover:text-primary transition-colors">
-                  Dormitory & Leadership Training
+                  Dormitory and Youth Training Program Training
                 </h4>
                 <p className="text-sm text-on-surface-variant font-light leading-relaxed max-w-md">
                   Provides safe housing, scholarships, and extensive life skills training for
@@ -75,11 +75,11 @@ export function VisionSection() {
               </div>
               <div>
                 <h4 className="text-xl font-light text-on-surface mb-2 tracking-tight group-hover:text-primary transition-colors">
-                  Porridge for Hope & Schools
+                  Digital Innovation & IT Literacy
                 </h4>
                 <p className="text-sm text-on-surface-variant font-light leading-relaxed max-w-md">
-                  Combats malnutrition and brings basic education directly to poverty-stricken
-                  communities, reaching hundreds of children weekly.
+                  Computer access, digital literacy, mentorship and life skills for high school
+                  students.
                 </p>
               </div>
             </div>
@@ -90,11 +90,11 @@ export function VisionSection() {
               </div>
               <div>
                 <h4 className="text-xl font-light text-on-surface mb-2 tracking-tight group-hover:text-primary transition-colors">
-                  Young Professionals & Volunteers
+                  Community Children & Youth Education
                 </h4>
                 <p className="text-sm text-on-surface-variant font-light leading-relaxed max-w-md">
-                  Develops workforce readiness and fosters international cross-cultural exchange
-                  through our sustainable Homestay enterprise.
+                  English, computer classes, library activities, basic health education and
+                  recreation for community children and youth.
                 </p>
               </div>
             </div>

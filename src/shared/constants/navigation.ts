@@ -62,7 +62,7 @@ export const FOOTER_LINKS: FooterLink[] = [
 
 export const DONATE_NAV_LINKS: NavLink[] = [
   { href: "/impact", label: "Our Work" },
-  { href: "/programs", label: "Projects" },
+  { href: "/programs", label: "Programs" },
   { href: "/impact", label: "Impact" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },

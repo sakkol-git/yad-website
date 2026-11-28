@@ -77,9 +77,10 @@ export default function CommunitySchoolsPage() {
                 Mobile Tutoring Units
               </h3>
               <p className="text-base md:text-lg text-on-surface-variant font-light leading-relaxed">
-                Reaching over 500 children weekly in marginalized areas with basic literacy and
-                numeracy programs. Our goal is to integrate 80% of participating children into
-                formal schooling systems within 12 months.
+                The brochure describes educational opportunities for over 500 children in
+                marginalized areas with basic literacy and numeracy programs. Our goal is to
+                integrate 80% of participating children into formal schooling systems within 12
+                months.
               </p>
             </div>
 

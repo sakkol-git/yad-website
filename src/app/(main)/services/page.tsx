@@ -56,7 +56,7 @@ export default function ServicesPage() {
             </h3>
             <p className="text-base md:text-lg text-on-surface-variant font-light leading-relaxed mb-6">
               Guests at the homestay have the chance to try authentic, home-style Khmer food cooked
-              by our university residents from the DLTC program. Residents are also happy to teach
+              by our university residents from the DYTP program. Residents are also happy to teach
               guests Khmer cooking techniques!
             </p>
             <ul className="list-disc pl-5 mb-10 space-y-2 text-on-surface-variant text-base md:text-lg font-light leading-relaxed">

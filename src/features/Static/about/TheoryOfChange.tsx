@@ -27,7 +27,7 @@ const STAGES = [
     stage: "Activities",
     verb: "Nurture",
     title: "YAD Programs",
-    items: ["DLTC Dormitory", "Porridge for Hope", "Community Schools"],
+    items: ["DYTP Dormitory", "Porridge & Nutrition Support Program", "Community Schools"],
     art: SproutArt,
     accent: CHART_HEX.secondary,
     ink: "#8a5600",

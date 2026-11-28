@@ -1,0 +1,43 @@
+# Core reference alignment status
+
+Implemented against the approved brochure transcription in docs/documents/CORE.md.
+
+## Completed
+
+- Public contact page address, telephone and email corrected; footer general email aligned.
+- Public dormitory display terminology uses DYTP while existing URLs remain valid.
+- Homepage cards present dormitory training, digital literacy and community education, followed by the additional nutrition initiative.
+- Digital literacy describes grades 10–12, computer access, literacy and mentorship.
+- Nutrition detail uses the brochure's once-or-twice-monthly frequency and 80–150 participants per gathering, with source qualification.
+- DYTP detail replaces the current 18-student assertion with the brochure's 25-student account and inclusive gender description.
+- Homepage and impact summary identify the brochure source for 25 students and 500+ children.
+- Public impact map, fictional journey KPIs, attributed sample stories and homepage sample partner/quotes withdrawn pending evidence.
+- Unsupported history timeline dates and predecessor names replaced with brochure-backed educational access, service learning and organizational purpose.
+- ACTIONS values added to About.
+- Homepage FAQ, organization schema and machine-readable summary corrected.
+- Donation percentage claim removed from donor page.
+- Existing English and Khmer footprint dictionary descriptions aligned. Khmer editorial sign-off remains pending.
+
+## Confirmation register
+
+| Item | Evidence needed | Current disposition |
+|---|---|---|
+| Office hours | Operator-approved schedule | Existing hours retained pending confirmation |
+| Service prices and inclusions | Operator tariff and current booking records | Existing service copy retained |
+| Privacy email and refund terms | Policy-owner approval | Existing policy text retained |
+| Map shortcut and social destinations | Confirmed destination | Links retained pending owner check |
+| Member stories, named testimonials, photographs | Source statement and publication consent | Existing database biographies retained; sample homepage and impact stories unmounted |
+| Impact locations, allocation percentages, cost equivalences, growth series and placement rates | Dated, approved source datasets | Illustrative components unmounted; dormant fixture constants remain for later replacement |
+| Current occupancy and reach | Dated operational report | Brochure account explicitly qualified; no claim of current counts |
+| Khmer terms | Fluent editorial review | Dictionary edits are provisional translations |
+| Live records, reports and protected states | Approved public export and role-appropriate walkthrough | Source audit only |
+
+## Traceability
+
+The matrix preserves the audit's original source excerpts and baseline. Several fixes apply to multiple rows. Removed public imports constitute withdrawal rather than deletion of reusable chart or story implementations. Do not re-enable those components until their evidence items are resolved.
+
+The original audit appendices are inventories, not proof that live records have been checked. Booking and legal evidence still require their own authoritative sources. Pending confirmation is not approval to rewrite operational promises.
+
+## Verification
+
+Run type generation, typecheck, lint, unit tests, production build and public Playwright tests. Browser tests use an unavailable-provider fixture and cannot establish live database correctness. The impact browser assertion now checks the brochure attribution instead of an illustrative location table.

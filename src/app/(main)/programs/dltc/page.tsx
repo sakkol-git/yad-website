@@ -6,16 +6,16 @@ import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
 import { TextReveal } from "@/shared/components/animations/TextReveal";
 
 export const metadata: Metadata = {
-  title: "Dormitory & Leadership Training Centre (DLTC) | YAD Programs",
+  title: "Dormitory and Youth Training Program (DYTP) | YAD Programs",
   description:
-    "Learn about YAD's Dormitory & Leadership Training Centre (DLTC) providing housing, scholarships, and life skills training to marginalized Cambodian youth.",
+    "Learn about YAD's Dormitory and Youth Training Program (DYTP) providing housing, scholarships, and life skills training to marginalized Cambodian youth.",
 };
 
 export default function DLTCPage() {
   const breadcrumbs = [
     { name: "Home", url: "https://yadkh.org" },
     { name: "Programs", url: "https://yadkh.org/programs" },
-    { name: "DLTC", url: "https://yadkh.org/programs/dltc" },
+    { name: "DYTP", url: "https://yadkh.org/programs/dltc" },
   ];
 
   return (
@@ -28,11 +28,11 @@ export default function DLTCPage() {
             <span className="block text-primary kicker-label mb-4">Programs</span>
             <TextReveal
               as="h1"
-              text="Dormitory and Leadership Training Centre (DLTC)"
+              text="Dormitory and Youth Training Program (DYTP)"
               className="text-display-lg text-primary font-light mb-6"
             />
             <p className="text-base md:text-lg text-on-surface-variant font-light leading-relaxed max-w-[68ch]">
-              The DLTC is a core program of Youth Advancement for Development (YAD) supporting
+              The DYTP is a core program of Youth Advancement for Development (YAD) supporting
               marginalized Cambodian youths from remote provinces and urban slum communities.
             </p>
           </div>
@@ -45,18 +45,18 @@ export default function DLTCPage() {
                 className="text-headline-lg font-light text-primary tracking-tighter leading-[1.0] mb-6"
               />
               <p className="text-base md:text-lg text-on-surface-variant font-light leading-relaxed mb-8">
-                Currently supporting <strong>18 talented students</strong>, the DLTC provides far
-                more than just a place to sleep. We offer comprehensive housing, scholarships, and
-                an immersive environment focused on leadership and life skills to ensure successful
-                university access and graduation.
+                YAD’s brochure describes housing and support for 25 first-generation university
+                students. The program particularly supports young women and welcomes students of
+                other genders. Residents have access to academic resources and leadership and life
+                skills training.
               </p>
 
               <h3 className="text-2xl font-light text-on-surface tracking-tight mb-4">
                 Support for Poor Students
               </h3>
               <ul className="list-disc pl-5 mb-10 space-y-2 text-on-surface-variant text-base md:text-lg font-light leading-relaxed">
-                <li>Dormitory housing at the DLTC in central Phnom Penh</li>
-                <li>Bicycles for transport to and from classes</li>
+                <li>Dormitory housing at the DYTP in central Phnom Penh</li>
+                <li>Internet access, a computer lab and a library</li>
                 <li>University Scholarships</li>
               </ul>
 
@@ -64,9 +64,9 @@ export default function DLTCPage() {
                 Activities and Services
               </h3>
               <ul className="list-disc pl-5 mb-8 space-y-2 text-on-surface-variant text-base md:text-lg font-light leading-relaxed">
-                <li>A leadership training based, self-governance model for all residents</li>
+                <li>Community service and teaching experience</li>
                 <li>
-                  Weekly leadership seminars on conflict resolution, mental health, and job seeking
+                  Leadership workshops on time management, communication and preparing for work
                 </li>
                 <li>Extensive life skills training and programs</li>
                 <li>English and computer classes</li>
@@ -78,14 +78,14 @@ export default function DLTCPage() {
               <div className="rounded-sm overflow-hidden w-full h-auto">
                 <Image
                   src="/assets/images/yad-6.webp"
-                  alt="Students waving from balconies of the DLTC building"
+                  alt="Students waving from balconies of the DYTP building"
                   className="w-full h-auto group-hover:scale-105 transition-transform duration-700"
                   width={800}
                   height={600}
                 />
               </div>
               <p className="text-sm text-center mt-3 text-on-surface-variant italic">
-                One of the YAD programs, Dormitory and Leadership Training Centre
+                One of the YAD programs, Dormitory and Youth Training Program
               </p>
             </div>
           </div>

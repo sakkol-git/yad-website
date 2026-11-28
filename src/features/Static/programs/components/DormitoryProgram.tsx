@@ -30,9 +30,11 @@ export function DormitoryProgram() {
             {/* Metric Callouts */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 border-t border-outline-variant/30 pt-12">
               <RevealOnScroll delay={0.3}>
-                <div className="font-display-md text-5xl text-primary mb-2 tabular-nums">120</div>
+                <div className="font-display-md text-5xl text-primary mb-2 tabular-nums">
+                  Housing
+                </div>
                 <h4 className="font-label-bold text-xs uppercase tracking-widest text-on-surface mb-2">
-                  Current Residents
+                  Academic support
                 </h4>
                 <p className="text-sm text-on-surface-variant leading-relaxed">
                   Promising students from remote provinces provided with safe, full-time
@@ -41,9 +43,11 @@ export function DormitoryProgram() {
               </RevealOnScroll>
 
               <RevealOnScroll delay={0.4}>
-                <div className="font-display-md text-5xl text-primary mb-2 tabular-nums">45+</div>
+                <div className="font-display-md text-5xl text-primary mb-2 tabular-nums">
+                  Training
+                </div>
                 <h4 className="font-label-bold text-xs uppercase tracking-widest text-on-surface mb-2">
-                  Training Modules
+                  Leadership and life skills
                 </h4>
                 <p className="text-sm text-on-surface-variant leading-relaxed">
                   Comprehensive curriculum covering leadership, digital literacy, and civic

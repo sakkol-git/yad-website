@@ -2,10 +2,8 @@ import type { Metadata } from "next";
 import { OrganizationSchema } from "@/shared/components/seo/OrganizationSchema";
 import { WebSiteSchema } from "@/shared/components/seo/WebSiteSchema";
 import { HomeHero } from "@/features/Static/homepage/HomeHero";
-import { PartnerLogos } from "@/features/Static/homepage/PartnerLogos";
 import { ImpactPreview } from "@/features/Static/impact/ImpactPreview";
 import { ProgramCards } from "@/features/Static/homepage/ProgramCards";
-import { CommunityVoices } from "@/features/Static/homepage/CommunityVoices";
 import { HomeCTA } from "@/features/Static/homepage/HomeCTA";
 import { VisionSection } from "@/features/Static/homepage/VisionSection";
 import { MeasurableImpactSection } from "@/features/Static/homepage/MeasurableImpactSection";
@@ -33,7 +31,7 @@ export default function Home() {
         name: "What is Youth Advancement for Development (YAD)?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Youth Advancement for Development (YAD), previously known as the Attitude Centre for Education (ACE), is an independent Cambodian NGO that provides education, housing, training, and work experience to disadvantaged youth in Cambodia.",
+          text: "Youth Advancement for Development Organization (YAD) is an independent Cambodian NGO providing education, housing, English language and life skills training, and work experience through community service.",
         },
       },
       {
@@ -41,7 +39,7 @@ export default function Home() {
         name: "What programs does YAD Cambodia offer?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "YAD offers comprehensive Dormitory & Leadership Training, Porridge for Hope nutrition programs, and Community Schools teaching Life Skills and English in slum communities.",
+          text: "YAD offers dormitory and youth training, digital literacy for high school students, and community education for children and youth. An additional initiative provides nutrition support.",
         },
       },
       {
@@ -57,7 +55,7 @@ export default function Home() {
         name: "Where is YAD located?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "YAD is headquartered in Phnom Penh, Cambodia, but our impact and mobile education programs reach underprivileged communities across multiple provinces.",
+          text: "YAD is based at #30, St. 261, Boeng Salang, Tuol Kouk, Phnom Penh, Cambodia.",
         },
       },
       {
@@ -80,12 +78,10 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
       <HomeHero />
-      <PartnerLogos />
       <VisionSection />
       <ProgramCards />
       <MeasurableImpactSection />
       <ImpactPreview />
-      <CommunityVoices />
       <HomeCTA />
     </main>
   );

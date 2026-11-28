@@ -161,7 +161,7 @@ export default async function DonorsShowcasePage() {
               Direct Impact
             </h4>
             <p className="text-sm text-on-surface-variant font-light max-w-xs">
-              100% of public donations go directly to funding our community projects.
+              Donations support our education, housing and community programs.
             </p>
           </div>
           <div className="flex flex-col items-center">

@@ -12,6 +12,6 @@ export const PURPOSES = [
   {
     icon: "diversity_3",
     title: "Community Leadership",
-    desc: "Fostering a sense of civic duty by involving youth directly in local development and ecological projects.",
+    desc: "Dormitory residents build leadership skills by serving as teaching assistants in local communities.",
   },
 ];

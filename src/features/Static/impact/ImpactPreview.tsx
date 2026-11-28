@@ -1,6 +1,5 @@
 import Image from "next/image";
 import { StaggerGroup } from "@/shared/components/animations/StaggerGroup";
-import { AnimatedCounter } from "@/shared/components/animations/AnimatedCounter";
 import { ImageRevealMask } from "@/shared/components/animations/ImageRevealMask";
 import { TextReveal } from "@/shared/components/animations/TextReveal";
 
@@ -36,7 +35,7 @@ export function ImpactPreview() {
             <div className="flex items-center gap-3 text-primary mt-4 border border-outline-variant/30 px-4 py-3 self-start">
               <span className="material-symbols-outlined text-2xl">groups</span>
               <span className="uppercase tracking-widest text-xs font-bold">
-                <AnimatedCounter value={1200} suffix="+" /> Youth Empowered This Year
+                Education, housing and community service
               </span>
             </div>
           </StaggerGroup>

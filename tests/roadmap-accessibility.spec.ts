@@ -36,19 +36,12 @@ for (const route of ["/privacy", "/terms"]) {
   });
 }
 
-test("impact location data can be opened and read without the map", async ({ page }) => {
+test("impact figures identify their brochure source", async ({ page }) => {
   await page.goto("/impact");
-  const disclosure = page
-    .locator("summary:visible")
-    .filter({ hasText: "View location data as a table" });
-  const table = page.getByRole("table", { name: "YAD Cambodia impact locations" });
-  await expect(table).toHaveCount(0);
-  await disclosure.focus();
-  await page.keyboard.press("Enter");
-  await expect(table.getByRole("columnheader", { name: "Students reached" })).toBeVisible();
-  expect(await table.getByRole("rowheader").count()).toBeGreaterThan(0);
-  // Scroll-linked entrances start offset to the side, so wait for the page to settle.
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await expect(
+    page.locator("main:visible").getByText(/YAD’s brochure describes housing/),
+  ).toBeVisible();
+  await expect(page.getByRole("table", { name: "YAD Cambodia impact locations" })).toHaveCount(0);
 });
 
 for (const route of ["/auth/login", "/auth/register", "/payment/success"]) {
@@ -66,4 +59,13 @@ test("signed-out portal visitors reach login with their entry route", async ({ p
   await expect(page).toHaveURL(/\/auth\/login\?/);
   expect(new URL(page.url()).searchParams.get("redirectedFrom")).toBe("/portal/bookings");
   await expect(page.getByRole("textbox", { name: /email/i })).toBeVisible();
+});
+
+test("about stays within the viewport across responsive layout changes", async ({ page }) => {
+  await page.goto("/about");
+  for (const width of [390, 1280, 768, 1920]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await expect(page.locator("main:visible").getByRole("heading", { level: 1 })).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
 });

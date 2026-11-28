@@ -70,41 +70,46 @@ export const PROGRAMS = [
   {
     id: "dormitory",
     index: "01",
-    title: "Dormitory & Leadership",
+    title: "Dormitory and Youth Training Program",
     description:
-      "Housing, scholarships, and extensive life skills for promising students from remote provinces. We build the infrastructure necessary for the next generation of Cambodian leaders to thrive in university and beyond.",
+      "Safe, affordable housing, academic resources and leadership training for rural students pursuing university in Phnom Penh.",
     imageSrc: "/assets/images/yad-2.webp",
-    imageAlt: "Students in the YAD Dormitory & Leadership program",
+    imageAlt: "YAD community activities",
     href: "/programs/dltc",
     priority: true,
   },
   {
-    id: "porridge",
+    id: "digital",
     index: "02",
-    title: "Porridge for Hope",
+    title: "Digital Innovation & IT Literacy",
     description:
-      "Combating malnutrition with bi-monthly nutrition programs for children in extreme poverty, ensuring food security as the absolute foundation for learning and cognitive development.",
+      "Computer access, literacy, mentorship and life skills for high school students, particularly grades 10–12.",
     imageSrc: "/assets/images/yad-4.webp",
-    imageAlt: "Children in the Porridge for Hope nutrition program",
-    href: "/programs/porridge-for-hope",
+    imageAlt: "YAD community activities",
+    href: "/programs#digital-literacy",
     priority: false,
   },
   {
     id: "community-schools",
     index: "03",
-    title: "Community Schools",
+    title: "Community Children & Youth Education",
     description:
-      "Taking English and essential Life Skills education directly to urban slum communities, reaching children where access to formal public schooling is logistically or financially impossible.",
+      "English, computer classes, library activities, health education and recreation for children and youth in Phnom Penh.",
     imageSrc: "/assets/images/yad-5.webp",
-    imageAlt: "Community schools education session in Phnom Penh",
+    imageAlt: "YAD community activities",
     href: "/programs/community-schools",
     priority: false,
   },
-];
-
-export const PARTNERS = [
   {
-    name: "Partner 3",
-    logo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS6dWwRsNkyCewldHfYtCH2Ttlf6oSKn_kK5zLC25SfnnPH6R4qOtUlhUFb9rANJqJlMxVtQDqULeL6RPb-zYiblbo7ndiCgCPeuoRLKd4&s=10",
+    id: "porridge",
+    index: "",
+    title: "Porridge & Nutrition Support Program",
+    description:
+      "An additional initiative providing meals, hygiene education, reading activities and community cleanup.",
+    imageSrc: "/assets/images/yad-1.webp",
+    imageAlt: "YAD community activities",
+    href: "/programs/porridge-for-hope",
+    priority: false,
   },
 ];
+export const PARTNERS: { name: string; logo: string }[] = [];

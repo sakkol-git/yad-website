@@ -5,7 +5,10 @@ import { ImageRevealMask } from "@/shared/components/animations/ImageRevealMask"
 
 export function DigitalInnovation() {
   return (
-    <section className="max-w-container-max mt-20 lg:mt-32 mx-auto px-margin-mobile md:px-margin-desktop mb-section-gap">
+    <section
+      id="digital-literacy"
+      className="max-w-container-max mt-20 lg:mt-32 mx-auto px-margin-mobile md:px-margin-desktop mb-section-gap"
+    >
       <div className="flex flex-col-reverse lg:flex-row items-center gap-16">
         <div className="lg:w-5/12 relative">
           <div className="absolute inset-0 bg-tertiary-fixed rounded-md transform -translate-x-6 translate-y-6 z-0" />
@@ -49,8 +52,8 @@ export function DigitalInnovation() {
             <div className="space-y-6 font-body-lg text-on-surface-variant leading-relaxed text-lg mb-8">
               <p>
                 Bridging the digital divide by providing access to modern technology and vital
-                digital literacy skills. Our fully equipped IT labs serve as hubs for coding,
-                digital marketing, and essential computer skills training.
+                digital literacy skills. The program offers computer labs, literacy training and
+                mentorship for high school students, particularly grades 10–12.
               </p>
             </div>
           </RevealOnScroll>

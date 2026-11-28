@@ -17,7 +17,7 @@ export function ImpactHero() {
               <div className="flex items-center gap-4 mb-6">
                 <div className="w-6 h-[1px] bg-primary" />
                 <span className="uppercase tracking-[0.2em] text-xs font-bold text-primary">
-                  Impact Report 2026
+                  Community impact
                 </span>
               </div>
             </RevealOnScroll>

@@ -41,7 +41,6 @@ export default function Footer({ variant = "full" }: FooterProps) {
 
   return (
     <footer className="bg-background text-on-surface border-t border-outline-variant/30 mt-auto pt-24 pb-8 relative overflow-hidden">
-
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-container-max relative z-10">
         {/* Newsletter Section */}
         <div id="footer-newsletter" className="mb-20">
@@ -177,14 +176,14 @@ export default function Footer({ variant = "full" }: FooterProps) {
               </a>
 
               <a
-                href="mailto:info@yadkh.org"
+                href="mailto:jc.acekh@gmail.com"
                 className="flex items-center gap-4 group p-3 rounded-md hover:bg-surface-container transition-colors border border-transparent hover:border-outline-variant/30 -ml-3"
               >
                 <div className="flex-shrink-0 bg-primary/10 p-2 rounded-md text-primary group-hover:scale-110 transition-transform">
                   <Mail className="w-5 h-5" />
                 </div>
                 <span className="text-sm font-medium text-on-surface-variant group-hover:text-primary transition-colors">
-                  info@yadkh.org
+                  jc.acekh@gmail.com
                 </span>
               </a>
             </div>

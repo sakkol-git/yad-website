@@ -45,7 +45,7 @@ export default function VolunteerPage() {
             <li>Work on construction and painting projects to improve facilities</li>
             <li>Teach courses on health, hygiene, and English</li>
             <li>Volunteer with community events</li>
-            <li>Take a Khmer cooking class with our DLTC students</li>
+            <li>Take a Khmer cooking class with our DYTP students</li>
             <li>Participate in community exercise classes at the Riverside</li>
           </ul>
 

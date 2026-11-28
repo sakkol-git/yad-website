@@ -59,12 +59,11 @@ export default function ContactPage() {
                     location_on
                   </span>
                   <div>
-                    <h3 className="kicker-label text-on-surface mb-2">
-                      Headquarters
-                    </h3>
+                    <h3 className="kicker-label text-on-surface mb-2">Headquarters</h3>
                     <p className="text-sm font-light text-on-surface-variant leading-relaxed">
-                      #123 Street 456, Sangkat Toul Tom Poung 1<br />
-                      Khan Chamkarmon, Phnom Penh
+                      #30, St. 261, Boeng Salang
+                      <br />
+                      Tuol Kouk, Phnom Penh
                       <br />
                       Cambodia
                     </p>
@@ -74,14 +73,12 @@ export default function ContactPage() {
                 <div className="flex items-start gap-4">
                   <span className="material-symbols-outlined text-primary mt-1 text-xl">mail</span>
                   <div>
-                    <h3 className="kicker-label text-on-surface mb-2">
-                      Email
-                    </h3>
+                    <h3 className="kicker-label text-on-surface mb-2">Email</h3>
                     <a
-                      href="mailto:info@yadkh.org"
+                      href="mailto:jc.acekh@gmail.com"
                       className="text-sm font-light text-primary hover:underline"
                     >
-                      info@yadkh.org
+                      jc.acekh@gmail.com
                     </a>
                   </div>
                 </div>
@@ -89,14 +86,12 @@ export default function ContactPage() {
                 <div className="flex items-start gap-4">
                   <span className="material-symbols-outlined text-primary mt-1 text-xl">phone</span>
                   <div>
-                    <h3 className="kicker-label text-on-surface mb-2">
-                      Phone
-                    </h3>
+                    <h3 className="kicker-label text-on-surface mb-2">Phone</h3>
                     <a
-                      href="tel:+85512345678"
+                      href="tel:+85599332289"
                       className="text-sm font-light text-primary hover:underline"
                     >
-                      +855 12 345 678
+                      +855 99 332 289
                     </a>
                   </div>
                 </div>

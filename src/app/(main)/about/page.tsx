@@ -24,11 +24,18 @@ export default function AboutPage() {
   ];
 
   return (
-    <main>
+    <main className="overflow-x-clip">
       <BreadcrumbSchema items={breadcrumbs} />
       <AboutHero />
       <OurStory />
       <CorePurpose />
+      <section className="mx-auto max-w-5xl px-6 py-16">
+        <h2 className="text-3xl font-light text-primary">Our ACTIONS values</h2>
+        <p className="mt-4 leading-relaxed">
+          Aspiration, Collaboration, Thoughtfulness, Integrity, Opportunity, Nurturing and
+          Sustainability guide how we work with young people, partners and communities.
+        </p>
+      </section>
       <TheoryOfChange />
     </main>
   );

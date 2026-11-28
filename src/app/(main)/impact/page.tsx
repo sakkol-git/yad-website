@@ -1,19 +1,16 @@
+import { MeasurableImpactSection } from "@/features/Static/homepage/MeasurableImpactSection";
 import type { Metadata } from "next";
 import { BreadcrumbSchema } from "@/shared/components/seo/BreadcrumbSchema";
 import { ImpactHero } from "@/features/Static/impact/ImpactHero";
-import { GlobalFootprint } from "@/features/Static/impact/GlobalFootprint";
-import { CambodiaImpactMap } from "@/features/Static/impact/CambodiaImpactMap/CambodiaImpactMap";
-import { StudentJourneySection } from "@/features/Static/impact/StudentJourney/StudentJourneySection";
-import { VoicesOfImpact } from "@/features/Static/impact/VoicesOfImpact";
 
 export const metadata: Metadata = {
   title: "Our Impact & Stories",
   description:
-    "Explore YAD's real-time impact dashboard, interactive Cambodia map, student journey infographic, and inspiring stories of young Cambodian leaders driving sustainable development.",
+    "Learn how YAD supports education, housing and youth leadership through community service.",
   openGraph: {
     title: "Our Impact & Stories | YAD Cambodia",
     description:
-      "Explore YAD's real-time impact dashboard, interactive Cambodia map, and inspiring stories of young Cambodian leaders driving sustainable development.",
+      "Learn how YAD supports education, housing and youth leadership through community service.",
     url: "https://yadkh.org/impact",
   },
 };
@@ -28,10 +25,7 @@ export default function ImpactPage() {
     <main className="flex-grow pb-section-gap">
       <BreadcrumbSchema items={breadcrumbs} />
       <ImpactHero />
-      <GlobalFootprint />
-      <CambodiaImpactMap />
-      <StudentJourneySection />
-      <VoicesOfImpact />
+      <MeasurableImpactSection />
     </main>
   );
 }

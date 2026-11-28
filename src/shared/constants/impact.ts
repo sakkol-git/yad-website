@@ -6,7 +6,7 @@ export const PATHS = [
     icon: "volunteer_activism",
     title: "Fund the Future",
     description:
-      "Your financial support directly fuels youth-led ecological projects, workshops, and community infrastructure.",
+      "Your support helps provide education, housing and community programs in Cambodia.",
     linkLabel: "Make a Donation",
     linkHref: "/donate",
     linkColor: "text-secondary",

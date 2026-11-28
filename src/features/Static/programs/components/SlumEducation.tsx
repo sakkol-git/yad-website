@@ -68,23 +68,26 @@ export function SlumEducation() {
             {/* Metric Callouts */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 border-t border-outline-variant/30 pt-12">
               <RevealOnScroll delay={0.3}>
-                <div className="font-display-md text-5xl text-primary mb-2 tabular-nums">500+</div>
+                <div className="font-display-md text-5xl text-primary mb-2 tabular-nums">
+                  Learning
+                </div>
                 <h4 className="font-label-bold text-xs uppercase tracking-widest text-on-surface mb-2">
-                  Weekly Attendance
+                  Community education
                 </h4>
                 <p className="text-sm text-on-surface-variant leading-relaxed">
-                  Children reached consistently every week across four distinct urban zones.
+                  English, computer classes and library activities for children and youth.
                 </p>
               </RevealOnScroll>
 
               <RevealOnScroll delay={0.4}>
-                <div className="font-display-md text-5xl text-secondary mb-2 tabular-nums">80%</div>
+                <div className="font-display-md text-5xl text-secondary mb-2 tabular-nums">
+                  Wellbeing
+                </div>
                 <h4 className="font-label-bold text-xs uppercase tracking-widest text-on-surface mb-2">
-                  Integration Rate
+                  Health and recreation
                 </h4>
                 <p className="text-sm text-on-surface-variant leading-relaxed">
-                  Our goal for integrating participating children into formal schooling systems
-                  within 12 months.
+                  Basic health, hygiene, sport and recreation in local communities.
                 </p>
               </RevealOnScroll>
             </div>

@@ -3,7 +3,7 @@ export function OrganizationSchema() {
     "@context": "https://schema.org",
     "@type": ["Organization", "NGO", "NonProfitOrganization"],
     "@id": "https://yadkh.org/#organization",
-    name: "Youth Advancement for Development",
+    name: "Youth Advancement for Development Organization",
     alternateName: ["YAD Cambodia", "YAD"],
     url: "https://yadkh.org",
     logo: {
@@ -15,7 +15,6 @@ export function OrganizationSchema() {
     image: "https://yadkh.org/assets/images/yad_logo.png",
     description:
       "Youth Advancement for Development (YAD) is a Cambodian NGO empowering youth to lead tomorrow through education, digital innovation, dormitory programs, and community development.",
-    foundingDate: "2020",
     address: {
       "@type": "PostalAddress",
       addressLocality: "Phnom Penh",
@@ -47,7 +46,7 @@ export function OrganizationSchema() {
           "@type": "Offer",
           itemOffered: {
             "@type": "Service",
-            name: "Dormitory & Youth Training",
+            name: "Dormitory and Youth Training Program",
             url: "https://yadkh.org/programs",
           },
         },
@@ -63,7 +62,7 @@ export function OrganizationSchema() {
           "@type": "Offer",
           itemOffered: {
             "@type": "Service",
-            name: "Slum Community Education",
+            name: "Community Children & Youth Education and Enrichment Initiative",
             url: "https://yadkh.org/programs",
           },
         },

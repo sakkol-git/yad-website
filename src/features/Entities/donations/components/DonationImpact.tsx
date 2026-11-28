@@ -14,7 +14,8 @@ export function DonationImpact() {
           <div className="bg-surface p-8 rounded-md border border-outline-variant/30 hover:border-primary transition-colors duration-300">
             <div className="text-primary text-[3rem] font-light tracking-tighter mb-4">$25</div>
             <p className="text-sm font-light text-on-surface-variant leading-relaxed">
-              Funds one month of nutritious meals for 5 children in our Porridge for Hope program.
+              Funds one month of nutritious meals for 5 children in our Porridge & Nutrition Support
+              Program program.
             </p>
           </div>
           <div className="bg-surface p-8 rounded-md border-2 border-primary relative hover:bg-primary/5 transition-colors duration-300">
@@ -24,7 +25,7 @@ export function DonationImpact() {
             <div className="text-primary text-[3rem] font-light tracking-tighter mb-4">$50</div>
             <p className="text-sm font-light text-on-surface-variant leading-relaxed">
               Provides 1 month of safe housing, leadership training, and university access at our
-              Dormitory and Leadership Training Centre.
+              Dormitory and Youth Training Program.
             </p>
           </div>
           <div className="bg-surface p-8 rounded-md border border-outline-variant/30 hover:border-primary transition-colors duration-300">

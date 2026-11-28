@@ -10,37 +10,37 @@ import { CHART_HEX } from "@/shared/constants/infographic-tokens";
 
 const ERAS = [
   {
-    period: "2010 — 2014",
-    label: "The Origin",
-    title: "Attitude Centre for Education",
-    abbr: "ACE",
-    description:
-      "Our journey began with a simple but profound mission: teaching Life Skills and English to children in poverty-stricken communities. Operating as an independent Cambodian NGO, we focused entirely on bringing accessible education to urban slums where traditional schooling was out of reach.",
-    stat: "30",
-    statLabel: "first students",
-    programs: ["Life Skills", "English Literacy", "Urban Slum Outreach"],
-  },
-  {
-    period: "2015 — 2021",
-    label: "The Expansion",
-    title: "Advanced Centre for Empowerment",
-    abbr: "ACE 2.0",
-    description:
-      "As our impact grew, so did our vision. Rebranding to the Advanced Centre for Empowerment, we launched three pillars serving university students, malnourished children, and international volunteers.",
-    stat: "400+",
-    statLabel: "youth supported",
-    programs: ["DLTC Dormitory", "Porridge for Hope", "Social Enterprise"],
-  },
-  {
-    period: "2022 — Now",
-    label: "Present Day",
-    title: "Youth Advancement for Development",
+    period: "Our beginnings",
+    label: "Educational access",
+    title: "A decade of community work",
     abbr: "YAD",
     description:
-      "Today, we move forward under our new banner with modernised digital literacy and sustainable community development programmes, while remaining true to our core mission: to empower Cambodia's next generation of leaders.",
-    stat: "743+",
-    statLabel: "students empowered",
-    programs: ["Digital Literacy", "Leadership Training", "Career Placement"],
+      "YAD grew out of a decade of work expanding educational access for children and young people in Cambodia.",
+    stat: "Education",
+    statLabel: "Access and opportunity",
+    programs: ["English", "Life skills", "Community learning"],
+  },
+  {
+    period: "Our approach",
+    label: "Service learning",
+    title: "Learning through community service",
+    abbr: "DYTP",
+    description:
+      "Dormitory residents gain leadership and work experience while serving as teaching assistants in local communities.",
+    stat: "Service",
+    statLabel: "Leadership in practice",
+    programs: ["Housing", "Leadership", "Teaching experience"],
+  },
+  {
+    period: "Our purpose",
+    label: "Youth development",
+    title: "Youth Advancement for Development Organization",
+    abbr: "YAD",
+    description:
+      "An independent Cambodian NGO supporting youth through education, housing, training and opportunities to serve their communities.",
+    stat: "Leadership",
+    statLabel: "Positive change",
+    programs: ["Digital literacy", "University education", "Community learning"],
   },
 ];
 
