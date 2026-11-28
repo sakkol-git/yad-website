@@ -6,6 +6,14 @@ This repository serves the YAD Cambodia public website, member portal and staff 
 
 Start with `git status -sb`, `git worktree list` and the diff for the affected paths. Check which checkout serves the local preview. Preserve existing staged, unstaged and untracked work. Follow the request through its route, form, action, permission check, persistence and visible result before editing. Use the smallest complete change and stage only its files or hunks.
 
+### Do not create worktrees for this project
+
+Work in the existing workspace checkout. Do not create a Git worktree for local changes, implementation, verification, integration or release. A dirty working tree is not a reason to create another worktree or clone. This rule also applies to delegated agents and overrides generic recommendations to isolate changes in a new checkout.
+
+Preserve unrelated staged, unstaged and untracked work. Inspect the relevant diffs, edit only the requested scope, and stage only intended files or hunks. Do not reset, stash, discard or relocate another person's changes to make the checkout clean. Existing worktrees must not be deleted or reorganized without an explicit request.
+
+Integrate remote changes in the current checkout when it can be done safely. If overlapping local work prevents integration, report the exact conflicting paths and continue independent work. Create a new worktree only if the user explicitly requests one in the current task.
+
 ## Run and navigate the project
 
 Use Node 22 and npm to match CI. Run `npm ci` in a fresh checkout, then `npm run dev` for the local site. Consult `.env.example` for setting names. Keep credentials in the environment provided by the operator. Never read or edit secret-bearing environment files or print credentials.
@@ -44,12 +52,12 @@ CI uses placeholder provider settings for the build and public browser tests. Re
 
 ## Ship every major change
 
-Every major change must be merged into `main`, pushed to `origin/main`, and verified on the resulting production deployment. This includes a user-visible feature or redesign, a material workflow fix, and changes to access control, payments, schema contracts or release behavior. A task explicitly limited to local work, planning or review follows that narrower scope.
+Every major change must be merged into `main` and pushed to `origin/main`. This includes a user-visible feature or redesign, a material workflow fix, and changes to access control, payments, schema contracts or release behavior. A task explicitly limited to local work, planning or review follows that narrower scope. Complete relevant local checks before pushing; waiting for remote CI or deployment completion is not part of the default workflow.
 
-1. Commit the intended changes and fetch the latest `origin/main`. Integrate against that revision in a clean checkout. If another worktree holds unrelated edits, preserve it. Resolve conflicts and rerun affected checks on the integrated candidate.
+1. Commit the intended changes and fetch the latest `origin/main`. Integrate against that revision in the existing workspace checkout, following the no-new-worktree rule above. Preserve unrelated edits. Resolve conflicts and rerun affected checks on the integrated candidate.
 2. Merge through the repository’s permitted workflow. A fast-forward is sufficient when the candidate already contains the latest main. Honor required PR reviews and branch protections. Push the integrated commit to `origin/main` and confirm the remote SHA. Never force-push shared history.
-3. Follow GitHub Actions and the Vercel **Production** deployment for that SHA through completion. A feature-branch preview does not complete the release. Diagnose failures, fix them in a focused commit and repeat the affected checks.
-4. Open the public production URL and exercise the changed route or control. Use read-only or sandbox checks for sensitive workflows. Report the deployed SHA, CI result, live URL and any remaining verification limits. If a required review or external dependency prevents release, report the exact blocker.
+3. After a successful push, finish without watching, polling or waiting for GitHub Actions or Vercel. Do not run CI watchers, deployment wait loops or production browser checks unless the user explicitly requests them. Keep CI and deployment automation enabled. If branch protections require checks or reviews before integration, honor them and report the blocker rather than bypassing them.
+4. Report the pushed commit, target branch and relevant local verification. State that CI and deployment were not monitored; do not claim the commit is deployed or remote checks passed without evidence. If the user explicitly requests deployment verification, follow that narrower instruction and use read-only or sandbox checks for sensitive workflows.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
