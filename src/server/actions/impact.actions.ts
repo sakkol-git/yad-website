@@ -1,6 +1,7 @@
 "use server";
 
-import { createAdminClient } from "@/shared/lib/supabase/admin";
+import { createClient } from "@supabase/supabase-js";
+import type { Database } from "@/shared/types/supabase";
 import { unstable_cache } from "next/cache";
 import { CACHE_TAGS } from "@/server/cache-tags";
 import { logger } from "@/lib/logger";
@@ -13,11 +14,15 @@ export interface ImpactStats {
 // Throws on failure so that a failed read is never cached.
 const readImpactStats = unstable_cache(
   async (): Promise<ImpactStats> => {
-    const supabase = createAdminClient();
+    const supabase = createClient<Database>(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+      { auth: { persistSession: false, autoRefreshToken: false } },
+    );
     const [events, residents] = await Promise.all([
       supabase.from("events").select("*", { count: "exact", head: true }),
       supabase
-        .from("members")
+        .from("public_members")
         .select("*", { count: "exact", head: true })
         .eq("type", "Resident")
         .eq("status", "Active"),

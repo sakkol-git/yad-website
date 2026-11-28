@@ -29,7 +29,8 @@ class Logger {
   }
 
   error(message: string, error?: Error | unknown, context?: LogContext) {
-    console.error(this.formatMessage("error", message, { ...context, error }));
+    const details = error instanceof Error ? { name: error.name, message: error.message } : error;
+    console.error(this.formatMessage("error", message, { ...context, error: details }));
     if (typeof window === "undefined") {
       if (error instanceof Error) {
         Sentry.captureException(error, { extra: context });
