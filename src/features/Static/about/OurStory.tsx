@@ -1,6 +1,6 @@
-import { TextReveal } from "@/shared/components/animations/TextReveal";
 import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
-import { CHART_HEX } from "@/shared/constants/infographic-tokens";
+import { Kicker, Mark, PaperCard, PaperChip, PAPER_TONES } from "@/shared/components/editorial";
+import { cn } from "@/shared/lib/utils";
 
 const ERAS = [
   {
@@ -38,192 +38,109 @@ const ERAS = [
   },
 ];
 
+const ERA_STYLE = [
+  { tone: "forest", tilt: "left" },
+  { tone: "butter", tilt: "right" },
+  { tone: "sky", tilt: "slight" },
+] as const;
+
+/**
+ * About › Our story: three eras along a dashed spine that draws itself as the section scrolls
+ * (desktop), each era a taped paper card on alternating sides.
+ */
 export function OurStory() {
   return (
-    <section
-      id="our-history"
-      className="bg-background py-20 lg:py-32 border-t border-outline-variant/30"
-    >
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
-        {/* Section Header */}
-        <RevealOnScroll className="mb-16 md:mb-24 flex flex-col md:flex-row md:items-end justify-between gap-8 border-b border-outline-variant/30 pb-8">
-          <TextReveal
-            as="h2"
-            text="Our evolution."
-            className="text-[2.5rem] md:text-[3.5rem] text-on-surface tracking-tighter leading-[1.0] max-w-md"
-          />
-          <p className="text-base text-on-surface-variant font-light max-w-sm leading-relaxed">
+    <section id="our-history" className="relative bg-background py-24 lg:py-32">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <RevealOnScroll className="mb-16 grid grid-cols-1 gap-8 md:mb-24 md:grid-cols-12 md:items-end">
+          <div className="md:col-span-7">
+            <Kicker>Our story</Kicker>
+            <h2 className="text-[2.6rem] leading-[1.02] tracking-tighter text-on-surface sm:text-6xl lg:text-7xl">
+              Our{" "}
+              <Mark variant="scribble" accent className="text-primary">
+                evolution
+              </Mark>
+              .
+            </h2>
+          </div>
+          <p className="text-base leading-relaxed text-on-surface-variant md:col-span-4 md:col-start-9">
             From grassroots community education to a comprehensive empowerment network — our journey
             defined by a singular commitment.
           </p>
         </RevealOnScroll>
 
-        {/* Timeline Grid */}
         <div className="relative">
-          {/* SVG vertical spine — desktop only */}
+          {/* Dashed spine: down the middle on wide screens, down the left on phones. */}
           <div
             aria-hidden="true"
-            className="story-spine absolute left-1/2 top-0 bottom-0 hidden w-[2px] -translate-x-1/2 rounded-full pointer-events-none md:block"
-            style={{ backgroundColor: CHART_HEX.primary }}
+            className="story-spine pointer-events-none absolute bottom-0 left-5 top-0 border-l-2 border-dashed border-primary/40 md:left-1/2 md:-translate-x-1/2"
           />
-
-          {/* Mobile: simple left-border line */}
-          <div
-            className="absolute left-8 top-0 bottom-0 w-[2px] md:hidden"
-            style={{ backgroundColor: `${CHART_HEX.outlineVariant}` }}
-          />
-
-          <div className="space-y-16 lg:space-y-24">
+          <ol className="relative space-y-16 lg:space-y-24">
             {ERAS.map((era, i) => {
-              const isRight = i % 2 === 0; // Desktop: alternates left/right
+              const style = ERA_STYLE[i % ERA_STYLE.length];
+              const onLeft = i % 2 === 0;
               return (
-                <div key={era.abbr} className="relative">
-                  {/* Desktop layout: alternating sides */}
-                  <div
-                    className={`hidden md:grid grid-cols-2 gap-16 items-center ${isRight ? "" : ""}`}
+                <li
+                  key={era.title}
+                  className={cn(
+                    "relative grid grid-cols-1 md:grid-cols-2 md:gap-20",
+                    i > 0 && "md:-mt-28",
+                  )}
+                >
+                  {/* Node on the spine */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-5 top-8 z-10 flex size-10 -translate-x-1/2 items-center justify-center rounded-full border-4 border-background bg-secondary-fixed text-sm font-extrabold text-on-secondary-fixed md:left-1/2"
                   >
-                    {/* Left content (or spacer) */}
-                    <div className={isRight ? "text-right" : "col-start-2 row-start-1"}>
-                      {isRight && (
-                        <RevealOnScroll x={-40} duration={0.8} className="inline-block text-right">
-                          <EraCard era={era} align="right" />
-                        </RevealOnScroll>
-                      )}
-                    </div>
-
-                    {/* Center node */}
-                    <RevealOnScroll
-                      scale={0}
-                      y={0}
-                      duration={0.6}
-                      className={`${isRight ? "col-start-2" : "col-start-1"} absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2`}
-                    >
-                      <svg width="48" height="48" viewBox="0 0 48 48" className="overflow-visible">
-                        {/* Pulse ring */}
-                        <circle
-                          cx="24"
-                          cy="24"
-                          r="18"
-                          fill={CHART_HEX.primaryContainer}
-                          opacity="0.25"
-                          className="impact-node-pulse"
-                          style={{ transformOrigin: "24px 24px" }}
-                        />
-                        {/* Solid node */}
-                        <circle
-                          cx="24"
-                          cy="24"
-                          r="10"
-                          fill={CHART_HEX.primary}
-                          stroke={CHART_HEX.primaryContainer}
-                          strokeWidth="3"
-                        />
-                        {/* Year label */}
-                        <text
-                          x={isRight ? 52 : -4}
-                          y="28"
-                          textAnchor={isRight ? "start" : "end"}
-                          fontSize="16"
-                          fontWeight="700"
-                          fontFamily="inherit"
-                          fill={CHART_HEX.onSurface}
-                          letterSpacing="0.1em"
-                        >
-                          {era.period.split("—")[0].trim()}
-                        </text>
-                      </svg>
-                    </RevealOnScroll>
-
-                    {/* Right content (or spacer) */}
-                    <div className={isRight ? "hidden" : "col-start-2"}>
-                      <RevealOnScroll x={40} duration={0.8}>
-                        <EraCard era={era} align="left" />
-                      </RevealOnScroll>
-                    </div>
-                  </div>
-
-                  {/* Mobile layout: single column with left border */}
-                  <div className="flex gap-8 md:hidden pl-20">
-                    {/* Mobile node */}
-                    <div className="absolute left-8 top-1 -translate-x-1/2">
-                      <svg width="24" height="24" viewBox="0 0 24 24">
-                        <circle
-                          cx="12"
-                          cy="12"
-                          r="7"
-                          fill={CHART_HEX.primary}
-                          stroke={CHART_HEX.primaryContainer}
-                          strokeWidth="2.5"
-                        />
-                      </svg>
-                    </div>
-                    <div>
-                      <EraCard era={era} align="left" />
-                    </div>
-                  </div>
-                </div>
+                    {i + 1}
+                  </span>
+                  <RevealOnScroll
+                    x={onLeft ? -40 : 40}
+                    duration={0.8}
+                    className={cn("pl-14 md:pl-0", onLeft ? "md:col-start-1" : "md:col-start-2")}
+                  >
+                    <PaperCard tone={style.tone} tilt={style.tilt} tape>
+                      <div className="mb-5 flex flex-wrap items-center gap-2">
+                        <PaperChip tone={style.tone}>{era.period}</PaperChip>
+                        <PaperChip tone={style.tone}>{era.abbr}</PaperChip>
+                      </div>
+                      <h3 className="mb-3 text-2xl font-medium leading-tight tracking-tight md:text-3xl">
+                        {era.title}
+                      </h3>
+                      <p
+                        className={cn(
+                          "mb-6 text-base leading-relaxed",
+                          PAPER_TONES[style.tone].muted,
+                        )}
+                      >
+                        {era.description}
+                      </p>
+                      <p className="mb-5 flex items-baseline gap-3">
+                        <span className="font-[family-name:var(--font-playfair-display)] text-3xl italic">
+                          {era.stat}
+                        </span>
+                        <span className={cn("text-sm", PAPER_TONES[style.tone].muted)}>
+                          {era.statLabel}
+                        </span>
+                      </p>
+                      <ul
+                        className="mt-auto flex flex-wrap gap-2"
+                        aria-label={`${era.label} focus`}
+                      >
+                        {era.programs.map((p) => (
+                          <li key={p}>
+                            <PaperChip tone={style.tone}>{p}</PaperChip>
+                          </li>
+                        ))}
+                      </ul>
+                    </PaperCard>
+                  </RevealOnScroll>
+                </li>
               );
             })}
-          </div>
+          </ol>
         </div>
       </div>
     </section>
-  );
-}
-
-// ── Era Content Card ──────────────────────────────────────────────────────────
-function EraCard({ era, align }: { era: (typeof ERAS)[number]; align: "left" | "right" }) {
-  return (
-    <div className={`max-w-lg ${align === "right" ? "ml-auto" : ""}`}>
-      {/* Label + Period */}
-      <div
-        className={`flex items-center gap-3 mb-3 ${align === "right" ? "flex-row-reverse" : ""}`}
-      >
-        <span className="kicker-label text-primary">{era.label}</span>
-        <div className="flex-1 h-[1px] bg-outline-variant/30" />
-        <span className="text-xs tabular-nums font-light text-on-surface-variant">
-          {era.period}
-        </span>
-      </div>
-
-      {/* ABbr Badge */}
-      <span className="inline-block text-xs font-bold uppercase tracking-widest px-2.5 py-1 border border-primary/30 text-primary mb-4 rounded-sm">
-        {era.abbr}
-      </span>
-
-      {/* Title */}
-      <h3
-        className={`text-2xl md:text-3xl text-on-surface tracking-tight leading-tight mb-3 ${align === "right" ? "text-right" : ""}`}
-      >
-        {era.title}
-      </h3>
-
-      {/* Description */}
-      <p
-        className={`text-sm text-on-surface-variant font-light leading-relaxed mb-5 ${align === "right" ? "text-right" : ""}`}
-      >
-        {era.description}
-      </p>
-
-      {/* Stat badge */}
-      <div className={`flex items-center gap-4 mb-5 ${align === "right" ? "justify-end" : ""}`}>
-        <span className="text-3xl font-light tabular-nums text-primary tracking-tighter">
-          {era.stat}
-        </span>
-        <span className="text-xs text-on-surface-variant font-light">{era.statLabel}</span>
-      </div>
-
-      {/* Program pills */}
-      <div className={`flex flex-wrap gap-2 ${align === "right" ? "justify-end" : ""}`}>
-        {era.programs.map((p) => (
-          <span
-            key={p}
-            className="kicker-label px-2.5 py-1 bg-primary-container/20 text-on-primary-container rounded-sm"
-          >
-            {p}
-          </span>
-        ))}
-      </div>
-    </div>
   );
 }

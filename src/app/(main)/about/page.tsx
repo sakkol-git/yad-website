@@ -4,6 +4,7 @@ import { AboutHero } from "@/features/Static/about/AboutHero";
 import { OurStory } from "@/features/Static/about/OurStory";
 import { CorePurpose } from "@/features/Static/about/CorePurpose";
 import { TheoryOfChange } from "@/features/Static/about/TheoryOfChange";
+import { CoreValues } from "@/features/Static/about/CoreValues";
 
 export const metadata: Metadata = {
   title: "About Our Mission",
@@ -29,13 +30,7 @@ export default function AboutPage() {
       <AboutHero />
       <OurStory />
       <CorePurpose />
-      <section className="mx-auto max-w-5xl px-6 py-16">
-        <h2 className="text-3xl font-light text-primary">Our ACTIONS values</h2>
-        <p className="mt-4 leading-relaxed">
-          Aspiration, Collaboration, Thoughtfulness, Integrity, Opportunity, Nurturing and
-          Sustainability guide how we work with young people, partners and communities.
-        </p>
-      </section>
+      <CoreValues />
       <TheoryOfChange />
     </main>
   );

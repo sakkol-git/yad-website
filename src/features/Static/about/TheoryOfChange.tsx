@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useInViewAnimation } from "@/shared/hooks/useInViewAnimation";
-import { TextReveal } from "@/shared/components/animations/TextReveal";
+import { Kicker, Mark } from "@/shared/components/editorial";
 import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
 import { CHART_HEX } from "@/shared/constants/infographic-tokens";
 import { cn } from "@/shared/lib/utils";
@@ -64,22 +64,19 @@ export function TheoryOfChange() {
   const [ref, isInView] = useInViewAnimation<HTMLDivElement>({ threshold: 0.15 });
 
   return (
-    <section className="overflow-hidden border-t border-outline-variant/30 bg-background py-20 lg:py-28">
+    <section className="overflow-hidden bg-background py-24 lg:py-32">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <RevealOnScroll className="mb-12 lg:mb-4">
-          <div className="mb-6 flex items-center gap-4">
-            <div className="h-[1px] w-6 bg-primary" />
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary">
-              Theory of Change
-            </span>
-          </div>
-          <TextReveal
-            as="h2"
-            text="How your support creates change."
-            className="mb-4 text-[2.5rem] leading-[1.0] tracking-tighter text-primary md:text-[3.5rem]"
-          />
-          <p className="max-w-2xl text-base font-light leading-relaxed text-on-surface-variant">
+        <RevealOnScroll className="mb-12 max-w-4xl lg:mb-4">
+          <Kicker>Theory of change</Kicker>
+          <h2 className="mb-6 text-[2.6rem] leading-[1.02] tracking-tighter text-on-surface sm:text-6xl">
+            How your support{" "}
+            <Mark variant="scribble" accent className="text-primary">
+              creates change
+            </Mark>
+            .
+          </h2>
+          <p className="max-w-2xl text-base leading-relaxed text-on-surface-variant">
             Every dollar donated follows a clear, measurable pathway from input to lasting societal
             impact. This is our accountability framework.
           </p>
@@ -203,7 +200,7 @@ export function TheoryOfChange() {
 
         {/* Bottom attribution */}
         <RevealOnScroll className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant/30 pt-6">
-          <p className="text-xs font-light text-on-surface-variant">
+          <p className="text-xs text-on-surface-variant">
             Based on the Logical Framework Approach (LFA) — the international standard for NGO
             impact reporting.
           </p>

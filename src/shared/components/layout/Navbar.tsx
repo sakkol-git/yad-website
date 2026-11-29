@@ -173,7 +173,7 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Navigation */}
-        <div className="hidden lg:flex items-center gap-8 font-medium">
+        <div className="hidden xl:flex items-center gap-8 font-medium">
           {NAV_LINKS.map((link) => {
             const isActive =
               pathname === link.href || link.subLinks?.some((sub) => pathname === sub.href);
@@ -233,7 +233,7 @@ export default function Navbar() {
         </div>
 
         {/* Desktop Auth & CTA */}
-        <div className="hidden lg:flex items-center gap-5">
+        <div className="hidden xl:flex items-center gap-5">
           {isLoading ? (
             <div className="w-24 h-10 bg-surface-variant/50 animate-pulse rounded-md" />
           ) : user ? (
@@ -310,7 +310,7 @@ export default function Navbar() {
 
         {/* Mobile Menu Toggle */}
         <button
-          className={`lg:hidden p-2 -mr-2 flex items-center justify-center rounded-md transition-colors z-50 focus:outline-none focus:border-primary border border-transparent text-on-surface hover:border-outline-variant/30`}
+          className={`xl:hidden p-2 -mr-2 flex items-center justify-center rounded-md transition-colors z-50 focus:outline-none focus:border-primary border border-transparent text-on-surface hover:border-outline-variant/30`}
           ref={menuButtonRef}
           aria-controls="public-mobile-navigation"
           onClick={() => (isMenuOpen ? closeMenu() : setIsMenuOpen(true))}
@@ -326,7 +326,7 @@ export default function Navbar() {
       {/* Mobile Navigation Backdrop */}
       {isMenuOpen && (
         <div
-          className="lg:hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-40"
+          className="xl:hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-40"
           onClick={closeMenu}
           aria-hidden="true"
         />
@@ -341,7 +341,7 @@ export default function Navbar() {
         inert={!isMenuOpen}
         aria-hidden={!isMenuOpen}
         role="dialog"
-        className={`lg:hidden fixed inset-y-0 right-0 w-full max-w-sm bg-surface border-l border-outline-variant/30 z-50 flex flex-col h-[100svh] overflow-hidden transition-transform duration-300 ease-in-out motion-reduce:transition-none ${
+        className={`xl:hidden fixed inset-y-0 right-0 w-full max-w-sm bg-surface border-l border-outline-variant/30 z-50 flex flex-col h-[100svh] overflow-hidden transition-transform duration-300 ease-in-out motion-reduce:transition-none ${
           isMenuOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >

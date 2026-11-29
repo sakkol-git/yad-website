@@ -2,7 +2,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { FOOTER_LINKS } from "@/shared/constants/navigation";
 import { COPYRIGHT_TEXT, SITE_TAGLINE, REGISTERED_TEXT } from "@/shared/constants/site";
-import { Facebook, Send, Mail, Phone, MapPin, ArrowRight } from "lucide-react";
+import { Facebook, Send, Mail, Phone, MapPin } from "lucide-react";
+import { KramaBand } from "@/shared/components/editorial";
 
 import { NewsletterSignup } from "@/shared/components/ui/NewsletterSignup";
 
@@ -39,179 +40,184 @@ export default function Footer({ variant = "full" }: FooterProps) {
     );
   }
 
+  const explore = [
+    { label: "Home", href: "/" },
+    { label: "About Us", href: "/about" },
+    { label: "Programs", href: "/programs" },
+    { label: "Our Impact", href: "/impact" },
+  ];
+  const involved = [
+    { label: "Our Services", href: "/services" },
+    { label: "Events", href: "/event" },
+    { label: "Partners", href: "/partner" },
+    { label: "Volunteer", href: "/get-involved" },
+  ];
+  const columnHeading = "mb-6 text-xs font-bold uppercase tracking-[0.2em] text-secondary-fixed";
+  const footerLink =
+    "inline-flex min-h-10 items-center text-sm font-medium text-on-primary/85 underline-offset-4 transition-colors hover:text-on-primary hover:underline";
+
   return (
-    <footer className="bg-background text-on-surface border-t border-outline-variant/30 mt-auto pt-24 pb-8 relative overflow-hidden">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-container-max relative z-10">
-        {/* Newsletter Section */}
-        <div id="footer-newsletter" className="mb-20">
-          <NewsletterSignup />
-        </div>
+    <footer className="relative mt-auto">
+      {/* Newsletter on the page's cream, then the forest block */}
+      <div
+        id="footer-newsletter"
+        className="container mx-auto max-w-container-max px-4 pb-20 pt-24 sm:px-6 lg:px-8"
+      >
+        <NewsletterSignup />
+      </div>
 
-        {/* Main Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8 mb-16">
-          {/* Column 1: Brand & Mission (Takes 4 cols) */}
-          <div className="lg:col-span-4 flex flex-col items-start text-left gap-8 lg:pr-12">
-            <Link
-              href="/"
-              className="flex items-center gap-4 group w-fit focus-visible:outline-none"
-            >
-              <div className="relative flex items-center justify-center w-14 h-14 bg-surface rounded-md border border-outline-variant/30 transition-transform duration-500 group-hover:scale-105 group-hover:border-primary/40 group-hover:shadow-md">
-                <Image
-                  src="/assets/images/yad_logo.png"
-                  alt="YAD Logo"
-                  width={40}
-                  height={40}
-                  className="w-10 h-10 object-contain transition-transform"
-                />
-              </div>
-              <span className="text-3xl font-display-md font-bold uppercase tracking-widest text-on-surface group-hover:text-primary transition-colors duration-300">
-                YAD
-              </span>
-            </Link>
-            <p className="text-base font-light text-on-surface-variant leading-relaxed">
-              {SITE_TAGLINE}
-            </p>
-            <div className="flex gap-4 mt-2">
-              <a
-                href="https://www.facebook.com/profile.php?id=61571829685466"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="YAD on Facebook (opens in a new tab)"
-                className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/5 border border-primary/10 text-primary hover:bg-primary hover:text-white hover:-translate-y-1 transition-colors duration-200 ease-in-out"
-              >
-                <Facebook aria-hidden="true" className="w-5 h-5" />
-              </a>
-              <a
-                href="https://t.me/Youthadvancementfordevelopment"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="YAD on Telegram (opens in a new tab)"
-                className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/5 border border-primary/10 text-primary hover:bg-primary hover:text-white hover:-translate-y-1 transition-colors duration-200 ease-in-out"
-              >
-                <Send aria-hidden="true" className="w-5 h-5" />
-              </a>
-            </div>
-          </div>
+      <div className="relative overflow-hidden bg-primary text-on-primary">
+        <KramaBand tone="saffron" />
+        {/* Soft light in the corner, echoing the page backgrounds */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-32 -top-32 size-96 rounded-full bg-secondary-fixed/10 blur-3xl"
+        />
 
-          {/* Column 2: Explore (Takes 2 cols) */}
-          <div className="lg:col-span-2 flex flex-col items-start text-left gap-6">
-            <h3 className="text-xs font-bold text-primary uppercase tracking-widest relative after:content-[''] after:absolute after:-bottom-2 after:left-0 after:w-8 after:h-0.5 after:bg-secondary">
-              Explore
-            </h3>
-            <div className="flex flex-col gap-4 mt-4">
-              {[
-                { label: "Home", href: "/" },
-                { label: "About Us", href: "/about" },
-                { label: "Programs", href: "/programs" },
-                { label: "Our Impact", href: "/impact" },
-              ].map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="group flex items-center text-sm font-medium text-on-surface-variant hover:text-primary transition-colors w-fit"
-                >
-                  <ArrowRight className="w-3 h-3 mr-2 opacity-0 -ml-5 group-hover:opacity-100 group-hover:ml-0 transition-colors duration-200 ease-in-out text-secondary" />
-                  <span>{link.label}</span>
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          {/* Column 3: Get Involved (Takes 2 cols) */}
-          <div className="lg:col-span-2 flex flex-col items-start text-left gap-6">
-            <h3 className="text-xs font-bold text-primary uppercase tracking-widest relative after:content-[''] after:absolute after:-bottom-2 after:left-0 after:w-8 after:h-0.5 after:bg-secondary">
-              Get Involved
-            </h3>
-            <div className="flex flex-col gap-4 mt-4">
-              {[
-                { label: "Our Services", href: "/services" },
-                { label: "Events", href: "/event" },
-                { label: "Partners", href: "/partner" },
-                { label: "Volunteer", href: "/get-involved" },
-              ].map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="group flex items-center text-sm font-medium text-on-surface-variant hover:text-primary transition-colors w-fit"
-                >
-                  <ArrowRight className="w-3 h-3 mr-2 opacity-0 -ml-5 group-hover:opacity-100 group-hover:ml-0 transition-colors duration-200 ease-in-out text-secondary" />
-                  <span>{link.label}</span>
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          {/* Column 4: Contact Information (Takes 4 cols) */}
-          <div className="lg:col-span-4 flex flex-col items-start text-left gap-6">
-            <h3 className="text-xs font-bold text-primary uppercase tracking-widest relative after:content-[''] after:absolute after:-bottom-2 after:left-0 after:w-8 after:h-0.5 after:bg-secondary">
-              Contact Us
-            </h3>
-            <div className="flex flex-col gap-5 mt-4">
-              <a
-                href="https://maps.app.goo.gl/5AhtYGNDRfVjH8cY8"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-start gap-4 group p-3 rounded-md hover:bg-surface-container transition-colors border border-transparent hover:border-outline-variant/30 -ml-3"
-              >
-                <div className="flex-shrink-0 mt-1 bg-primary/10 p-2 rounded-md text-primary group-hover:scale-110 transition-transform">
-                  <MapPin className="w-5 h-5" />
-                </div>
-                <span className="text-sm font-medium text-on-surface-variant group-hover:text-primary transition-colors leading-relaxed">
-                  YAD Cambodia
-                  <br />
-                  <span className="text-xs text-secondary-text mt-1 block">
-                    View on Google Maps &rarr;
-                  </span>
-                </span>
-              </a>
-
-              <a
-                href="tel:+85599332289"
-                className="flex items-center gap-4 group p-3 rounded-md hover:bg-surface-container transition-colors border border-transparent hover:border-outline-variant/30 -ml-3"
-              >
-                <div className="flex-shrink-0 bg-primary/10 p-2 rounded-md text-primary group-hover:scale-110 transition-transform">
-                  <Phone className="w-5 h-5" />
-                </div>
-                <span className="text-sm font-medium text-on-surface-variant group-hover:text-primary transition-colors">
-                  (+855) 99 332 289
-                </span>
-              </a>
-
-              <a
-                href="mailto:jc.acekh@gmail.com"
-                className="flex items-center gap-4 group p-3 rounded-md hover:bg-surface-container transition-colors border border-transparent hover:border-outline-variant/30 -ml-3"
-              >
-                <div className="flex-shrink-0 bg-primary/10 p-2 rounded-md text-primary group-hover:scale-110 transition-transform">
-                  <Mail className="w-5 h-5" />
-                </div>
-                <span className="text-sm font-medium text-on-surface-variant group-hover:text-primary transition-colors">
-                  jc.acekh@gmail.com
-                </span>
-              </a>
-            </div>
-          </div>
-        </div>
-
-        {/* Divider */}
-        <div className="w-full h-px bg-gradient-to-r from-transparent via-outline-variant/50 to-transparent mb-8" />
-
-        {/* Bottom Section */}
-        <div className="flex flex-col md:flex-row justify-between items-center gap-6">
-          <div className="flex flex-col md:flex-row items-center gap-2 md:gap-4 text-center md:text-left">
-            <p className="text-xs font-medium text-on-surface-variant">{COPYRIGHT_TEXT}</p>
-            <span className="hidden md:inline text-outline-variant">•</span>
-            <p className="text-xs font-medium text-on-surface-variant">{REGISTERED_TEXT}</p>
-          </div>
-          <div className="flex flex-wrap justify-center items-center gap-x-6 gap-y-3">
-            {FOOTER_LINKS.map((link) => (
+        <div className="container relative mx-auto max-w-container-max px-4 pb-10 pt-16 sm:px-6 lg:px-8 lg:pt-20">
+          <div className="mb-16 grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+            {/* Brand */}
+            <div className="flex flex-col items-start gap-7 lg:col-span-4 lg:pr-12">
               <Link
-                key={link.label}
-                href={link.href}
-                className="text-xs font-bold uppercase tracking-widest text-on-surface-variant hover:text-primary transition-colors relative after:absolute after:bottom-0 after:left-0 after:w-0 after:h-px after:bg-primary hover:after:w-full after:transition-colors duration-150 after:duration-300"
+                href="/"
+                className="group flex w-fit items-center gap-4 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary-fixed focus-visible:ring-offset-4 focus-visible:ring-offset-primary"
               >
-                {link.label}
+                <span className="flex size-14 items-center justify-center rounded-full bg-white shadow-md transition-transform duration-300 motion-safe:group-hover:-rotate-6">
+                  <Image
+                    src="/assets/images/yad_logo.png"
+                    alt="YAD Logo"
+                    width={40}
+                    height={40}
+                    className="size-10 object-contain"
+                  />
+                </span>
+                <span className="text-3xl font-extrabold uppercase tracking-widest">YAD</span>
               </Link>
-            ))}
+              <p className="text-lg leading-snug text-on-primary/90">{SITE_TAGLINE}</p>
+              <div className="flex gap-3">
+                <a
+                  href="https://www.facebook.com/profile.php?id=61571829685466"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="YAD on Facebook (opens in a new tab)"
+                  className="flex size-11 items-center justify-center rounded-full bg-white/10 text-on-primary transition-colors duration-200 hover:bg-secondary-fixed hover:text-on-secondary-fixed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary-fixed"
+                >
+                  <Facebook aria-hidden="true" className="size-5" />
+                </a>
+                <a
+                  href="https://t.me/Youthadvancementfordevelopment"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="YAD on Telegram (opens in a new tab)"
+                  className="flex size-11 items-center justify-center rounded-full bg-white/10 text-on-primary transition-colors duration-200 hover:bg-secondary-fixed hover:text-on-secondary-fixed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary-fixed"
+                >
+                  <Send aria-hidden="true" className="size-5" />
+                </a>
+              </div>
+            </div>
+
+            {/* Explore */}
+            <nav aria-labelledby="footer-explore" className="lg:col-span-2">
+              <h2 id="footer-explore" className={columnHeading}>
+                Explore
+              </h2>
+              <ul className="flex flex-col gap-1">
+                {explore.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href} className={footerLink}>
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            {/* Get involved */}
+            <nav aria-labelledby="footer-involved" className="lg:col-span-2">
+              <h2 id="footer-involved" className={columnHeading}>
+                Get Involved
+              </h2>
+              <ul className="flex flex-col gap-1">
+                {involved.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href} className={footerLink}>
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            {/* Contact, as a taped paper note */}
+            <div className="lg:col-span-4">
+              <h2 className={columnHeading}>Contact Us</h2>
+              <div className="relative rounded-md bg-cream p-6 text-on-surface shadow-[0_18px_40px_-18px_rgb(0_0_0/0.5)] md:-rotate-1">
+                <span
+                  aria-hidden="true"
+                  className="krama absolute -top-3 left-8 h-6 w-20 rotate-2 opacity-90"
+                />
+                <ul className="flex flex-col gap-4">
+                  <li>
+                    <a
+                      href="https://maps.app.goo.gl/5AhtYGNDRfVjH8cY8"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex items-start gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    >
+                      <MapPin aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" />
+                      <span className="text-sm leading-relaxed">
+                        #30, St. 261, Boeng Salang, Tuol Kouk, Phnom Penh
+                        <span className="mt-1 block text-xs font-bold uppercase tracking-widest text-secondary-text group-hover:underline">
+                          View on Google Maps
+                          <span className="sr-only"> (opens in a new tab)</span>
+                        </span>
+                      </span>
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="tel:+85599332289"
+                      className="flex items-center gap-3 rounded-md text-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    >
+                      <Phone aria-hidden="true" className="size-5 shrink-0 text-primary" />
+                      (+855) 99 332 289
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="mailto:jc.acekh@gmail.com"
+                      className="flex items-center gap-3 rounded-md text-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    >
+                      <Mail aria-hidden="true" className="size-5 shrink-0 text-primary" />
+                      jc.acekh@gmail.com
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom */}
+          <div className="flex flex-col items-center justify-between gap-6 border-t border-white/15 pt-8 md:flex-row">
+            <div className="flex flex-col items-center gap-1 text-center text-xs text-on-primary/80 md:flex-row md:gap-4 md:text-left">
+              <p>{COPYRIGHT_TEXT}</p>
+              <span aria-hidden="true" className="hidden md:inline">
+                •
+              </span>
+              <p>{REGISTERED_TEXT}</p>
+            </div>
+            <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
+              {FOOTER_LINKS.map((link) => (
+                <li key={link.label}>
+                  <Link
+                    href={link.href}
+                    className="inline-flex min-h-10 items-center text-xs font-bold uppercase tracking-widest text-on-primary/80 underline-offset-4 hover:text-on-primary hover:underline"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>

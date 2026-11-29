@@ -8,6 +8,10 @@ results in [PERFORMANCE-STANDARDS.md](PERFORMANCE-STANDARDS.md).
 **Status:** deployed. Commit `af81e84` is on `main`; GitHub Actions CI passed and the Vercel
 production deployment for that commit succeeded. Production results are below.
 
+> **Update (design refactor, phase 1):** GSAP is now uninstalled. The Core Purpose section on
+> `/about` was redesigned without scroll pinning, so no page loads an animation library. See
+> [DESIGN-REFACTOR-PLAN.md](DESIGN-REFACTOR-PLAN.md).
+
 ## Results
 
 All figures are lab measurements. The main comparison uses **Lighthouse 12.8.2** against `next start`

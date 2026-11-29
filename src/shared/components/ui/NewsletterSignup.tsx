@@ -1,5 +1,6 @@
 "use client";
 
+import { Kicker, Mark } from "@/shared/components/editorial";
 import { useRef, useState } from "react";
 import { Button } from "./Button";
 import { FormInput } from "./FormInput";
@@ -44,23 +45,24 @@ export function NewsletterSignup() {
   };
 
   return (
-    <div className="relative border border-outline-variant/30 rounded-md overflow-hidden bg-surface group transition-colors hover:border-outline-variant/50">
-      {/* Subtle accent line */}
-      <div className="absolute top-0 left-0 w-32 h-1 bg-primary transition-all duration-500 group-hover:w-full group-hover:opacity-50" />
-
-      <div className="absolute inset-0 z-0 bg-primary/[0.02] opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-out pointer-events-none" />
+    // A taped butter-coloured note. Straight, because it holds a form field.
+    <div className="relative rounded-md bg-secondary-container text-on-secondary-container shadow-[0_18px_40px_-20px_rgb(17_20_19/0.45)]">
+      <span
+        aria-hidden="true"
+        className="krama absolute -top-3 left-10 z-10 h-6 w-24 -rotate-2 opacity-90"
+      />
 
       <div className="p-10 lg:p-14 relative z-10 text-center lg:text-left">
         <div className="flex flex-col lg:flex-row items-center gap-10">
           <div className="flex-1 w-full flex flex-col items-center lg:items-start">
-            <div className="inline-flex items-center gap-4 mb-4">
-              <div className="w-6 h-[1px] bg-primary" />
-              <span className="kicker-label text-primary">Newsletter</span>
-            </div>
-            <h2 className="text-3xl md:text-4xl font-light text-primary tracking-tighter leading-[1.1] mb-4">
-              Join Our Movement
+            <Kicker className="mb-4">Newsletter</Kicker>
+            <h2 className="mb-4 text-3xl leading-[1.1] tracking-tighter text-primary md:text-4xl">
+              Join Our{" "}
+              <Mark accent className="font-medium">
+                Movement
+              </Mark>
             </h2>
-            <p className="font-light text-base text-on-surface-variant max-w-md leading-relaxed">
+            <p className="max-w-md text-base leading-relaxed text-on-secondary-container/90">
               Subscribe to our newsletter for updates on our impact, inspiring stories, and ways to
               get involved.
             </p>

@@ -30,7 +30,6 @@ Libraries that are not needed for the first view load later, and must stay that 
 | --- | --- |
 | Sentry (`src/lib/sentry-browser.ts`, about 52 KB) | After the `load` event, when the browser is idle (`src/instrumentation-client.ts`) |
 | Supabase browser client (about 62 KB) | After the `load` event, when idle, inside `AuthProvider`; on click for sign-out |
-| GSAP + ScrollTrigger | Only in `CorePurpose` on `/about`, on screens ≥ 768 px with motion allowed |
 
 ## JavaScript
 
@@ -41,6 +40,8 @@ Libraries that are not needed for the first view load later, and must stay that 
   waits for `afterLoadWhenIdle` in `src/shared/lib/when-idle.ts`. Import named functions through a
   small wrapper module rather than `import("package")`, which pulls in the whole package. Never import it from a layout, the navbar or a shared animation
   component.
+- No animation or smooth-scrolling libraries (GSAP and Lenis were removed). Use CSS transitions,
+  CSS scroll-driven animations and the Web Animations API.
 - No smooth-scrolling libraries. Native scrolling is faster, respects the visitor's settings and
   works with assistive technology.
 - Scroll work belongs to `IntersectionObserver` or CSS scroll-driven animations, not `scroll`
