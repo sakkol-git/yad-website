@@ -1,147 +1,123 @@
-import { SafeImage } from "@/shared/components/ui/SafeImage";
 import Link from "next/link";
-import { EventItem } from "@/features/Entities/events/types/event.types";
+import type { EventItem } from "@/features/Entities/events/types/event.types";
+import { PaperCard, PaperChip, PAPER_TONES, type PaperTone } from "@/shared/components/editorial";
+import { SafeImage } from "@/shared/components/ui/SafeImage";
 import { Button } from "@/shared/components/ui/Button";
 import { StaggerGroup } from "@/shared/components/animations/StaggerGroup";
 
-function EventCard({ event, featured = false }: { event: EventItem; featured?: boolean }) {
+function EventCard({
+  event,
+  featured = false,
+  tone,
+}: {
+  event: EventItem;
+  featured?: boolean;
+  tone: PaperTone;
+}) {
   return (
-    <article
-      className={`bg-surface border border-outline-variant/30 flex flex-col relative group cursor-pointer transition-[transform,box-shadow,border-color] duration-300 ease-out hover:border-on-surface hover:bg-surface-container-lowest rounded-md overflow-hidden shadow-sm hover:shadow-md ${
-        featured ? "lg:col-span-2" : ""
-      }`}
-    >
+    <PaperCard tone={tone} className={`min-w-0 [&>div]:p-0 ${featured ? "lg:col-span-2" : ""}`}>
       <div
-        className={`w-full relative overflow-hidden bg-surface-variant ${
-          featured ? "h-64 md:h-80" : "h-48 md:h-56"
-        }`}
+        className={`relative w-full overflow-hidden bg-surface-variant ${featured ? "h-64 md:h-80" : "h-48 md:h-56"}`}
       >
         <SafeImage
           src={event.imageUrl}
           alt={event.imageAlt}
           fill
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          className={event.imageUrl === "/assets/images/yad_logo.png" ? "object-contain p-8" : "object-cover transition-transform duration-700 group-hover:scale-105"}
+          sizes={
+            featured
+              ? "(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 66vw"
+              : "(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw"
+          }
+          className={
+            event.imageUrl === "/assets/images/yad_logo.png" ? "object-contain p-8" : "object-cover"
+          }
         />
-        {event.status === "Upcoming" && featured && (
-          <div className="absolute top-4 left-4 bg-on-surface text-surface px-3 py-1 kicker-label">
-            Upcoming
-          </div>
-        )}
-        {event.status === "Completed" && (
-          <div className="absolute top-4 left-4 bg-surface text-on-surface border border-outline-variant/30 px-3 py-1 kicker-label">
-            Past Event
+        {(event.status === "Completed" || (event.status === "Upcoming" && featured)) && (
+          <div className="absolute left-4 top-4">
+            <PaperChip tone="paper">
+              {event.status === "Completed" ? "Past Event" : "Upcoming"}
+            </PaperChip>
           </div>
         )}
       </div>
 
-      <div
-        className={`flex flex-col flex-grow ${
-          featured ? "p-8 md:p-12 justify-between" : "p-6 md:p-8"
-        }`}
-      >
-        <div>
-          <div
-            className={`flex items-center gap-4 text-on-surface-variant mb-4 kicker-label`}
-          >
-            <span className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-sm">schedule</span> {event.date}
+      <div className={`flex flex-1 flex-col p-6 ${featured ? "md:p-10" : "md:p-8"}`}>
+        <div
+          className={`mb-6 flex flex-wrap gap-x-5 gap-y-3 border-b border-current/20 pb-6 text-sm ${PAPER_TONES[tone].muted}`}
+        >
+          <span className="flex min-w-0 items-start gap-2">
+            <span aria-hidden="true" className="material-symbols-outlined shrink-0 text-base">
+              schedule
             </span>
-            <span className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-sm">location_on</span>{" "}
-              {event.location}
+            <span className="min-w-0 break-words">{event.date}</span>
+          </span>
+          <span className="flex min-w-0 items-start gap-2">
+            <span aria-hidden="true" className="material-symbols-outlined shrink-0 text-base">
+              location_on
             </span>
-          </div>
-          <h2
-            className={`font-light tracking-tight mb-4 text-on-surface ${
-              featured ? "text-[2rem] leading-tight" : "text-2xl"
-            }`}
-          >
-            {event.title}
-          </h2>
-          <p
-            className={`text-on-surface-variant font-light flex-grow leading-relaxed ${
-              featured ? "mb-8 text-lg line-clamp-3" : "mb-6 text-sm line-clamp-4"
-            }`}
-          >
-            {event.description}
-          </p>
+            <span className="min-w-0 break-words">{event.location}</span>
+          </span>
         </div>
+        <h2
+          className={`mb-4 break-words font-semibold leading-tight text-primary ${featured ? "text-3xl md:text-4xl" : "text-2xl"}`}
+        >
+          {event.title}
+        </h2>
+        <p
+          className={`mb-8 break-words leading-relaxed ${PAPER_TONES[tone].muted} ${featured ? "text-lg line-clamp-3" : "text-base line-clamp-4"}`}
+        >
+          {event.description}
+        </p>
 
-        {featured ? (
-          <div className="flex items-center justify-between mt-auto pt-6 border-t border-outline-variant/30">
-            <div className="flex flex-wrap items-center gap-4">
-              {event.joinUrl && (
-                <Button
-                  variant="default"
-                  className="rounded-md bg-on-surface text-surface h-12 px-6 hover:bg-surface-variant uppercase text-xs tracking-wider font-bold transition-[transform,box-shadow,border-color] duration-300 ease-out"
-                  asChild
-                >
-                  <Link href={event.joinUrl}>
-                    {event.actionLabel}{" "}
-                    <span className="material-symbols-outlined text-sm ml-2">
-                      {event.actionIcon}
-                    </span>
-                  </Link>
-                </Button>
-              )}
-              {event.donationUrl && (
-                <Button
-                  variant="outline"
-                  className="rounded-md border-on-surface text-on-surface h-12 px-6 hover:bg-on-surface hover:text-surface uppercase text-xs tracking-wider font-bold transition-[transform,box-shadow,border-color] duration-300 ease-out"
-                  asChild
-                >
-                  <Link href={event.donationUrl}>Donate</Link>
-                </Button>
-              )}
-            </div>
-            {event.capacity && (
-              <div className="hidden sm:flex items-center gap-2 kicker-label text-on-surface-variant">
-                <span>Capacity:</span>
-                <span className="text-on-surface">{event.capacity}</span>
-              </div>
-            )}
-          </div>
-        ) : (
-          <div className="flex items-center justify-between mt-auto pt-6 border-t border-outline-variant/30">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-dashed border-current/30 pt-6">
+          <div className="flex min-w-0 flex-wrap items-center gap-4">
             {event.joinUrl && (
-              <Link
-                href={event.joinUrl}
-                className={`kicker-label flex items-center gap-2 group-hover:text-on-surface transition-colors ${
-                  event.status === "Completed"
-                    ? "text-on-surface-variant"
-                    : "text-on-surface-variant"
-                }`}
-              >
-                {event.actionLabel}{" "}
-                <span className="material-symbols-outlined text-sm">{event.actionIcon}</span>
-              </Link>
-            )}
-            {event.donationUrl && (
               <Button
-                variant="ghost"
-                size="sm"
-                className="rounded-md text-on-surface-variant hover:text-on-surface kicker-label"
+                variant={featured ? "default" : "link"}
+                className={`h-auto min-h-12 max-w-full whitespace-normal py-3 ${featured ? "px-6" : "px-0"}`}
                 asChild
               >
+                <Link href={event.joinUrl}>
+                  <span className="min-w-0 break-words">{event.actionLabel}</span>
+                  <span
+                    aria-hidden="true"
+                    className="material-symbols-outlined ml-2 shrink-0 text-sm"
+                  >
+                    {event.actionIcon}
+                  </span>
+                </Link>
+              </Button>
+            )}
+            {event.donationUrl && (
+              <Button variant={featured ? "outline" : "ghost"} asChild>
                 <Link href={event.donationUrl}>Donate</Link>
               </Button>
             )}
           </div>
-        )}
+          {featured && event.capacity && (
+            <p className={`hidden text-sm sm:block ${PAPER_TONES[tone].muted}`}>
+              Capacity: <span className="font-semibold">{event.capacity}</span>
+            </p>
+          )}
+        </div>
       </div>
-    </article>
+    </PaperCard>
   );
 }
 
+/** Public event tickets retain their join and donation destinations. */
 export function EventGrid({ events }: { events: EventItem[] }) {
+  const tones: PaperTone[] = ["butter", "sky", "paper"];
+
   return (
-    <StaggerGroup
-      y={28}
-      className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-12 mb-section-gap"
-    >
+    <StaggerGroup y={28} className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
       {events.map((event, index) => (
-        <EventCard key={event.id} event={event} featured={index === 0} />
+        <EventCard
+          key={event.id}
+          event={event}
+          featured={index === 0}
+          tone={tones[index % tones.length]}
+        />
       ))}
     </StaggerGroup>
   );

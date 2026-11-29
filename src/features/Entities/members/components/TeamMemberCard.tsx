@@ -13,12 +13,18 @@ export function TeamMemberCard({
   href,
   headingLevel: Heading = "h3",
 }: TeamMemberCardProps) {
+  const initials = name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("");
   // A taped photo print. Neighbours lean opposite ways (set by position in the grid, so a card
   // needs no index) and straighten when pointed at.
   const content = (
     <div
       className={cn(
-        "group relative flex h-full w-full flex-col rounded-md border border-outline-variant/30 bg-surface p-3 pb-6 shadow-[0_18px_40px_-20px_rgb(17_20_19/0.4)] transition-[rotate,translate] duration-300 motion-safe:group-hover:-translate-y-1",
+        "group relative flex h-full w-full min-w-0 flex-col rounded-md border border-outline-variant/30 bg-surface p-3 pb-6 shadow-[0_18px_40px_-20px_rgb(17_20_19/0.4)] transition-[rotate,translate] duration-300 motion-safe:group-hover:-translate-y-1",
         extra,
       )}
     >
@@ -28,25 +34,29 @@ export function TeamMemberCard({
       />
       <div className="relative mb-5 aspect-[4/5] w-full overflow-hidden rounded-sm bg-surface-container">
         <ImageRevealMask className="w-full h-full">
-          <SafeImage
-            fallbackInitials={name
-              .trim()
-              .split(/\s+/)
-              .slice(0, 2)
-              .map((part) => part[0])
-              .join("")}
-            alt={`Portrait of ${name}`}
-            src={image}
-            fill
-            className="object-cover transition-transform duration-700 group-hover:scale-105"
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          />
+          {image ? (
+            <SafeImage
+              fallbackInitials={initials}
+              alt={`Portrait of ${name}`}
+              src={image}
+              fill
+              className="object-cover transition-transform duration-700 motion-safe:group-hover:scale-105 motion-reduce:transition-none"
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            />
+          ) : (
+            <span
+              aria-hidden="true"
+              className="flex h-full items-center justify-center text-4xl font-semibold text-primary"
+            >
+              {initials}
+            </span>
+          )}
         </ImageRevealMask>
       </div>
 
       {/* Text Content */}
-      <div className="flex flex-col items-start px-2 text-left">
-        <span className="mb-3 rounded-full bg-secondary-container px-3 py-1 text-xs font-bold uppercase tracking-widest text-on-secondary-container">
+      <div className="flex min-w-0 flex-col items-start px-2 text-left [overflow-wrap:anywhere]">
+        <span className="mb-3 max-w-full rounded-full bg-secondary-container px-3 py-1 text-xs font-bold uppercase tracking-widest text-on-secondary-container">
           {role}
         </span>
         <Heading className="mb-2 text-2xl font-medium tracking-tight text-on-surface transition-colors group-hover:text-primary">
@@ -65,12 +75,14 @@ export function TeamMemberCard({
     return (
       <Link
         href={href}
-        className="group block h-full w-full cursor-pointer rounded-md transition-[rotate] duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-8 focus-visible:ring-offset-background md:odd:-rotate-1 md:even:rotate-1 motion-safe:md:hover:rotate-0"
+        className="group block h-full w-full min-w-0 cursor-pointer rounded-md transition-[rotate] duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-8 focus-visible:ring-offset-background md:odd:-rotate-1 md:even:rotate-1 motion-safe:md:hover:rotate-0"
       >
         {content}
       </Link>
     );
   }
 
-  return <div className="group h-full w-full md:odd:-rotate-1 md:even:rotate-1">{content}</div>;
+  return (
+    <div className="group h-full w-full min-w-0 md:odd:-rotate-1 md:even:rotate-1">{content}</div>
+  );
 }

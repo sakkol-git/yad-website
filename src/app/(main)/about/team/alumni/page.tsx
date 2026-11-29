@@ -1,6 +1,6 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
-import { TextReveal } from "@/shared/components/animations/TextReveal";
+import { Kicker, Mark, PageHero, PaperCard } from "@/shared/components/editorial";
 import { AlumniTeam } from "@/features/Entities/members/components/AlumniTeam";
 
 export const metadata: Metadata = {
@@ -11,38 +11,33 @@ export const metadata: Metadata = {
 export default function AlumniTeamPage() {
   return (
     <main className="pb-section-gap bg-background">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-container-max">
-        {/* Editorial Page Header */}
-        <div className="pt-36 pb-20 lg:pt-48 lg:pb-28 border-b border-outline-variant/30 mb-16">
-          <RevealOnScroll className="max-w-4xl">
-            <div className="flex items-center gap-4 mb-6">
-              <div className="w-6 h-[1px] bg-primary" />
-              <span className="uppercase tracking-[0.2em] text-xs font-bold text-primary">
-                Extended Network
-              </span>
-            </div>
-            <TextReveal
-              as="h1"
-              text="Alumni Mentors."
-              className="text-[3.5rem] md:text-[4.5rem] lg:text-[5.5rem] text-on-surface tracking-tighter leading-[1.0] mb-8"
-            />
-            <p className="text-lg md:text-xl text-on-surface-variant font-light leading-relaxed max-w-2xl">
-              Former residents who return to guide the next generation, committed to transparency,
-              accountability, and sustainable impact.
-            </p>
-          </RevealOnScroll>
-        </div>
-
+      <PageHero
+        kicker="Extended Network"
+        title={
+          <>
+            Alumni <Mark>Mentors</Mark>.
+          </>
+        }
+        intro={
+          <p>
+            Former residents who return to guide the next generation, committed to transparency,
+            accountability, and sustainable impact.
+          </p>
+        }
+      />
+      <div className="container mx-auto max-w-container-max px-4 pt-12 sm:px-6 lg:px-8 lg:pt-16">
         <AlumniTeam />
 
         {/* Editorial Transparency Section */}
-        <RevealOnScroll className="mt-32 border-t border-b border-outline-variant/30 py-16 md:py-24 max-w-4xl mx-auto text-center">
-          <span className="kicker-label text-primary block mb-6">Commitment to Transparency</span>
-          <p className="text-2xl md:text-3xl text-on-surface font-light leading-relaxed tracking-tight">
-            Our Board of Directors meets quarterly to review programmatic impact, financial health,
-            and strategic direction. We adhere to global NGO standards for financial reporting and
-            operational integrity.
-          </p>
+        <RevealOnScroll className="mx-auto mt-16 max-w-4xl md:mt-24">
+          <PaperCard tone="butter" as="div">
+            <Kicker>Commitment to Transparency</Kicker>
+            <p className="text-lg leading-relaxed md:text-xl">
+              Our Board of Directors meets quarterly to review programmatic impact, financial
+              health, and strategic direction. We adhere to global NGO standards for financial
+              reporting and operational integrity.
+            </p>
+          </PaperCard>
         </RevealOnScroll>
       </div>
     </main>

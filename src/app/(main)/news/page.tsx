@@ -1,4 +1,5 @@
 import { CambodiaImpactMap } from "@/features/Static/impact/CambodiaImpactMap/CambodiaImpactMap";
+import { Mark, PageHero } from "@/shared/components/editorial";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CommunityUpdates } from "@/features/Static/impact/CommunityUpdates";
@@ -16,29 +17,36 @@ export const metadata: Metadata = {
 
 export default function NewsPage() {
   return (
-    <main className="bg-background px-margin-mobile pb-section-gap pt-32 md:px-margin-desktop">
+    <main className="bg-background pb-section-gap">
       <BreadcrumbSchema
         items={[
           { name: "Home", url: "https://yadkh.org" },
           { name: "News & Updates", url: "https://yadkh.org/news" },
         ]}
       />
-      <div className="mx-auto max-w-container-max">
-        <header className="mb-12 border-b border-outline-variant/40 pb-10">
-          <h1 className="text-4xl font-light tracking-tight text-primary md:text-6xl">
-            News & Updates
-          </h1>
-          <p className="mt-5 max-w-2xl text-lg text-on-surface-variant">
-            Stories, program news and moments from our community.
-          </p>
-        </header>
+      <PageHero
+        kicker="News & Updates"
+        title={
+          <>
+            News & <Mark accent>Updates</Mark>
+          </>
+        }
+        intro={<p>Stories, program news and moments from our community.</p>}
+      />
+      <div className="container mx-auto max-w-container-max px-4 pt-16 sm:px-6 lg:px-8 lg:pt-24">
         <CommunityUpdates headingLevel="h2" />
         <CambodiaImpactMap />
         <div className="mt-12 flex flex-wrap gap-6 border-t border-outline-variant/40 pt-8">
-          <Link className="text-primary underline underline-offset-4" href="#footer-newsletter">
+          <Link
+            className="rounded-sm text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+            href="#footer-newsletter"
+          >
             Subscribe for updates
           </Link>
-          <Link className="text-primary underline underline-offset-4" href="/impact">
+          <Link
+            className="rounded-sm text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+            href="/impact"
+          >
             Explore our impact
           </Link>
         </div>

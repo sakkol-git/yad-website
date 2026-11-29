@@ -41,7 +41,7 @@ export function PhotoStory({ text, photos, name, lang, firstShownElsewhere }: Ph
       }}
       aria-label={`View larger: ${describe(photo)}`}
       className={cn(
-        "group block overflow-hidden rounded-md border border-outline-variant/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+        "group block overflow-hidden rounded-md border border-outline-variant/30 bg-surface p-2.5 shadow-[0_18px_40px_-20px_rgb(17_20_19/0.4)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-background",
         className,
       )}
     >
@@ -62,7 +62,7 @@ export function PhotoStory({ text, photos, name, lang, firstShownElsewhere }: Ph
         lang={lang}
         className={cn(
           // Same width as the portrait and vision cards above, with room for photos beside the text.
-          "mx-auto flow-root w-full max-w-5xl text-[17px] font-normal text-on-surface",
+          "mx-auto flow-root w-full max-w-5xl [overflow-wrap:anywhere] text-[17px] font-normal text-on-surface",
           lang === "km" ? "leading-loose" : "leading-[1.8]",
         )}
         style={{ fontFamily: lang === "km" ? "var(--font-kantumruy-pro)" : undefined }}

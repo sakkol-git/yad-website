@@ -14,20 +14,19 @@ export async function ResidentsTeam() {
   return (
     <section className="py-10">
       <div className="max-w-5xl mx-auto">
-        <div>
-          <StaggerGroup
-            y={28}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12 items-stretch"
-          >
-            {residents.map((member) => (
-              <div key={member.id} className="w-full flex justify-center md:justify-start">
-                <div className="w-full">
-                  <TeamMemberCard {...member} href={`/about/team/resident/${member.slug}`} />
-                </div>
-              </div>
-            ))}
-          </StaggerGroup>
-        </div>
+        <StaggerGroup
+          y={28}
+          className="grid grid-cols-1 items-stretch gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3"
+        >
+          {residents.map((member) => (
+            <TeamMemberCard
+              key={member.id}
+              {...member}
+              headingLevel="h2"
+              href={`/about/team/resident/${member.slug}`}
+            />
+          ))}
+        </StaggerGroup>
       </div>
     </section>
   );

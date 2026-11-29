@@ -1,6 +1,6 @@
 # Design refactor plan: "Many Hands" across the website
 
-**Status:** approved by the owner with the recommended answers to section 10. Phase 1 built (not yet released).
+**Status:** approved by the owner with the recommended answers to section 10. Phases 1 and 2 pushed to main; Phase 3 built locally for owner review.
 
 The goal is to give the whole site the style of the homepage hero and the "Our mission" section:
 warm, hand-made, hopeful and unmistakably Cambodian.
@@ -154,7 +154,7 @@ To be fixed along the way:
 
 ## 11. Progress
 
-### Phase 1 (built, awaiting review)
+### Phase 1 (released)
 
 - Shared blocks in `src/shared/components/editorial/`: `Kicker`, `Mark`, `PageHero`, `PaperCard`,
   `PaperChip`, `PhotoPrint`, `JourneyPath`, `KramaBand`. Mark styles generalized in `globals.css`.
@@ -168,7 +168,7 @@ To be fixed along the way:
 - Proposed caption needing approval: "Learning together" (About hero photo).
 
 
-### Phase 2 (built locally, awaiting owner approval to push)
+### Phase 2 (pushed to main after owner approval)
 
 - Finished the inherited homepage work with taped photo prints, alternating program paper cards,
   brochure-attributed reach stickers, member photo cards and forest call to action. Added Statement
@@ -209,9 +209,9 @@ Validation:
 - Checked homepage, program overview, three program details, Impact, Get Involved, governance,
   residents, alumni and News at 375, 1024 and 1440px. All matched viewport width with no content
   left hidden after scrolling. Reduced motion was checked separately.
-- Local production Lighthouse measurements are recorded below when complete.
-- Release requires owner approval as requested in the Phase 2 handoff. CI/deployment and
-  production-site monitoring are outside this release step.
+- Local production Lighthouse measurements are recorded below.
+- Owner approved release; commit `44539c3` was pushed to `origin/main` and the remote SHA confirmed.
+  CI, deployment and the production site were not monitored.
 
 #### Phase 2 local production Lighthouse
 
@@ -227,3 +227,100 @@ Lighthouse 13.6.0, three runs per route and device profile, local provider fixtu
 | /impact | desktop | 100 | 100 | 100 | 0.00075 |
 | /get-involved | mobile | 92 | 100 | 100 | 0.00013 |
 | /get-involved | desktop | 100 | 100 | 100 | 0.00075 |
+
+
+### Phase 3 (built locally, awaiting owner review)
+
+- Governance, residents and alumni use warm page heroes and existing photo member cards. Profile
+  summaries remain beside equally tall photo prints on desktop. Story flow, language switching,
+  photo dialogs and public record access are unchanged. Long names wrap; missing member photos
+  show initials. Member card heading levels now support the listing hierarchy. Kept icon names
+  from wrapping before the icon font loads, eliminating a measured profile layout shift.
+- Partner filters remain straight controls above a paper logo wall. Donors use a supporter wall,
+  optimized photos and shared hero/detail cards; public-view selection and existing navigation stay
+  intact. Missing photos retain visible fallbacks. Legacy donor portraits outside the optimizer
+  allowlist still load directly; local assets and Supabase uploads are optimized.
+- Event cards use ticket-like date/location sections and dashed action separators. News retains
+  its explicitly labelled sample updates. Reports use paper download cards, an h1, visible
+  unavailable-PDF text and distinct empty/error messages.
+- Services uses a shared photo hero and butter/sky/forest room cards. Prices and the booking form
+  remain straight white surfaces. Anchor targets, field names, validation and submission actions
+  are unchanged. Corrected the existing hero image alt text to describe the visible group on a
+  stage; it was incorrectly described as a wooden house. No new photo caption was added.
+- No payment, staff, database, permission or public-data contracts were changed. No dependencies
+  were added. Local fixtures used for review are outside the repository and are not shipped.
+
+Content confirmations still open:
+- The About caption, resident introduction/title, and member/photo publication approvals listed
+  above remain unresolved.
+- Existing quarterly board-meeting/global-standard claims, annual independent-audit statements,
+  and donor encrypted-transaction/privacy-control claims need owner evidence; styling does not
+  validate these statements. They remain unchanged.
+- Service prices and inclusions remain subject to the content register's operator confirmation.
+- Real records, staff access, real email delivery and published PDF availability were not tested.
+- Existing donor fetch failures still use the empty-list presentation; improving that distinction
+  is a separate data-error-handling task.
+
+Validation and limits:
+- Node 22 type generation, TypeScript, production build and 132 unit tests passed. Full lint has
+  zero errors and seven existing warnings.
+- Production Playwright: 49 passed, 17 authenticated cases skipped. Added nine route checks for
+  one visible h1 and phone/tablet overflow.
+- Fifteen populated/missing-photo route variants checked at 375, 1024 and 1440px with local public
+  fixtures: governance, residents, alumni, their profiles, partners, donor list/details, events,
+  news, services and reports. No horizontal overflow, broken images or reveal content left hidden.
+  Reduced-motion checks passed on every variant.
+- Partner filter selection, English/Khmer switching, photo-dialog Escape/focus restoration, report
+  download targets/unavailable PDFs and homestay anchor/field names passed local checks.
+- JavaScript-disabled browsing exposes a pre-existing root loading/streaming limitation: content
+  exists in the HTML inside Next's hidden stream container. This was reproduced on the production
+  build; it is not an entrance-animation state. The shared root loading boundary is unchanged and
+  requires separate follow-up. No claim of complete no-JavaScript support is made.
+- Production Lighthouse measurements are recorded below. A targeted browser check also verified
+  direct loading for a legacy donor photo outside the optimizer allowlist and optimization of a
+  local portrait. The intercepted legacy-photo fixture never contacted an external host.
+- This phase remains local until owner approval, as required by section 6. No remote CI or
+  deployment monitoring was performed.
+
+#### Phase 3 local production Lighthouse
+
+Lighthouse 13.6.0; three runs per route/device, 78 reports, local public fixtures. All performance,
+accessibility, CLS and mobile blocking-time budgets pass. SEO is 100 except donor detail (92):
+its unchanged async metadata streams the description into `body`; browser inspection confirms the
+meta description exists, while Lighthouse's head-only check fails. This is a pre-existing metadata
+behavior, not a missing biography or a design regression; no global streaming configuration was changed.
+Legacy externally hosted donor photos retain direct loading for compatibility; their file sizes are
+controlled by their original hosts and are not guaranteed to meet the optimized-image budget.
+
+| Route | Profile | Median performance | Accessibility | SEO | Median CLS | Median TBT (ms) |
+| --- | --- | --- | --- | --- | --- | --- |
+| /about/governance | desktop | 100 | 100 | 100 | 0.00075 | 0 |
+| /about/governance | mobile | 92 | 100 | 100 | 0.00013 | 6 |
+| /about/governance/sophea-morn | desktop | 100 | 100 | 100 | 0.00075 | 0 |
+| /about/governance/sophea-morn | mobile | 91 | 100 | 100 | 0.00014 | 17 |
+| /about/team/alumni | desktop | 100 | 100 | 100 | 0.00075 | 0 |
+| /about/team/alumni | mobile | 92 | 100 | 100 | 0.00013 | 6 |
+| /about/team/alumni/alumni-preview-0 | desktop | 100 | 100 | 100 | 0.00075 | 0 |
+| /about/team/alumni/alumni-preview-0 | mobile | 91 | 100 | 100 | 0.00014 | 7 |
+| /about/team/resident | desktop | 100 | 100 | 100 | 0.00075 | 0 |
+| /about/team/resident | mobile | 92 | 100 | 100 | 0.00013 | 6 |
+| /about/team/resident/resident-preview-0 | desktop | 100 | 100 | 100 | 0.00075 | 0 |
+| /about/team/resident/resident-preview-0 | mobile | 91 | 100 | 100 | 0.00014 | 6 |
+| /donors | desktop | 100 | 100 | 100 | 0.00082 | 0 |
+| /donors | mobile | 92 | 100 | 100 | 0.00013 | 11 |
+| /donors/00000000-0000-4000-8000-000000000000 | desktop | 100 | 100 | 92 | 0.00262 | 0 |
+| /donors/00000000-0000-4000-8000-000000000000 | mobile | 92 | 100 | 92 | 0.00014 | 10 |
+| /event | desktop | 100 | 100 | 100 | 0.00075 | 0 |
+| /event | mobile | 92 | 100 | 100 | 0.00013 | 6 |
+| /news | desktop | 100 | 100 | 100 | 0.00075 | 0 |
+| /news | mobile | 91 | 100 | 100 | 0.00013 | 9 |
+| /partner | desktop | 100 | 100 | 100 | 0.00075 | 0 |
+| /partner | mobile | 92 | 100 | 100 | 0.00013 | 7 |
+| /report | desktop | 100 | 100 | 100 | 0.00076 | 0 |
+| /report | mobile | 100 | 100 | 100 | 0.00013 | 6 |
+| /services | desktop | 100 | 100 | 100 | 0.00144 | 0 |
+| /services | mobile | 92 | 100 | 100 | 0.00013 | 8 |
+
+Review screenshots are saved outside the repository in the shared session notes, under
+`phase3-review`: services-tablet.png, events-phone.png, profile-tablet-fixture.png and
+donors-tablet-fixture.png. Member/donor/event data in these previews is synthetic local test data.

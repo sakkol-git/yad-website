@@ -87,3 +87,29 @@ test("program and involvement anchors reach their sections without tablet overfl
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(1024);
   }
 });
+
+for (const route of [
+  "/event",
+  "/news",
+  "/services",
+  "/report",
+  "/partner",
+  "/donors",
+  "/about/governance",
+  "/about/team/resident",
+  "/about/team/alumni",
+]) {
+  test(`${route} has one visible page heading and fits phone and tablet screens`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    for (const width of [375, 1024]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(route);
+      const heading = page.locator("main:visible").getByRole("heading", { level: 1 });
+      await expect(heading).toHaveCount(1);
+      await expect(heading).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+  });
+}

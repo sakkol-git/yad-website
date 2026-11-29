@@ -14,8 +14,11 @@ export function OrgChartTree({ founder, coFounders }: OrgChartTreeProps) {
       className="grid w-full grid-cols-1 justify-items-center gap-8 sm:grid-cols-2 lg:grid-cols-3"
     >
       {coFounders.map((member) => (
-        <li key={member.id} className="w-full max-w-xs">
-          <TeamMemberCard {...member} href={`/about/governance/${member.slug}`} />
+        <li
+          key={member.id}
+          className="w-full max-w-xs md:odd:-rotate-1 md:even:rotate-1 [&>a]:rotate-0"
+        >
+          <TeamMemberCard headingLevel="h2" {...member} href={`/about/governance/${member.slug}`} />
         </li>
       ))}
     </ul>
@@ -27,10 +30,16 @@ export function OrgChartTree({ founder, coFounders }: OrgChartTreeProps) {
         <ul role="list" aria-label="Founding team">
           <li>
             <div className="mx-auto w-full max-w-xs">
-              <TeamMemberCard {...founder} href={`/about/governance/${founder.slug}`} />
+              <TeamMemberCard
+                headingLevel="h2"
+                {...founder}
+                href={`/about/governance/${founder.slug}`}
+              />
             </div>
             {colleagues && (
-              <div className="mt-8 border-t border-outline-variant pt-8">{colleagues}</div>
+              <div className="mt-12 border-t border-dashed border-primary/30 pt-12">
+                {colleagues}
+              </div>
             )}
           </li>
         </ul>

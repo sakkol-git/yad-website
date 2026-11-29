@@ -8,6 +8,7 @@ import { FormInput } from "@/shared/components/ui/FormInput";
 import { FormLabel } from "@/shared/components/ui/FormLabel";
 import { FormSelect } from "@/shared/components/ui/FormSelect";
 import { FormTextarea } from "@/shared/components/ui/FormTextarea";
+import { Kicker, Statement } from "@/shared/components/editorial";
 import { Honeypot } from "@/shared/components/ui/Honeypot";
 
 export function BookingSection() {
@@ -45,20 +46,24 @@ export function BookingSection() {
       aria-labelledby="booking-title"
       className="mx-auto w-full max-w-3xl px-margin-mobile py-24 md:px-margin-desktop"
     >
-      <h2 id="booking-title" className="mb-4 font-headline-lg text-4xl text-primary">
+      <Kicker>Homestay</Kicker>
+      <Statement id="booking-title" className="mb-4 text-primary">
         Request a homestay
-      </h2>
+      </Statement>
       <p className="mb-10 text-on-surface-variant">
         Send your preferred dates and guest details. Our team will check availability and reply by
         email.
       </p>
 
       {sent ? (
-        <p role="status" className="rounded-md border border-outline-variant/50 p-8">
+        <p role="status" className="rounded-md border border-outline-variant/50 bg-surface p-8">
           Thank you. We received your request and will email you.
         </p>
       ) : (
-        <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6 rounded-control border border-outline-variant/30 bg-surface p-6 sm:grid-cols-2 sm:p-8">
+        <form
+          onSubmit={handleSubmit}
+          className="grid grid-cols-1 gap-6 rounded-control border border-outline-variant/30 bg-surface p-6 shadow-[0_18px_40px_-20px_rgb(17_20_19/0.25)] sm:grid-cols-2 sm:p-8"
+        >
           <Honeypot />
           <label>
             <FormLabel>Check-in date</FormLabel>

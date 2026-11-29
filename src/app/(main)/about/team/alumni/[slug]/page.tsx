@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { MemberProfile } from "@/features/Entities/members/components/MemberProfile";
 import Link from "next/link";
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import { MembersRepository } from "@/server/repositories/members";
 import { createStaticClient } from "@/shared/lib/supabase/server";
 import { getMemberBySlug } from "@/server/public-data";
@@ -60,16 +60,19 @@ export default async function TeamMemberPage({ params }: PageProps) {
   }
 
   return (
-    <main className="pt-24 md:pt-28 pb-section-gap">
+    <main className="bg-background pt-28 pb-section-gap md:pt-32">
       {/* Back Navigation */}
-      <div className="px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto mb-4">
+      <div className="px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto mb-8">
         {/* Lined up with the profile column below. */}
         <div className="mx-auto w-full max-w-5xl">
           <Link
             href="/about/team/alumni"
-            className="inline-flex min-h-10 items-center gap-2 text-on-surface-variant hover:text-primary transition-colors duration-200 font-body-md text-body-md group"
+            className="rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-background inline-flex min-h-10 items-center gap-2 text-on-surface-variant hover:text-primary transition-colors duration-200 font-body-md text-body-md group"
           >
-            <span className="material-symbols-outlined text-xl group-hover:-translate-x-1 transition-transform duration-200">
+            <span
+              aria-hidden="true"
+              className="material-symbols-outlined text-xl motion-safe:group-hover:-translate-x-1 transition-transform duration-200 motion-reduce:transition-none"
+            >
               arrow_back
             </span>
             Back to Alumni

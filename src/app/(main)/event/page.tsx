@@ -31,12 +31,12 @@ export default async function EventPage() {
   }));
 
   return (
-    <>
-      <main className="flex-grow w-full max-w-container-max mx-auto px-gutter py-12 md:py-24">
-        <EventHero />
+    <main className="flex-grow bg-background">
+      <EventHero />
+      <div className="container mx-auto max-w-container-max px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <EventGrid events={events} />
-      </main>
+      </div>
       <EventCTA />
-    </>
+    </main>
   );
 }
