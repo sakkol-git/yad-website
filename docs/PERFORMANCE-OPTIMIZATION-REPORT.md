@@ -5,8 +5,8 @@ Work of 29 November 2026 on the public site. Findings are in
 [PERFORMANCE-OPTIMIZATION-PLAN.md](PERFORMANCE-OPTIMIZATION-PLAN.md) and the rules that keep the
 results in [PERFORMANCE-STANDARDS.md](PERFORMANCE-STANDARDS.md).
 
-**Status:** implemented and verified on a local production build. Not yet deployed; production
-figures need a push to `main` and a PageSpeed Insights run on yadkh.org afterwards.
+**Status:** deployed. Commit `af81e84` is on `main`; GitHub Actions CI passed and the Vercel
+production deployment for that commit succeeded. Production results are below.
 
 ## Results
 
@@ -14,6 +14,32 @@ All figures are lab measurements. The main comparison uses **Lighthouse 12.8.2**
 on the same machine before and after, three runs per route and form factor, medians reported. A
 second set uses **Lighthouse 13.6.0** (the version PageSpeed Insights runs, with the Agentic
 Browsing category), one run each. Test settings are in the audit.
+
+### Production after deployment (yadkh.org, Lighthouse 13.6.0)
+
+Run from this machine against the live site after the `af81e84` production deployment, so real
+network and Vercel response times are included. Home page: three runs per form factor, median.
+Other routes: one mobile run; desktop median of three.
+
+| Route | Mobile Perf | Mobile LCP | Desktop Perf | Desktop LCP | A11y | BP | SEO | Agentic |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `/` | 100 (96, 100, 100) | 1.25 s | 99 (98, 100, 99) | 0.81 s | 100 | 100 | 100 | 3/3 |
+| `/about` | 100 | 1.26 s | 100 (91, 100, 100) | 0.69 s | 100 | 100 | 100 | 3/3 |
+| `/programs` | 99 | 1.81 s | 97 (93, 97, 100) | 1.10 s | 100 | 100 | 100 | 3/3 |
+| `/impact` | 99 | 2.04 s | 100 (92, 100, 100) | 0.56 s | 100 | 100 | 100 | 3/3 |
+| `/donate` | 91 | 3.47 s | 99 | 0.87 s | 100 | 100 | 100 | 3/3 |
+| `/get-involved` | 99 | 1.83 s | 99 | 0.98 s | 100 | 100 | 100 | 3/3 |
+
+Home page before (same tool, same machine, old code on production): mobile 81, desktop 97,
+Accessibility 92/93, Agentic Browsing 1/2, mobile Speed Index 4.28 s, desktop CLS 0.011. After:
+mobile 100, desktop 99, Accessibility 100, Agentic Browsing 3/3, mobile Speed Index 1.59 to 1.78 s
+(4.1 s in one outlier run), desktop CLS 0.001. Best Practices is 100 in production, confirming
+that the local 92/93 came only from the test build's Sentry address. Mobile TBT was 0 to 19 ms and
+CLS 0 on every route.
+
+The low single desktop runs (91 to 93) had a first paint near 1 s with server response under
+230 ms; repeated runs of the same pages scored 97 to 100, so they are run-to-run noise from the
+network, not the page.
 
 ### Before and after, Lighthouse 12.8.2, median of 3
 
@@ -93,8 +119,8 @@ site without registered tools.
 | Speed Index | 1.3 s | 0.37 s | 6.1 s | 1.36 s |
 | CLS | 0.012 | 0.001 | 0 | 0 |
 
-"Final" is the local Lighthouse 13.6 run on the home page, not PageSpeed Insights on production;
-the two differ in network and location. The production check is still to do (see below).
+"Final" is the local Lighthouse 13.6 run on the home page. The production runs above (mobile 100,
+desktop 99, Best Practices 100) confirm it on the live site.
 
 ## What changed
 
@@ -228,8 +254,9 @@ performance trace on a real low-end phone.
 
 ## Remaining limitations
 
-- **Not deployed.** Everything above is local. The production check (push to `main`, Vercel
-  deployment, PageSpeed Insights on yadkh.org) needs the owner's go-ahead.
+- **PageSpeed Insights itself** was not run from this session; the production figures come from
+  the same Lighthouse version run locally against yadkh.org. PageSpeed Insights tests from
+  Google's servers, so its numbers will differ somewhat.
 - **Mobile LCP under Lighthouse 12 is 3.2 to 4.1 s.** The same build scores LCP 1.2 to 1.4 s on
   `/` and `/about` under Lighthouse 13.6, and 3.2 to 4.1 s on the routes whose LCP is a hero photo.
   The pages paint in about 0.3 s on this machine; the simulated figure comes from Lighthouse

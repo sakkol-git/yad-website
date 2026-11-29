@@ -69,5 +69,5 @@ errors are queued.
 - [x] Batch 2
 - [x] Batch 3
 - [x] Batch 4
-- [ ] Production deployment and PageSpeed Insights check (needs the owner's go-ahead to push)
+- [x] Production deployment (`af81e84`) and Lighthouse 13.6 check on yadkh.org
 - [ ] Field data (Chrome UX Report) review once enough visits are recorded
