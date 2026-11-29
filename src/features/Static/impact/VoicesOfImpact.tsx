@@ -67,7 +67,7 @@ export function VoicesOfImpact() {
                   How one student mobilized her peers to transform a forgotten classroom into a
                   thriving digital literacy hub that now trains over fifty students weekly.
                 </p>
-                <span className="text-xs font-label-bold uppercase tracking-widest text-on-surface-variant/60">
+                <span className="text-xs font-label-bold uppercase tracking-widest text-on-surface-variant">
                   By Elena Rostova • 5 min read
                 </span>
               </div>

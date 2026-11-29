@@ -57,9 +57,9 @@ export function NewsletterSignup() {
               <div className="w-6 h-[1px] bg-primary" />
               <span className="kicker-label text-primary">Newsletter</span>
             </div>
-            <h3 className="text-3xl md:text-4xl font-light text-primary tracking-tighter leading-[1.1] mb-4">
+            <h2 className="text-3xl md:text-4xl font-light text-primary tracking-tighter leading-[1.1] mb-4">
               Join Our Movement
-            </h3>
+            </h2>
             <p className="font-light text-base text-on-surface-variant max-w-md leading-relaxed">
               Subscribe to our newsletter for updates on our impact, inspiring stories, and ways to
               get involved.

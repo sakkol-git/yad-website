@@ -1,43 +1,36 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import gsap from "gsap";
 import { usePathname } from "next/navigation";
-import { useReducedMotion } from "@/shared/lib/animations/use-reduced-motion";
 
 /**
- * PageTransition — Apple-signature smooth page enter animation.
+ * Fades the new page in after a client-side navigation.
  *
- * Strategy: Rather than setting initial state to invisible (which causes FOUC on SSR),
- * we use GSAP to animate from a slight offset/opacity state after mount.
- * The content is visible by default; GSAP adds the "from" state via JS on the client only.
+ * The first page load is never animated: the server-rendered page is shown as soon as it arrives,
+ * and hiding it again after JavaScript loads would delay what the visitor sees (and the page's
+ * Largest Contentful Paint). Uses the Web Animations API, which runs on the compositor and leaves
+ * no styles behind.
  */
 export function PageTransition({ children }: { children: React.ReactNode }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
-  const reduced = useReducedMotion();
+  const firstPath = useRef(pathname);
 
   useEffect(() => {
-    if (reduced) return;
     const el = containerRef.current;
-    if (!el) return;
+    if (!el || pathname === firstPath.current) return;
+    firstPath.current = "";
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    // Kill any running tweens on this element
-    gsap.killTweensOf(el);
-
-    // Animate from slightly below + transparent to final position
-    gsap.fromTo(
-      el,
-      { opacity: 0, y: 16 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 0.26,
-        ease: "power3.out",
-        clearProps: "opacity,transform",
-      },
+    const animation = el.animate(
+      [
+        { opacity: 0, transform: "translateY(16px)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 260, easing: "cubic-bezier(0.33, 1, 0.68, 1)" },
     );
-  }, [pathname, reduced]);
+    return () => animation.cancel();
+  }, [pathname]);
 
   return <div ref={containerRef}>{children}</div>;
 }

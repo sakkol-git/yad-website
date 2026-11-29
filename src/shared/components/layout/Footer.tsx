@@ -76,17 +76,19 @@ export default function Footer({ variant = "full" }: FooterProps) {
                 href="https://www.facebook.com/profile.php?id=61571829685466"
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label="YAD on Facebook (opens in a new tab)"
                 className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/5 border border-primary/10 text-primary hover:bg-primary hover:text-white hover:-translate-y-1 transition-colors duration-200 ease-in-out"
               >
-                <Facebook className="w-5 h-5" />
+                <Facebook aria-hidden="true" className="w-5 h-5" />
               </a>
               <a
                 href="https://t.me/Youthadvancementfordevelopment"
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label="YAD on Telegram (opens in a new tab)"
                 className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/5 border border-primary/10 text-primary hover:bg-primary hover:text-white hover:-translate-y-1 transition-colors duration-200 ease-in-out"
               >
-                <Send className="w-5 h-5" />
+                <Send aria-hidden="true" className="w-5 h-5" />
               </a>
             </div>
           </div>
@@ -157,7 +159,7 @@ export default function Footer({ variant = "full" }: FooterProps) {
                 <span className="text-sm font-medium text-on-surface-variant group-hover:text-primary transition-colors leading-relaxed">
                   YAD Cambodia
                   <br />
-                  <span className="text-xs text-secondary mt-1 block">
+                  <span className="text-xs text-secondary-text mt-1 block">
                     View on Google Maps &rarr;
                   </span>
                 </span>

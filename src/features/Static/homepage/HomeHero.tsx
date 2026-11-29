@@ -3,7 +3,6 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Button } from "@/shared/components/ui/Button";
 import { HERO_STICKERS } from "@/shared/constants/homepage";
-import { HeroCollage } from "./HeroCollage";
 
 /**
  * "Many Hands" hero: real YAD photos as tilted stickers with krama-check tape around a hopeful headline.
@@ -22,6 +21,7 @@ const STICKER_LAYOUT = [
 ] as const;
 
 const delay = (seconds: number) => ({ "--enter-delay": `${seconds}s` }) as CSSProperties;
+const depth = (value: number) => ({ "--depth": value }) as CSSProperties;
 
 export function HomeHero() {
   return (
@@ -80,7 +80,7 @@ export function HomeHero() {
           </div>
 
           {/* Collage */}
-          <HeroCollage className="relative mx-auto aspect-[1/1.02] w-full max-w-[34rem] lg:col-span-6 lg:max-w-none">
+          <div className="hero-collage relative mx-auto aspect-[1/1.02] w-full max-w-[34rem] lg:col-span-6 lg:max-w-none">
             {/* Backdrop shapes */}
             <div
               aria-hidden="true"
@@ -96,7 +96,8 @@ export function HomeHero() {
               return (
                 <div
                   key={sticker.label}
-                  data-depth={layout.depth}
+                  data-depth=""
+                  style={depth(layout.depth)}
                   className={`absolute ${layout.box}`}
                 >
                   <figure
@@ -127,7 +128,7 @@ export function HomeHero() {
             })}
 
             {/* "Hope" in Khmer */}
-            <div data-depth={1.8} className="absolute top-[3%] left-[3%] z-40">
+            <div data-depth="" style={depth(1.8)} className="absolute top-[3%] left-[3%] z-40">
               <p
                 style={delay(0.8)}
                 className="hero-sticker-in -rotate-6 rounded-control bg-coral px-4 py-2 text-sm font-bold text-on-surface"
@@ -142,7 +143,8 @@ export function HomeHero() {
             {/* Doodles */}
             <svg
               aria-hidden="true"
-              data-depth={2}
+              data-depth=""
+              style={depth(2)}
               viewBox="0 0 64 64"
               className="absolute top-[1%] right-[33%] z-30 w-[12%] text-secondary"
             >
@@ -153,7 +155,8 @@ export function HomeHero() {
             </svg>
             <svg
               aria-hidden="true"
-              data-depth={1.6}
+              data-depth=""
+              style={depth(1.6)}
               viewBox="0 0 48 44"
               className="absolute bottom-[3%] left-[42%] z-40 w-[8%] -rotate-12 text-coral"
             >
@@ -164,7 +167,8 @@ export function HomeHero() {
             </svg>
             <svg
               aria-hidden="true"
-              data-depth={1.2}
+              data-depth=""
+              style={depth(1.2)}
               viewBox="0 0 80 30"
               className="absolute top-[44%] left-[1%] z-10 w-[14%] text-tertiary"
             >
@@ -176,7 +180,7 @@ export function HomeHero() {
                 strokeLinecap="round"
               />
             </svg>
-          </HeroCollage>
+          </div>
         </div>
       </div>
 

@@ -1,11 +1,13 @@
 import { SkipToContent } from "@/shared/components/layout/SkipToContent";
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Playfair_Display, Kantumruy_Pro } from "next/font/google";
+import { headers } from "next/headers";
 import { getLocale } from "next-intl/server";
 import { AuthProvider } from "@/providers/AuthProvider";
 import { Toaster } from "sonner";
 import { OfflineBanner } from "@/shared/components/ui/OfflineBanner";
 import { ExitIntentToast } from "@/shared/components/ui/ExitIntentToast";
+import { MATERIAL_ICONS_STYLESHEET, loadIconFont } from "@/shared/constants/material-icons";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -20,12 +22,14 @@ const kantumruyPro = Kantumruy_Pro({
   weight: ["400", "500", "600", "700"],
   variable: "--font-kantumruy-pro",
   display: "swap",
+  // Used only for Khmer text, so it is fetched when such text is on the page instead of preloaded.
+  preload: false,
 });
 
+// Only the italic is used (homepage headline and photo captions).
 const playfairDisplay = Playfair_Display({
   subsets: ["latin"],
-  weight: ["400", "600", "700"],
-  style: ["normal", "italic"],
+  style: ["italic"],
   variable: "--font-playfair-display",
   display: "swap",
 });
@@ -97,10 +101,11 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
+  // Small copies of the logo: browsers fetch the icon on every first visit.
   icons: {
-    icon: "/assets/images/yad_logo.png",
-    shortcut: "/assets/images/yad_logo.png",
-    apple: "/assets/images/yad_logo.png",
+    icon: { url: "/assets/images/yad-icon-64.png", sizes: "64x64", type: "image/png" },
+    shortcut: "/assets/images/yad-icon-64.png",
+    apple: { url: "/assets/images/yad-apple-touch-180.png", sizes: "180x180" },
   },
   appleWebApp: {
     title: "YAD Cambodia",
@@ -118,28 +123,33 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const locale = await getLocale();
+  // Set per request by src/proxy.ts for the Content Security Policy.
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html lang={locale} className="light" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap"
-          rel="preload"
-          as="style"
+        {/*
+          Icon font: only the icons the site uses (see material-icons.ts), loaded without blocking
+          the first paint. Icons stay invisible until the font is ready (at most 3 s) so their
+          names never flash as text.
+        */}
+        <script
+          nonce={nonce}
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: loadIconFont(MATERIAL_ICONS_STYLESHEET) }}
         />
-        {}
-        <link
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap"
-          rel="stylesheet"
-        />
+        <noscript>
+          <link rel="stylesheet" href={MATERIAL_ICONS_STYLESHEET} />
+        </noscript>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "NGO",
-              name: "Youth Action for Development (YAD)",
+              name: "Youth Advancement for Development (YAD)",
               url: "https://yadkh.org",
               logo: "https://yadkh.org/assets/images/yad_logo.png",
               description:
@@ -155,7 +165,7 @@ export default async function RootLayout({
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "DonateAction",
-              agent: { "@type": "Organization", name: "Youth Action for Development (YAD)" },
+              agent: { "@type": "Organization", name: "Youth Advancement for Development (YAD)" },
             }),
           }}
         />

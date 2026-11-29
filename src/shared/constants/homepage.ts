@@ -76,7 +76,6 @@ export const PROGRAMS = [
     imageSrc: "/assets/images/yad-2.webp",
     imageAlt: "YAD community activities",
     href: "/programs/dltc",
-    priority: true,
   },
   {
     id: "digital",
@@ -87,7 +86,6 @@ export const PROGRAMS = [
     imageSrc: "/assets/images/yad-4.webp",
     imageAlt: "YAD community activities",
     href: "/programs#digital-literacy",
-    priority: false,
   },
   {
     id: "community-schools",
@@ -98,7 +96,6 @@ export const PROGRAMS = [
     imageSrc: "/assets/images/yad-5.webp",
     imageAlt: "YAD community activities",
     href: "/programs/community-schools",
-    priority: false,
   },
   {
     id: "porridge",
@@ -109,7 +106,6 @@ export const PROGRAMS = [
     imageSrc: "/assets/images/yad-1.webp",
     imageAlt: "YAD community activities",
     href: "/programs/porridge-for-hope",
-    priority: false,
   },
 ];
 export const PARTNERS: { name: string; logo: string }[] = [];

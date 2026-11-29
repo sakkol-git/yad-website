@@ -62,14 +62,14 @@ async function AnnualReportsList() {
 
   return (
     <div className="bg-surface border border-outline-variant/30 p-10 text-center">
-      <span className="material-symbols-outlined text-4xl text-on-surface-variant/70 mb-4">
+      <span className="material-symbols-outlined text-4xl text-on-surface-variant mb-4">
         description
       </span>
       <h3 className="font-headline-sm text-on-surface mb-2">Reports Coming Soon</h3>
       <p className="text-on-surface-variant mb-4 font-light">
         We are currently finalizing our audited financial reports for the recent fiscal years.
       </p>
-      <p className="text-xs text-on-surface-variant/70 uppercase tracking-widest">
+      <p className="text-xs text-on-surface-variant uppercase tracking-widest">
         *Historical Annual General Reports for 2015 and 2017 are available upon request for legacy
         transparency.
       </p>
@@ -129,7 +129,7 @@ export default function FinancialsPage() {
           {/* Annual Reports Section */}
           <RevealOnScroll className="mb-24">
             <div className="flex items-center gap-4 mb-8">
-              <span className="kicker-label text-on-surface-variant/70">Annual Reports</span>
+              <span className="kicker-label text-on-surface-variant">Annual Reports</span>
               <div className="flex-1 h-[1px] bg-outline-variant/30" />
             </div>
             <p className="text-xl text-on-surface-variant font-light leading-relaxed tracking-tight mb-12">

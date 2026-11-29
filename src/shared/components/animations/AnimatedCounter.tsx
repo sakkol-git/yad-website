@@ -1,19 +1,21 @@
 "use client";
 
-import { useRef } from "react";
-import { useGSAP } from "@gsap/react";
-import { gsap } from "@/shared/lib/animations/gsap-config";
-import { useReducedMotion } from "@/shared/lib/animations/use-reduced-motion";
+import { useEffect, useRef } from "react";
+import { observeReveal } from "@/shared/lib/animations/reveal";
 
 interface AnimatedCounterProps {
   value: number;
-  duration?: number;
+  duration?: number; // seconds
   prefix?: string;
   suffix?: string;
   className?: string;
   decimals?: number;
 }
 
+/**
+ * Counts up to `value` when it scrolls into view. The final number is in the HTML from the start and
+ * stays as it is when already on screen, so readers and screen readers always get the real figure.
+ */
 export function AnimatedCounter({
   value,
   duration = 2,
@@ -23,44 +25,45 @@ export function AnimatedCounter({
   className,
 }: AnimatedCounterProps) {
   const ref = useRef<HTMLSpanElement>(null);
-  const reduced = useReducedMotion();
+  const format = (n: number) =>
+    `${prefix}${n.toLocaleString(undefined, { maximumFractionDigits: decimals })}${suffix}`;
+  const finalText = format(value);
 
-  const finalText = `${prefix}${value.toLocaleString(undefined, { maximumFractionDigits: decimals })}${suffix}`;
-
-  useGSAP(
-    () => {
-      if (!ref.current) return;
-      if (reduced) {
-        ref.current.textContent = finalText;
-        return;
-      }
-      const obj = { val: 0 };
-      gsap.to(obj, {
-        val: value,
-        duration,
-        ease: "power2.out",
-        scrollTrigger: {
-          trigger: ref.current,
-          start: "top 85%",
-          toggleActions: "play none none none",
-          once: true,
-        },
-        onUpdate: () => {
-          if (ref.current) {
-            ref.current.textContent = `${prefix}${obj.val.toLocaleString(undefined, {
-              maximumFractionDigits: decimals,
-            })}${suffix}`;
-          }
-        },
-      });
-    },
-    { scope: ref, dependencies: [reduced, value, duration, prefix, suffix, decimals, finalText] },
-  );
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let frame = 0;
+    const stop = observeReveal(
+      el,
+      () => {
+        el.textContent = format(0);
+      },
+      () => {
+        const start = performance.now();
+        const tick = (now: number) => {
+          const t = Math.min(1, (now - start) / (duration * 1000));
+          const eased = 1 - (1 - t) * (1 - t); // ease-out
+          el.textContent = t < 1 ? format(value * eased) : finalText;
+          if (t < 1) frame = requestAnimationFrame(tick);
+        };
+        frame = requestAnimationFrame(tick);
+      },
+    );
+    return () => {
+      stop();
+      cancelAnimationFrame(frame);
+      el.textContent = finalText;
+    };
+    // format is derived from the listed values.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value, duration, prefix, suffix, decimals, finalText]);
 
   return (
     <span className={className}>
       <span className="sr-only">{finalText}</span>
-      <span ref={ref} aria-hidden="true">{finalText}</span>
+      <span ref={ref} aria-hidden="true">
+        {finalText}
+      </span>
     </span>
   );
 }

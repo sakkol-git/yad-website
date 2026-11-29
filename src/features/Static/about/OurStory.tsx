@@ -1,9 +1,3 @@
-"use client";
-
-import { useRef } from "react";
-import { useGSAP } from "@gsap/react";
-import { gsap, ScrollTrigger } from "@/shared/lib/animations/gsap-config";
-import { useReducedMotion } from "@/shared/lib/animations/use-reduced-motion";
 import { TextReveal } from "@/shared/components/animations/TextReveal";
 import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
 import { CHART_HEX } from "@/shared/constants/infographic-tokens";
@@ -45,82 +39,8 @@ const ERAS = [
 ];
 
 export function OurStory() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const lineRef = useRef<SVGLineElement>(null);
-  const nodeRefs = useRef<(SVGCircleElement | null)[]>([]);
-  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const reduced = useReducedMotion();
-
-  useGSAP(
-    () => {
-      if (!sectionRef.current) return;
-
-      if (reduced) {
-        // Show everything immediately
-        if (lineRef.current) {
-          gsap.set(lineRef.current, { strokeDashoffset: 0 });
-        }
-        nodeRefs.current.forEach((n) => n && gsap.set(n, { scale: 1, opacity: 1 }));
-        cardRefs.current.forEach((c) => c && gsap.set(c, { opacity: 1, x: 0 }));
-        return;
-      }
-
-      // Animate the vertical SVG line drawing downward
-      if (lineRef.current) {
-        const totalLength = lineRef.current.getTotalLength?.() ?? 600;
-        gsap.set(lineRef.current, {
-          strokeDasharray: totalLength,
-          strokeDashoffset: totalLength,
-        });
-        gsap.to(lineRef.current, {
-          strokeDashoffset: 0,
-          ease: "none",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 60%",
-            end: "bottom 80%",
-            scrub: 1.2,
-          },
-        });
-      }
-
-      // Staggered node + card reveals
-      nodeRefs.current.forEach((node, i) => {
-        if (!node) return;
-        gsap.from(node, {
-          scale: 0,
-          opacity: 0,
-          duration: 0.6,
-          ease: "back.out(2)",
-          scrollTrigger: {
-            trigger: cardRefs.current[i] ?? sectionRef.current,
-            start: "top 75%",
-          },
-        });
-      });
-
-      cardRefs.current.forEach((card, i) => {
-        if (!card) return;
-        gsap.from(card, {
-          opacity: 0,
-          x: i % 2 === 0 ? -40 : 40,
-          duration: 0.8,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: card,
-            start: "top 78%",
-          },
-        });
-      });
-
-      return () => ScrollTrigger.getAll().forEach((t) => t.kill());
-    },
-    { scope: sectionRef, dependencies: [reduced] },
-  );
-
   return (
     <section
-      ref={sectionRef}
       id="our-history"
       className="bg-background py-20 lg:py-32 border-t border-outline-variant/30"
     >
@@ -142,22 +62,10 @@ export function OurStory() {
         <div className="relative">
           {/* SVG vertical spine — desktop only */}
           <div
-            className="absolute left-1/2 top-0 bottom-0 -translate-x-1/2 hidden md:block pointer-events-none"
-            style={{ width: 2 }}
-          >
-            <svg width="2" height="100%" className="overflow-visible">
-              <line
-                ref={lineRef}
-                x1="1"
-                y1="0"
-                x2="1"
-                y2="100%"
-                stroke={CHART_HEX.primary}
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            </svg>
-          </div>
+            aria-hidden="true"
+            className="story-spine absolute left-1/2 top-0 bottom-0 hidden w-[2px] -translate-x-1/2 rounded-full pointer-events-none md:block"
+            style={{ backgroundColor: CHART_HEX.primary }}
+          />
 
           {/* Mobile: simple left-border line */}
           <div
@@ -177,19 +85,17 @@ export function OurStory() {
                     {/* Left content (or spacer) */}
                     <div className={isRight ? "text-right" : "col-start-2 row-start-1"}>
                       {isRight && (
-                        <div
-                          ref={(el) => {
-                            cardRefs.current[i] = el;
-                          }}
-                          className="inline-block text-right"
-                        >
+                        <RevealOnScroll x={-40} duration={0.8} className="inline-block text-right">
                           <EraCard era={era} align="right" />
-                        </div>
+                        </RevealOnScroll>
                       )}
                     </div>
 
                     {/* Center node */}
-                    <div
+                    <RevealOnScroll
+                      scale={0}
+                      y={0}
+                      duration={0.6}
                       className={`${isRight ? "col-start-2" : "col-start-1"} absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2`}
                     >
                       <svg width="48" height="48" viewBox="0 0 48 48" className="overflow-visible">
@@ -205,9 +111,6 @@ export function OurStory() {
                         />
                         {/* Solid node */}
                         <circle
-                          ref={(el) => {
-                            nodeRefs.current[i] = el;
-                          }}
                           cx="24"
                           cy="24"
                           r="10"
@@ -229,17 +132,13 @@ export function OurStory() {
                           {era.period.split("—")[0].trim()}
                         </text>
                       </svg>
-                    </div>
+                    </RevealOnScroll>
 
                     {/* Right content (or spacer) */}
                     <div className={isRight ? "hidden" : "col-start-2"}>
-                      <div
-                        ref={(el) => {
-                          cardRefs.current[i] = el;
-                        }}
-                      >
+                      <RevealOnScroll x={40} duration={0.8}>
                         <EraCard era={era} align="left" />
-                      </div>
+                      </RevealOnScroll>
                     </div>
                   </div>
 
@@ -249,9 +148,6 @@ export function OurStory() {
                     <div className="absolute left-8 top-1 -translate-x-1/2">
                       <svg width="24" height="24" viewBox="0 0 24 24">
                         <circle
-                          ref={(el) => {
-                            if (!nodeRefs.current[i]) nodeRefs.current[i] = el;
-                          }}
                           cx="12"
                           cy="12"
                           r="7"
@@ -261,11 +157,7 @@ export function OurStory() {
                         />
                       </svg>
                     </div>
-                    <div
-                      ref={(el) => {
-                        if (!cardRefs.current[i]) cardRefs.current[i] = el;
-                      }}
-                    >
+                    <div>
                       <EraCard era={era} align="left" />
                     </div>
                   </div>

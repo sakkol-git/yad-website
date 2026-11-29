@@ -1,71 +1,61 @@
 "use client";
 
-import React, { useRef, type ReactNode } from "react";
-import { useGSAP } from "@gsap/react";
-import { gsap, GSAP_PRESETS, TRIGGER_START } from "@/shared/lib/animations/gsap-config";
-import { useReducedMotion } from "@/shared/lib/animations/use-reduced-motion";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { observeReveal, settleAfter } from "@/shared/lib/animations/reveal";
 
 interface StaggerGroupProps {
   children: ReactNode;
   className?: string;
   y?: number;
   scale?: number; // optional scale-in, e.g. 0.95 → 1
-  stagger?: number;
+  stagger?: number; // total spread of the delays, in seconds (at most 0.24)
 }
 
+const DURATION = 1;
+
+/** Reveals its children one after another when the group scrolls into view. */
 export function StaggerGroup({
   children,
   className,
   y = 32,
   scale,
-  stagger = GSAP_PRESETS.STAGGER.stagger.amount,
+  stagger = 0.5,
 }: StaggerGroupProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
 
-  useGSAP(
-    () => {
-      const items = ref.current ? Array.from(ref.current.children) : [];
-      if (!items.length) return;
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const spread = Math.min(stagger, 0.24);
+    let cancelSettle = () => {};
+    const stop = observeReveal(
+      el,
+      () => {
+        const items = Array.from(el.children) as HTMLElement[];
+        const step = items.length > 1 ? spread / (items.length - 1) : 0;
+        items.forEach((item, i) => item.style.setProperty("--reveal-delay", `${i * step}s`));
+        el.setAttribute("data-reveal-group", "hidden");
+      },
+      () => {
+        el.setAttribute("data-reveal-group", "shown");
+        cancelSettle = settleAfter(el, "data-reveal-group", (spread + DURATION) * 1000 + 50);
+      },
+    );
+    return () => {
+      stop();
+      cancelSettle();
+    };
+  }, [stagger]);
 
-      if (reduced) {
-        gsap.set(items, { opacity: 1, y: 0, scale: 1 });
-        return;
-      }
+  const style = {
+    "--reveal-y": `${y}px`,
+    "--reveal-duration": `${DURATION}s`,
+    ...(scale ? { "--reveal-scale": scale } : {}),
+  } as CSSProperties;
 
-      gsap.fromTo(
-        items,
-        {
-          opacity: 0,
-          y,
-          ...(scale ? { scale } : {}),
-        },
-        {
-          opacity: 1,
-          y: 0,
-          scale: 1,
-          duration: GSAP_PRESETS.STAGGER.duration,
-          ease: GSAP_PRESETS.STAGGER.ease,
-          stagger: {
-            amount: Math.min(stagger, 0.24),
-            from: GSAP_PRESETS.STAGGER.stagger.from,
-            ease: GSAP_PRESETS.STAGGER.stagger.ease,
-          },
-          onComplete: () => {
-            items.forEach((item) => {
-              (item as HTMLElement).style.willChange = "auto";
-            });
-          },
-          scrollTrigger: {
-            trigger: ref.current,
-            start: TRIGGER_START,
-            toggleActions: "play none none reverse",
-          },
-        },
-      );
-    },
-    { scope: ref, dependencies: [reduced, y, scale, stagger] },
+  return (
+    <div ref={ref} className={className} style={style}>
+      {children}
+    </div>
   );
-
-  return <div ref={ref} className={className}>{children}</div>;
 }

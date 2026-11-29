@@ -1,9 +1,7 @@
 "use client";
 
-import { useRef } from "react";
-import { useGSAP } from "@gsap/react";
-import { gsap, GSAP_PRESETS } from "@/shared/lib/animations/gsap-config";
-import { useReducedMotion } from "@/shared/lib/animations/use-reduced-motion";
+import { Fragment, useEffect, useRef, type CSSProperties } from "react";
+import { observeReveal, settleAfter } from "@/shared/lib/animations/reveal";
 
 interface TextRevealProps {
   text: string;
@@ -12,58 +10,53 @@ interface TextRevealProps {
   delay?: number;
 }
 
+const WORD_STAGGER = 0.045;
+
+/** A heading whose words rise in one after another when it scrolls into view. */
 export function TextReveal({ text, className, as: Tag = "h2", delay = 0 }: TextRevealProps) {
   const ref = useRef<HTMLElement>(null);
-  const reduced = useReducedMotion();
   const words = text.split(" ");
 
-  useGSAP(
-    () => {
-      if (reduced) {
-        gsap.set(".word-inner", { yPercent: 0, opacity: 1 });
-        return;
-      }
-
-      gsap.fromTo(
-        ".word-inner",
-        {
-          yPercent: 100,
-          opacity: 0,
-        },
-        {
-          yPercent: 0,
-          opacity: 1,
-          duration: GSAP_PRESETS.CINEMATIC.duration,
-          delay,
-          ease: GSAP_PRESETS.CINEMATIC.ease,
-          stagger: 0.045,
-          onComplete: () => {
-            gsap.set(".word-inner", { clearProps: "willChange" });
-          },
-          scrollTrigger: {
-            trigger: ref.current,
-            start: "top 85%",
-            toggleActions: "play none none reverse",
-          },
-        },
-      );
-    },
-    { scope: ref, dependencies: [reduced, delay] },
-  );
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let cancelSettle = () => {};
+    const stop = observeReveal(
+      el,
+      () => el.setAttribute("data-reveal-text", "hidden"),
+      () => {
+        el.setAttribute("data-reveal-text", "shown");
+        cancelSettle = settleAfter(
+          el,
+          "data-reveal-text",
+          (delay + words.length * WORD_STAGGER + 1.2) * 1000,
+        );
+      },
+    );
+    return () => {
+      stop();
+      cancelSettle();
+    };
+  }, [delay, words.length]);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const Comp = Tag as any;
+  // Real spaces between the words, so the heading's text (for screen readers, search engines and
+  // copying) is the sentence itself, written once.
   return (
     <Comp ref={ref} className={className}>
-      <span className="sr-only">{text}</span>
       {words.map((word, i) => (
-        <span aria-hidden="true" key={i} className="inline-block overflow-hidden pb-[0.08em] mr-[0.25em]">
-          <span
-            className="word-inner inline-block"
-          >
-            {word}
+        <Fragment key={i}>
+          {i > 0 && " "}
+          <span className="inline-block overflow-hidden pb-[0.08em]">
+            <span
+              className="word-inner inline-block"
+              style={{ "--reveal-delay": `${delay + i * WORD_STAGGER}s` } as CSSProperties}
+            >
+              {word}
+            </span>
           </span>
-        </span>
+        </Fragment>
       ))}
     </Comp>
   );

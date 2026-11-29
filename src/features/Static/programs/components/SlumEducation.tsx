@@ -40,7 +40,7 @@ export function SlumEducation() {
                   "We don't just teach reading; we teach them that they have the right to be read
                   to, the right to learn, and the right to a future."
                 </p>
-                <footer className="text-xs font-label-bold uppercase tracking-widest text-on-surface-variant/60">
+                <footer className="text-xs font-label-bold uppercase tracking-widest text-on-surface-variant">
                   — Lead Field Educator
                 </footer>
               </blockquote>
@@ -59,7 +59,7 @@ export function SlumEducation() {
                   sizes="(max-width: 1024px) 100vw, 60vw"
                 />
               </ImageRevealMask>
-              <div className="mt-4 flex flex-col md:flex-row md:items-center justify-between gap-4 text-sm font-label-bold uppercase tracking-widest text-on-surface-variant/60">
+              <div className="mt-4 flex flex-col md:flex-row md:items-center justify-between gap-4 text-sm font-label-bold uppercase tracking-widest text-on-surface-variant">
                 <span>Phnom Penh, Cambodia</span>
                 <span>Mobile Tutoring Unit Beta</span>
               </div>
@@ -71,9 +71,9 @@ export function SlumEducation() {
                 <div className="font-display-md text-5xl text-primary mb-2 tabular-nums">
                   Learning
                 </div>
-                <h4 className="font-label-bold text-xs uppercase tracking-widest text-on-surface mb-2">
+                <h3 className="font-label-bold text-xs uppercase tracking-widest text-on-surface mb-2">
                   Community education
-                </h4>
+                </h3>
                 <p className="text-sm text-on-surface-variant leading-relaxed">
                   English, computer classes and library activities for children and youth.
                 </p>
@@ -83,9 +83,9 @@ export function SlumEducation() {
                 <div className="font-display-md text-5xl text-secondary mb-2 tabular-nums">
                   Wellbeing
                 </div>
-                <h4 className="font-label-bold text-xs uppercase tracking-widest text-on-surface mb-2">
+                <h3 className="font-label-bold text-xs uppercase tracking-widest text-on-surface mb-2">
                   Health and recreation
-                </h4>
+                </h3>
                 <p className="text-sm text-on-surface-variant leading-relaxed">
                   Basic health, hygiene, sport and recreation in local communities.
                 </p>

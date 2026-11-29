@@ -65,7 +65,7 @@ export function ProgramsHero() {
                 fill
                 placeholder="blur"
                 className="object-cover object-center hover:scale-105 transition-transform duration-700 ease-out"
-                priority
+                preload
                 sizes="(max-width: 1024px) 100vw, 60vw"
               />
             </RevealOnScroll>

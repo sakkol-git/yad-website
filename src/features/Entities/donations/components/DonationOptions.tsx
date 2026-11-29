@@ -34,7 +34,7 @@ export function DonationPortal() {
               </p>
             </div>
 
-            <div className="flex items-center gap-6 text-xs font-label-bold uppercase tracking-widest text-on-surface-variant/60">
+            <div className="flex items-center gap-6 text-xs font-label-bold uppercase tracking-widest text-on-surface-variant">
               <div className="flex items-center gap-2">
                 <span className="material-symbols-outlined text-secondary">verified_user</span>
                 Secure SSL

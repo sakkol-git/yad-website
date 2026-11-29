@@ -21,7 +21,7 @@ export function DormitoryProgram() {
                   sizes="(max-width: 1024px) 100vw, 60vw"
                 />
               </ImageRevealMask>
-              <div className="mt-4 flex flex-col md:flex-row md:items-center justify-between gap-4 text-sm font-label-bold uppercase tracking-widest text-on-surface-variant/60">
+              <div className="mt-4 flex flex-col md:flex-row md:items-center justify-between gap-4 text-sm font-label-bold uppercase tracking-widest text-on-surface-variant">
                 <span>Dormitory Hub</span>
                 <span>Leadership Training Center</span>
               </div>
@@ -33,9 +33,9 @@ export function DormitoryProgram() {
                 <div className="font-display-md text-5xl text-primary mb-2 tabular-nums">
                   Housing
                 </div>
-                <h4 className="font-label-bold text-xs uppercase tracking-widest text-on-surface mb-2">
+                <p className="font-label-bold text-xs uppercase tracking-widest text-on-surface mb-2">
                   Academic support
-                </h4>
+                </p>
                 <p className="text-sm text-on-surface-variant leading-relaxed">
                   Promising students from remote provinces provided with safe, full-time
                   accommodation.
@@ -46,9 +46,9 @@ export function DormitoryProgram() {
                 <div className="font-display-md text-5xl text-primary mb-2 tabular-nums">
                   Training
                 </div>
-                <h4 className="font-label-bold text-xs uppercase tracking-widest text-on-surface mb-2">
+                <p className="font-label-bold text-xs uppercase tracking-widest text-on-surface mb-2">
                   Leadership and life skills
-                </h4>
+                </p>
                 <p className="text-sm text-on-surface-variant leading-relaxed">
                   Comprehensive curriculum covering leadership, digital literacy, and civic
                   engagement.

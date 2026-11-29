@@ -7,9 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { NAV_LINKS } from "@/shared/constants/navigation";
 import { Button } from "@/shared/components/ui/Button";
 import { useAuth } from "@/providers/AuthProvider";
-import { createClient } from "@/shared/lib/supabase/client";
 import { useMagneticHover } from "@/shared/hooks/useMagneticHover";
-import { gsap } from "@/shared/lib/animations/gsap-config";
 import { useScrolled } from "@/shared/hooks/useScrolled";
 import { useFocusTrap } from "@/shared/hooks/useFocusTrap";
 import { useLockBodyScroll } from "@/shared/hooks/useLockBodyScroll";
@@ -112,13 +110,13 @@ export default function Navbar() {
     if (hasPulsed || !ctaRef.current) return;
 
     const timer = setTimeout(() => {
-      if (ctaRef.current) {
-        gsap
-          .timeline()
-          .to(ctaRef.current, { scale: 1.05, duration: 0.2, ease: "power2.out" })
-          .to(ctaRef.current, { scale: 1, duration: 0.4, ease: "elastic.out(1, 0.5)" });
-        sessionStorage.setItem("cta-pulsed", "true");
-      }
+      if (!ctaRef.current) return;
+      sessionStorage.setItem("cta-pulsed", "true");
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      ctaRef.current.animate(
+        [{ scale: "1" }, { scale: "1.05", offset: 0.33 }, { scale: "0.98", offset: 0.7 }, { scale: "1" }],
+        { duration: 600, easing: "ease-out" },
+      );
     }, 3000);
 
     return () => clearTimeout(timer);
@@ -139,6 +137,7 @@ export default function Navbar() {
   }, [pathname]);
 
   const handleLogout = async () => {
+    const { createClient } = await import("@/shared/lib/supabase/client");
     const supabase = createClient();
     await supabase.auth.signOut();
     router.push("/");
@@ -150,7 +149,8 @@ export default function Navbar() {
       ref={navRef}
       className={`fixed top-0 w-full z-50 transition-[background-color,border-color,backdrop-filter] duration-300 ease-in-out ${
         isScrolled
-          ? "bg-surface/60 backdrop-blur-xl border-b border-outline-variant/30 shadow-ambient"
+          ? // Phones get a near-opaque bar instead of a live blur, which is costly to redraw while scrolling.
+            "bg-surface/95 md:bg-surface/60 md:backdrop-blur-xl border-b border-outline-variant/30 shadow-ambient"
           : "bg-transparent border-transparent"
       }`}
       aria-label="Main navigation"
@@ -167,7 +167,7 @@ export default function Navbar() {
             width={44}
             height={44}
             className={`w-10 h-10 md:w-11 md:h-11 object-contain transition-[background-color,border-color,backdrop-filter] duration-300 hover:scale-105`}
-            priority
+            loading="eager"
           />
           <span className="text-xl md:text-2xl font-bold tracking-widest uppercase">YAD</span>
         </Link>

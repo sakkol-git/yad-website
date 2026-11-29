@@ -16,7 +16,7 @@ export function ProvinceStatsPanel({ nodes, activeNodeId, onSelectNode }: Provin
     <div className="flex flex-col h-full">
       {/* Panel Header */}
       <div className="mb-4 pb-4 border-b border-outline-variant/30">
-        <span className="kicker-label text-on-surface-variant/70 block mb-1">Total Reach</span>
+        <span className="kicker-label text-on-surface-variant block mb-1">Total Reach</span>
         <div className="text-3xl font-light text-primary tracking-tighter">
           <AnimatedCounter value={totalStudents} suffix="+" />
         </div>

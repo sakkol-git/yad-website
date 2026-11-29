@@ -35,7 +35,7 @@ export function TeamMemberCard({
 
       {/* Text Content */}
       <div className="flex flex-col items-start text-left">
-        <span className="kicker-label text-on-surface-variant/70 mb-2">{role}</span>
+        <span className="kicker-label text-on-surface-variant mb-2">{role}</span>
         <h3 className="text-2xl font-light text-on-surface tracking-tight mb-3 transition-colors group-hover:text-primary">
           {name}
         </h3>

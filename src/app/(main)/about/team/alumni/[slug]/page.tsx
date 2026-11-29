@@ -22,8 +22,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
     const member = mapToTeamMember(memberRow);
     return {
-      title: `${member.name} | Youth Action for Development`,
-      description: `Learn more about ${member.name}, ${member.role} at Youth Action for Development.`,
+      title: `${member.name} | Youth Advancement for Development`,
+      description: `Learn more about ${member.name}, ${member.role} at Youth Advancement for Development.`,
     };
   } catch {
     return { title: "Member Not Found" };

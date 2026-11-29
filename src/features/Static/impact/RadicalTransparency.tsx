@@ -53,7 +53,7 @@ export function RadicalTransparency({ reports }: RadicalTransparencyProps) {
               Annual reports could not be loaded. Please try again later.
             </p>
           ) : reports.length === 0 ? (
-            <RevealOnScroll className="py-12 text-on-surface-variant/60 text-sm italic border-t border-outline-variant/30">
+            <RevealOnScroll className="py-12 text-on-surface-variant text-sm italic border-t border-outline-variant/30">
               No reports have been published yet. Check back soon.
             </RevealOnScroll>
           ) : (
@@ -78,7 +78,7 @@ export function RadicalTransparency({ reports }: RadicalTransparencyProps) {
                       <h3 className="font-headline-sm text-xl text-on-surface mb-1 group-hover:text-primary transition-colors truncate">
                         {doc.title}
                       </h3>
-                      <div className="flex items-center gap-3 text-xs font-label-bold uppercase tracking-widest text-on-surface-variant/60">
+                      <div className="flex items-center gap-3 text-xs font-label-bold uppercase tracking-widest text-on-surface-variant">
                         <span>Published</span>
                         <span className="w-1 h-1 rounded-full bg-outline-variant/50 shrink-0" />
                         <span>{formatFileSize(doc.file_size_bytes)}</span>
@@ -108,7 +108,7 @@ export function RadicalTransparency({ reports }: RadicalTransparencyProps) {
           )}
 
           <RevealOnScroll delay={0.4} className="mt-8 pt-8 border-t border-outline-variant/30">
-            <p className="text-sm font-label-bold text-on-surface-variant/60 uppercase tracking-widest flex items-center gap-2">
+            <p className="text-sm font-label-bold text-on-surface-variant uppercase tracking-widest flex items-center gap-2">
               <span className="material-symbols-outlined text-base">info</span>
               Audits are conducted annually by independent third parties
             </p>

@@ -14,6 +14,8 @@
   --color-secondary: #e08c00;
   --color-on-secondary: #261600;
   --color-secondary-container: #fff0c2;
+  /* Saffron dark enough for small text on cream and white (about 5.5:1). */
+  --color-secondary-text: #8a5600;
   --color-on-secondary-container: #4a2d00;
   --color-secondary-fixed: #f5c842;
   --color-secondary-fixed-dim: #e0a800;
@@ -158,6 +160,23 @@ html {
     "wght" 400,
     "GRAD" 0,
     "opsz" 24;
+}
+
+/*
+ * An icon takes exactly one em before and after the icon font arrives, so the icon name shown in
+ * the meantime cannot widen menus or buttons and shift the layout. In the base layer so width
+ * utilities on a particular icon still win.
+ */
+@layer base {
+  .material-symbols-outlined {
+    width: 1em;
+    overflow: hidden;
+  }
+}
+
+/* While the icon font loads (see loadIconFont), icons are invisible rather than shown as names. */
+html[data-icons="loading"] .material-symbols-outlined {
+  color: transparent;
 }
 
 .icon-fill {
@@ -349,6 +368,90 @@ html {
   .hero-scribble {
     stroke-dasharray: 1;
     animation: hero-scribble 0.9s ease-out 0.4s backwards;
+  }
+}
+
+/*
+ * Hero collage drift: during the first screen of scroll, each `data-depth` piece rises by
+ * depth × 60px. Native scroll-driven animation, so no JavaScript runs while scrolling. Wide
+ * screens only (on phones the collage sits under the text). Browsers without support show it static.
+ */
+@supports (animation-timeline: scroll()) {
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    .hero-collage [data-depth] {
+      animation: hero-drift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+  }
+}
+
+/*
+ * About › Our Story: the timeline spine draws itself downward as the section scrolls past, from
+ * when its top reaches 60% of the screen until its bottom reaches 80%. Without support it is
+ * simply shown whole.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .story-spine {
+      transform-origin: top;
+      animation: story-spine linear both;
+      animation-timeline: view();
+      animation-range: cover 40vh cover calc(100% - 80vh);
+    }
+  }
+}
+
+@keyframes story-spine {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes hero-drift {
+  to {
+    transform: translateY(calc(var(--depth, 0) * -60px));
+  }
+}
+
+/*
+ * Scroll reveals (src/shared/lib/animations/reveal.ts). Only elements that start below the screen
+ * get a "hidden" state, and only when motion is welcome. Transform and opacity only, so the
+ * compositor runs them. "done" drops the reveal transition so an element's own hover transitions
+ * work again.
+ */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-reveal="hidden"],
+  [data-reveal-group="hidden"] > * {
+    opacity: 0;
+    transform: translate3d(var(--reveal-x, 0px), var(--reveal-y, 40px), 0)
+      scale(var(--reveal-scale, 1));
+  }
+
+  [data-reveal="shown"],
+  [data-reveal-group="shown"] > * {
+    transition:
+      opacity var(--reveal-duration, 1.2s) cubic-bezier(0.25, 1, 0.5, 1) var(--reveal-delay, 0s),
+      transform var(--reveal-duration, 1.2s) cubic-bezier(0.25, 1, 0.5, 1) var(--reveal-delay, 0s);
+  }
+
+  [data-reveal-text="hidden"] .word-inner {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+
+  [data-reveal-text="shown"] .word-inner {
+    transition:
+      opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0s),
+      transform 1.2s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0s);
+  }
+
+  [data-reveal-mask="hidden"] {
+    clip-path: inset(100% 0 0 0);
+  }
+
+  [data-reveal-mask="shown"] {
+    transition: clip-path 1.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
 

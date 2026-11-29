@@ -86,7 +86,7 @@ export default function ServicesPage() {
             <div className="col-span-2 bg-surface dark:bg-surface backdrop-blur-xl border border-outline-variant/30 hover:border-primary/40 transition-colors duration-300 rounded-md overflow-hidden shadow-ambient group">
               <div className="h-32 flex flex-col items-center justify-center p-4 text-center">
                 <span className="material-symbols-outlined text-4xl text-primary mb-3 block group-hover:scale-110 transition-transform duration-300">
-                  bunkbed
+                  bed
                 </span>
                 <p className="text-base font-light text-on-surface">Group &amp; Dormitory</p>
               </div>

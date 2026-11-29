@@ -1,10 +1,8 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { useGSAP } from "@gsap/react";
-import { gsap } from "@/shared/lib/animations/gsap-config";
-import { useReducedMotion } from "@/shared/lib/animations/use-reduced-motion";
+import { loadScrollTrigger } from "@/shared/lib/animations/gsap-config";
 import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
 import { TextReveal } from "@/shared/components/animations/TextReveal";
 import { Card, CardHeader, CardTitle, CardContent } from "@/shared/components/ui/Card";
@@ -14,44 +12,60 @@ export function CorePurpose() {
   const containerRef = useRef<HTMLElement>(null);
   const bgRef = useRef<HTMLDivElement>(null);
   const panelsRef = useRef<(HTMLDivElement | null)[]>([]);
-  const reduced = useReducedMotion();
 
-  useGSAP(
-    () => {
-      if (!containerRef.current || reduced || window.innerWidth < 768) return;
+  // Desktop only: pin the section and cross-fade the purposes as the visitor scrolls. GSAP is
+  // fetched here, on demand, so it is not part of the page's initial JavaScript.
+  useEffect(() => {
+    const container = containerRef.current;
+    if (
+      !container ||
+      !window.matchMedia("(min-width: 768px) and (prefers-reduced-motion: no-preference)").matches
+    ) {
+      return;
+    }
+    let cancelled = false;
+    let revert = () => {};
 
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: containerRef.current,
-          start: "top top",
-          end: "+=120%",
-          scrub: true,
-          pin: true,
-        },
-      });
+    loadScrollTrigger().then(({ gsap }) => {
+      if (cancelled) return;
+      const ctx = gsap.context(() => {
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: container,
+            start: "top top",
+            end: "+=120%",
+            scrub: true,
+            pin: true,
+          },
+        });
 
-      if (bgRef.current) {
-        tl.to(bgRef.current, { scale: 1.08, ease: "none", duration: 1 }, 0);
-      }
+        if (bgRef.current) {
+          tl.to(bgRef.current, { scale: 1.08, ease: "none", duration: 1 }, 0);
+        }
 
-      panelsRef.current.forEach((panel, i) => {
-        if (!panel) return;
-        if (i > 0) gsap.set(panel, { opacity: 0, y: 50 });
-      });
+        panelsRef.current.forEach((panel, i) => {
+          if (panel && i > 0) gsap.set(panel, { opacity: 0, y: 50 });
+        });
 
-      const step = 1 / (PURPOSES.length - 1 || 1);
+        const step = 1 / (PURPOSES.length - 1 || 1);
+        for (let i = 0; i < PURPOSES.length - 1; i++) {
+          const startTime = i * step;
+          tl.to(panelsRef.current[i], { opacity: 0, y: -50, duration: step * 0.4 }, startTime);
+          tl.to(
+            panelsRef.current[i + 1],
+            { opacity: 1, y: 0, duration: step * 0.4 },
+            startTime + step * 0.2,
+          );
+        }
+      }, container);
+      revert = () => ctx.revert();
+    });
 
-      for (let i = 0; i < PURPOSES.length - 1; i++) {
-        const current = panelsRef.current[i];
-        const next = panelsRef.current[i + 1];
-        const startTime = i * step;
-
-        tl.to(current, { opacity: 0, y: -50, duration: step * 0.4 }, startTime);
-        tl.to(next, { opacity: 1, y: 0, duration: step * 0.4 }, startTime + step * 0.2);
-      }
-    },
-    { scope: containerRef, dependencies: [reduced] },
-  );
+    return () => {
+      cancelled = true;
+      revert();
+    };
+  }, []);
 
   return (
     <section
@@ -84,7 +98,8 @@ export function CorePurpose() {
           </RevealOnScroll>
         </div>
 
-        <div className="hidden md:block relative h-[350px] w-full max-w-2xl mx-auto">
+        {/* Stacked panels, cross-faded while pinned. With reduced motion the list below is used instead. */}
+        <div className="hidden md:block motion-reduce:md:hidden relative h-[350px] w-full max-w-2xl mx-auto">
           {PURPOSES.map((purpose, i) => (
             <div
               key={i}
@@ -114,7 +129,7 @@ export function CorePurpose() {
           ))}
         </div>
 
-        <div className="md:hidden flex flex-col gap-8">
+        <div className="md:hidden motion-reduce:md:flex flex flex-col gap-8">
           {PURPOSES.map((purpose, i) => (
             <RevealOnScroll key={i} delay={i * 0.1}>
               <Card className="flex flex-col h-full bg-transparent border border-outline-variant/30 rounded-md shadow-none">

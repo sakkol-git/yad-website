@@ -27,3 +27,10 @@
 .impact-node-pulse[data-delay="3"] {
   animation-delay: 1.2s;
 }
+
+/* The pulse repeats forever, so it is off for visitors who ask for reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .impact-node-pulse {
+    animation: none;
+  }
+}

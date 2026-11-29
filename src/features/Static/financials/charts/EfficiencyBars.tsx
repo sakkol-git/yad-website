@@ -42,7 +42,7 @@ export function EfficiencyBars() {
       })}
 
       {/* Footer context */}
-      <p className="text-xs text-on-surface-variant/70 font-light pt-4 border-t border-outline-variant/30">
+      <p className="text-xs text-on-surface-variant font-light pt-4 border-t border-outline-variant/30">
         Cost-per-outcome metrics reflect direct program delivery costs, excluding shared overhead.
       </p>
 

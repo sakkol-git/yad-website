@@ -1,3 +1,4 @@
+import { materialIcon } from "@/shared/constants/material-icons";
 import { EventHero } from "@/features/Entities/events/components/EventHero";
 import { EventGrid } from "@/features/Entities/events/components/EventGrid";
 import { EventCTA } from "@/features/Entities/events/components/EventCTA";
@@ -24,7 +25,7 @@ export default async function EventPage() {
     imageAlt: row.image_url ? row.image_alt || row.name : "",
     status: row.status === "Upcoming" ? "Upcoming" : "Completed",
     actionLabel: row.action_label || "Learn More",
-    actionIcon: row.action_icon || "arrow_forward",
+    actionIcon: materialIcon(row.action_icon, "arrow_forward"),
     joinUrl: row.join_url || undefined,
     donationUrl: row.donation_url || undefined,
   }));

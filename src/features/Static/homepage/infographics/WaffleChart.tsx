@@ -59,7 +59,7 @@ export function WaffleChart({ programs, cellValue = 10 }: WaffleChartProps) {
 
       {/* Legend */}
       <div className="flex flex-wrap items-center gap-4 mt-4 pt-4 border-t border-outline-variant/30">
-        <span className="kicker-label text-on-surface-variant/70">
+        <span className="kicker-label text-on-surface-variant">
           Each square = {cellValue} students
         </span>
         <div className="flex flex-wrap gap-3 ml-auto">

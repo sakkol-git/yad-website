@@ -50,7 +50,6 @@ export function ProgramCards() {
                         fill
                         className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                         sizes="(max-width: 1024px) 100vw, 60vw"
-                        priority={program.priority}
                       />
                       <div className="absolute inset-0 bg-surface-tint/5 mix-blend-multiply" />
                     </ImageRevealMask>
