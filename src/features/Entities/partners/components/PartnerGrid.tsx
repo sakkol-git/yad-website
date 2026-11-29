@@ -1,11 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import Image from "next/image";
 import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
 import { StaggerGroup } from "@/shared/components/animations/StaggerGroup";
-import { Mark, PaperCard, Statement } from "@/shared/components/editorial";
+import { Mark, Statement } from "@/shared/components/editorial";
+import { PartnerCard } from "@/features/Entities/partners/components/PartnerCard";
 import type { PartnerItem } from "@/features/Entities/partners/types/partner.types";
 import { partnerFilters } from "@/shared/constants/partners";
 
@@ -54,48 +53,12 @@ export function PartnerGrid({ partners }: PartnerGridProps) {
 
         <StaggerGroup
           y={28}
-          className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
+          className="grid auto-rows-fr grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
         >
-          {filteredPartners.map((partner, index) => (
-            <PaperCard
-              key={partner.id}
-              tone={partner.featured ? "butter" : index % 3 === 2 ? "sky" : "paper"}
-              tape={partner.featured}
-              className={partner.featured ? "min-w-0 lg:col-span-2" : "min-w-0"}
-            >
-              <Link
-                href={partner.websiteUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex h-full min-h-40 flex-col items-center justify-center gap-6 rounded-sm text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4"
-              >
-                {partner.logoUrl ? (
-                  <div className="relative h-24 w-full rounded-sm bg-white">
-                    <Image
-                      src={partner.logoUrl}
-                      alt={`${partner.name} logo`}
-                      fill
-                      className="object-contain p-3 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105"
-                      sizes={
-                        partner.featured
-                          ? "(min-width: 1024px) 50vw, (min-width: 768px) 33vw, (min-width: 640px) 50vw, 100vw"
-                          : "(min-width: 1024px) 25vw, (min-width: 768px) 33vw, (min-width: 640px) 50vw, 100vw"
-                      }
-                    />
-                  </div>
-                ) : (
-                  <span
-                    aria-hidden="true"
-                    className="material-symbols-outlined text-5xl text-primary"
-                  >
-                    {partner.icon}
-                  </span>
-                )}
-                <span className="w-full break-words text-lg font-semibold leading-snug">
-                  {partner.name}
-                </span>
-              </Link>
-            </PaperCard>
+          {filteredPartners.map((partner) => (
+            <div key={partner.id} className="min-w-0">
+              <PartnerCard partner={partner} />
+            </div>
           ))}
         </StaggerGroup>
       </div>

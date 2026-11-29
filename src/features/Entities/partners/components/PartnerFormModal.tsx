@@ -18,6 +18,7 @@ interface Partner {
   email: string | null;
   phone: string | null;
   partnership_type: string | null;
+  website_url: string | null;
   notes: string | null;
   logo_url: string | null;
 }
@@ -35,6 +36,7 @@ const LABELS = {
   email: "Email",
   phone: "Phone",
   partnership_type: "Partnership type",
+  website_url: "Website",
   logo: "Logo",
   notes: "Notes",
 };
@@ -117,6 +119,24 @@ export function PartnerFormModal({ isOpen, onClose, mode, initialData }: Partner
             </option>
           ))}
         </FormSelect>
+      </FormField>
+
+      <FormField
+        label={LABELS.website_url}
+        htmlFor={id("website_url")}
+        description="The partner's card on the website opens this address."
+        error={form.errors.website_url}
+      >
+        <FormInput
+          inputSize="md"
+          name="website_url"
+          inputMode="url"
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder="https://example.org"
+          defaultValue={initialData?.website_url ?? ""}
+        />
       </FormField>
 
       <FormField

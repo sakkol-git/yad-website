@@ -1,5 +1,4 @@
-import { materialIcon } from "@/shared/constants/material-icons";
-import { partnerType } from "@/shared/constants/partners";
+import { partnerType, partnerWebsite } from "@/shared/constants/partners";
 import { PartnerHero } from "@/features/Entities/partners/components/PartnerHero";
 import { PartnerGrid } from "@/features/Entities/partners/components/PartnerGrid";
 import { PartnerCTA } from "@/features/Entities/partners/components/PartnerCTA";
@@ -18,10 +17,8 @@ export default async function PartnerPage() {
   const partners: PartnerItem[] = dbPartners.map((row) => ({
     id: row.id,
     name: row.name,
-    icon: materialIcon(row.icon, "public"),
     type: partnerType(row.partnership_type),
-    websiteUrl: row.website_url || "#",
-    featured: row.featured || false,
+    websiteUrl: partnerWebsite(row.website_url),
     logoUrl: row.logo_url || null,
   }));
 

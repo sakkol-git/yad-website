@@ -19,6 +19,7 @@ interface Partner {
   email: string | null;
   phone: string | null;
   partnership_type: string | null;
+  website_url: string | null;
   notes: string | null;
   logo_url: string | null;
 }

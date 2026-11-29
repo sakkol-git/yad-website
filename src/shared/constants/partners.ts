@@ -39,3 +39,18 @@ export function partnerFilters(types: (string | null)[]) {
   };
   return [...present.values()].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 }
+
+/**
+ * The address a partner's card opens. "example.org" gains https://. Anything that isn't a web page,
+ * such as an email or script address, gives null.
+ */
+export function partnerWebsite(value: string | null | undefined) {
+  const text = value?.trim();
+  if (!text) return null;
+  try {
+    const url = new URL(/^https?:\/\//i.test(text) ? text : `https://${text}`);
+    return url.hostname.includes(".") && !url.username && !url.password ? url.href : null;
+  } catch {
+    return null;
+  }
+}
