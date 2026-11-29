@@ -1,25 +1,41 @@
-import Link from "next/link";
+import { Suspense } from "react";
+import { getMembersByCategory } from "@/server/public-data";
+import { mapToTeamMember } from "@/features/Entities/members/mapMember";
+import { TeamMemberCard } from "@/features/Entities/members/components/TeamMemberCard";
 
-const COMMUNITY_LINKS = [
-  {
-    title: "Leadership & Governance",
-    description: "Meet the people guiding YAD and its work.",
-    href: "/about/governance",
-    icon: "account_balance",
-  },
-  {
-    title: "Residents",
-    description: "Meet the students in our dormitory community.",
-    href: "/about/team/resident",
-    icon: "home",
-  },
-  {
-    title: "Alumni",
-    description: "Get to know members of YAD’s alumni community.",
-    href: "/about/team/alumni",
-    icon: "school",
-  },
+const MEMBER_GROUPS = [
+  { category: "Founder", title: "Leadership & Governance", path: "/about/governance" },
+  { category: "Resident", title: "Residents", path: "/about/team/resident" },
+  { category: "Alumni", title: "Alumni", path: "/about/team/alumni" },
 ];
+
+async function MemberCards({ category, path }: { category: string; path: string }) {
+  const rows = await getMembersByCategory(category).catch(() => null);
+
+  if (rows === null) {
+    return (
+      <p role="status" className="text-on-surface-variant">
+        Member profiles could not be loaded. Please try again later.
+      </p>
+    );
+  }
+
+  if (rows.length === 0) {
+    return <p className="text-on-surface-variant">No member profiles are published yet.</p>;
+  }
+
+  return (
+    <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+      {rows.map(mapToTeamMember).map((member) => (
+        <TeamMemberCard
+          key={member.id}
+          {...member}
+          href={member.slug ? `${path}/${member.slug}` : undefined}
+        />
+      ))}
+    </div>
+  );
+}
 
 export function CommunityCards() {
   return (
@@ -30,32 +46,29 @@ export function CommunityCards() {
       <div className="mx-auto max-w-container-max">
         <h2
           id="home-community"
-          className="mb-8 text-3xl font-light tracking-tight text-primary md:text-4xl"
+          className="mb-12 text-3xl font-light tracking-tight text-primary md:text-4xl"
         >
           Meet our community
         </h2>
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          {COMMUNITY_LINKS.map(({ title, description, href, icon }) => (
-            <Link
-              key={href}
-              href={href}
-              className="group flex h-full flex-col rounded-control border border-outline-variant/40 bg-background p-6 transition-colors hover:border-primary hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary md:p-8"
-            >
-              <span
-                aria-hidden="true"
-                className="material-symbols-outlined mb-6 text-3xl text-primary"
+        <div className="space-y-16">
+          {MEMBER_GROUPS.map(({ category, title, path }) => (
+            <section key={category} aria-labelledby={`home-${category.toLowerCase()}`}>
+              <h2
+                id={`home-${category.toLowerCase()}`}
+                className="mb-8 text-2xl font-light tracking-tight text-primary md:text-3xl"
               >
-                {icon}
-              </span>
-              <h3 className="text-2xl font-light tracking-tight text-on-surface">{title}</h3>
-              <p className="mt-3 flex-grow text-on-surface-variant">{description}</p>
-              <span
-                aria-hidden="true"
-                className="material-symbols-outlined mt-6 self-end text-primary"
+                {title}
+              </h2>
+              <Suspense
+                fallback={
+                  <p role="status" className="text-on-surface-variant">
+                    Loading member profiles…
+                  </p>
+                }
               >
-                arrow_forward
-              </span>
-            </Link>
+                <MemberCards category={category} path={path} />
+              </Suspense>
+            </section>
           ))}
         </div>
       </div>
