@@ -14,10 +14,17 @@ import {
   deletePartnerSchema,
 } from "../validators/partner.schema";
 import { CACHE_TAGS } from "@/server/cache-tags";
+import { isAllowedPartnershipType } from "@/shared/constants/partners";
 
 function refresh() {
   updateTag(CACHE_TAGS.partners);
   revalidatePath("/admin/partners");
+}
+
+function assertPartnershipType(value: string | null, current?: string | null) {
+  if (!isAllowedPartnershipType(value, current)) {
+    throw new UserFacingError("Choose a partnership type from the list.");
+  }
 }
 
 export const getPartners = createSafeAction(
@@ -31,6 +38,7 @@ export const getPartners = createSafeAction(
 export const createPartner = createSafeAction(
   { schema: partnerDataSchema, role: "manager" },
   async ({ logo, ...data }, { sessionClient, adminClient, user }) => {
+    assertPartnershipType(data.partnership_type);
     const logoPlan = await planImage(adminClient, logo, null, "partner", user!.id);
     const created = await saveWithMedia([logoPlan], () =>
       partnersService.create(sessionClient, { ...data, logo_url: logoPlan.value }),
@@ -46,10 +54,11 @@ export const updatePartner = createSafeAction(
   async ({ id, data: { logo, ...data } }, { sessionClient, adminClient, user }) => {
     const { data: current } = await adminClient
       .from("partners")
-      .select("logo_url")
+      .select("logo_url, partnership_type")
       .eq("id", id)
       .maybeSingle();
     if (!current) throw new UserFacingError("This partner no longer exists.");
+    assertPartnershipType(data.partnership_type, current.partnership_type);
     const logoPlan = await planImage(adminClient, logo, current.logo_url, "partner", user!.id);
     await saveWithMedia([logoPlan], () =>
       partnersService.update(sessionClient, id, { ...data, logo_url: logoPlan.value }),

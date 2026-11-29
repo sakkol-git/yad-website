@@ -7,7 +7,9 @@ import { StaffFormDialog } from "@/shared/components/admin/forms/StaffFormDialog
 import { useStaffForm } from "@/shared/components/admin/forms/useStaffForm";
 import { ImageUploadField } from "@/shared/components/admin/forms/MediaFields";
 import { FormInput } from "@/shared/components/ui/FormInput";
+import { FormSelect } from "@/shared/components/ui/FormSelect";
 import { FormTextarea } from "@/shared/components/ui/FormTextarea";
+import { PARTNERSHIP_TYPES } from "@/shared/constants/partners";
 
 interface Partner {
   id: string;
@@ -49,6 +51,12 @@ export function PartnerFormModal({ isOpen, onClose, mode, initialData }: Partner
         : createPartner(Object.fromEntries(formData)),
   });
   const id = form.fieldId;
+  // A type typed before the dropdown existed stays selectable, so saving doesn't erase it.
+  const currentType = initialData?.partnership_type?.trim() ?? "";
+  const typeOptions =
+    currentType && !PARTNERSHIP_TYPES.includes(currentType)
+      ? [...PARTNERSHIP_TYPES, currentType]
+      : PARTNERSHIP_TYPES;
 
   return (
     <StaffFormDialog
@@ -99,14 +107,16 @@ export function PartnerFormModal({ isOpen, onClose, mode, initialData }: Partner
       <FormField
         label={LABELS.partnership_type}
         htmlFor={id("partnership_type")}
-        description="For example: sponsor, NGO partner, university"
         error={form.errors.partnership_type}
       >
-        <FormInput
-          inputSize="md"
-          name="partnership_type"
-          defaultValue={initialData?.partnership_type ?? ""}
-        />
+        <FormSelect inputSize="md" name="partnership_type" defaultValue={currentType}>
+          <option value="">Select a type</option>
+          {typeOptions.map((type) => (
+            <option key={type} value={type}>
+              {type}
+            </option>
+          ))}
+        </FormSelect>
       </FormField>
 
       <FormField
