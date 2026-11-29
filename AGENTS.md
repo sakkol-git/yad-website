@@ -31,7 +31,7 @@ Use Node 22 and npm to match CI. Run `npm ci` in a fresh checkout, then `npm run
 ## Staff-only access
 
 The owner retired public account access and the member portal. Staff and administrators sign in at
-`/loing` only (intentional spelling); never add login, registration or account/portal controls to the
+`/login` only; never add login, registration or account/portal controls to the
 public navbar. Preserve role checks and staff password recovery. Retired `/portal` routes return
 home and public registration stays disabled. See [STAFF_ACCESS.md](docs/STAFF_ACCESS.md).
 

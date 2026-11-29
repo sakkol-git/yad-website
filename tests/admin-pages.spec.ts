@@ -27,7 +27,7 @@ const PAGES: [route: string, title: string][] = [
 ];
 
 async function signIn(page: Page) {
-  await page.goto("/loing");
+  await page.goto("/login");
   await page.locator('input[type="email"]').fill(email!);
   await page.locator('input[type="password"]').fill(password!);
   await page.locator('button[type="submit"]').click();

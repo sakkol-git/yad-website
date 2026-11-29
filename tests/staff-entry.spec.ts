@@ -7,7 +7,7 @@ test("public desktop and phone navigation have no account entry points", async (
     if (width === 375) await page.getByRole("button", { name: "Toggle navigation menu" }).click();
     const nav = page.getByRole("navigation", { name: "Main navigation" });
     await expect(
-      nav.locator('a[href^="/auth"], a[href^="/portal"], a[href="/loing"], a[href^="/admin"]'),
+      nav.locator('a[href^="/auth"], a[href^="/portal"], a[href="/login"], a[href^="/admin"]'),
     ).toHaveCount(0);
     await expect(nav.getByRole("button", { name: /my account/i })).toHaveCount(0);
     await expect(
@@ -17,12 +17,14 @@ test("public desktop and phone navigation have no account entry points", async (
 });
 
 test("only the staff entry renders a sign-in form", async ({ page }) => {
-  await page.goto("/loing");
+  await page.goto("/login");
   await expect(page.getByRole("heading", { name: "Staff sign in" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Register", exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /google/i })).toHaveCount(0);
+  await page.goto("/loing");
+  await expect(page).toHaveURL(/\/login$/);
   await page.goto("/auth/login");
-  await expect(page).toHaveURL(/\/loing$/);
+  await expect(page).toHaveURL(/\/login$/);
   for (const path of [
     "/auth/register",
     "/portal",

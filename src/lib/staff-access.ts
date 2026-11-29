@@ -1,6 +1,6 @@
 import { safeRedirectPath } from "./safe-redirect";
 
-export const STAFF_LOGIN_PATH = "/loing";
+export const STAFF_LOGIN_PATH = "/login";
 
 /** Only staff destinations may be resumed after signing in. */
 export function staffRedirectPath(value?: string | null): string {

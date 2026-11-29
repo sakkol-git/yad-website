@@ -1,10 +1,10 @@
 # Staff-only website access
 
 Owner decision: remove public account controls and the member portal. The staff sign-in URL is
-`/loing` (this spelling is intentional). Do not add it to public navigation.
+`/login`. Do not add it to public navigation.
 
 - Desktop and mobile navigation show no login, registration, account or portal controls.
-- `/loing` is the only sign-in form. `/auth/login` redirects old bookmarks to it, retaining only
+- `/login` is the only sign-in form. `/loing` and `/auth/login` redirect old bookmarks to it, retaining only
   safe admin return paths. Login and recovery pages remain excluded from indexing.
 - Existing `admin` and `manager` accounts can sign in with email and password. Other roles and
   missing/unreadable roles are rejected. A session created during a rejected login is signed out
@@ -26,7 +26,7 @@ Owner decision: remove public account controls and the member portal. The staff 
 The local checks cover allowed admin/manager login, denied non-staff/missing roles, failed role
 reads, local session cleanup, retired registration/portal actions, recovery callbacks, password
 updates, safe admin redirects, refresh-cookie preservation and redirect-loop prevention.
-Browser tests cover public navigation at desktop/phone widths, `/loing`, legacy redirects, disabled
+Browser tests cover public navigation at desktop/phone widths, `/login`, legacy redirects, disabled
 registration/portal routes, keyboard focus and invalid-input handling.
 
 Real staff credentials, hosted auth configuration, emailed recovery links and a signed-in staff

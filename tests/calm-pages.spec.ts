@@ -5,7 +5,7 @@ for (const route of [
   "/apply",
   "/contact",
   "/get-involved/volunteer",
-  "/loing",
+  "/login",
   "/auth/forgot-password",
   "/auth/reset-password",
   "/newsletter",
@@ -45,14 +45,14 @@ test("application controls retain their names, required validation and keyboard 
 test("account validation stays on the form without submitting invalid credentials", async ({
   page,
 }) => {
-  await page.goto("/loing");
+  await page.goto("/login");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByLabel("Email address", { exact: true })).toBeFocused();
   await expect(page.getByLabel("Email address", { exact: true })).toHaveAttribute(
     "aria-invalid",
     "true",
   );
-  await expect(page).toHaveURL(/\/loing$/);
+  await expect(page).toHaveURL(/\/login$/);
 });
 
 test("missing reset and newsletter credentials expose recovery text", async ({ page }) => {

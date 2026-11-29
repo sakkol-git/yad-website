@@ -44,7 +44,7 @@ test("impact figures identify their brochure source", async ({ page }) => {
   await expect(page.getByRole("table", { name: "YAD Cambodia impact locations" })).toHaveCount(0);
 });
 
-for (const route of ["/loing", "/payment/success"]) {
+for (const route of ["/login", "/payment/success"]) {
   test(`${route} has a keyboard skip destination`, async ({ page }) => {
     await page.goto(route);
     await page.keyboard.press("Tab");

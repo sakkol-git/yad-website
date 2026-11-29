@@ -473,6 +473,6 @@ production dependency advisories (moderate Sentry build-plugin advisories pre-ex
 ## Subsequent owner decision: retire member access
 
 The owner superseded the member-portal portion of this design plan: public login/account controls
-and the member portal are removed. Staff access is through `/loing` only. The portal's previous
+and the member portal are removed. Staff access is through `/login` only. The portal's previous
 visual work is historical; do not restore its public entry points. See [STAFF_ACCESS.md](STAFF_ACCESS.md)
 for routing, authorization and recovery behavior. Existing records are retained for staff.

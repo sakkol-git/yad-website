@@ -162,7 +162,7 @@ describe("routing for staff and retired portal", () => {
       new NextRequest("https://yadkh.org/admin/reports?year=2026"),
     );
     const url = new URL(response.headers.get("location")!);
-    expect(url.pathname).toBe("/loing");
+    expect(url.pathname).toBe("/login");
     expect(response.cookies.get("refresh-fixture")?.value).toBe("fixture");
     expect(url.searchParams.get("redirectedFrom")).toBe("/admin/reports?year=2026");
   });
@@ -178,17 +178,17 @@ describe("routing for staff and retired portal", () => {
   it("does not bounce non-staff between login and the role router", async () => {
     mocks.role.mockResolvedValue({ data: { role: "user" }, error: null });
     expect(
-      (await updateSession(new NextRequest("https://yadkh.org/loing"))).headers.get("location"),
+      (await updateSession(new NextRequest("https://yadkh.org/login"))).headers.get("location"),
     ).toBeNull();
     expect(
       (await authRedirect(new Request("https://yadkh.org/auth/redirect"))).headers.get("location"),
-    ).toBe("https://yadkh.org/loing?error=staff_only");
+    ).toBe("https://yadkh.org/login?error=staff_only");
   });
   it("sends signed-in staff to a requested admin page", async () => {
     expect(
       (
         await updateSession(
-          new NextRequest("https://yadkh.org/loing?redirectedFrom=/admin/reports"),
+          new NextRequest("https://yadkh.org/login?redirectedFrom=/admin/reports"),
         )
       ).headers.get("location"),
     ).toBe("https://yadkh.org/admin/reports");
@@ -202,7 +202,7 @@ describe("routing for staff and retired portal", () => {
     );
     mocks.role.mockResolvedValue({ data: { role: "user" }, error: null });
     expect((await callback(request)).headers.get("location")).toBe(
-      "https://yadkh.org/loing?error=staff_only",
+      "https://yadkh.org/login?error=staff_only",
     );
     expect(mocks.signOut).toHaveBeenCalledWith({ scope: "local" });
   });
