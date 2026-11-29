@@ -92,7 +92,6 @@ export function NewsletterSignup() {
                     aria-required="true"
                     aria-describedby="newsletter-email-error"
                     disabled={status === "loading"}
-                    className="w-full bg-surface-container-lowest border-outline-variant/30 focus:border-primary"
                   />
                 </div>
                 <Button
@@ -100,7 +99,7 @@ export function NewsletterSignup() {
                   disabled={status === "loading" || !email}
                   aria-busy={status === "loading"}
                   aria-disabled={status === "loading" || !email}
-                  className="shrink-0 relative min-w-[160px] h-[48px] bg-primary text-white hover:bg-primary/90 rounded-md text-xs tracking-[0.2em] uppercase font-semibold transition-colors"
+                  className="relative min-w-[160px] shrink-0"
                 >
                   <span
                     className={`absolute inset-0 flex items-center justify-center transition-opacity duration-150 ${status === "loading" ? "opacity-0" : "opacity-100"}`}

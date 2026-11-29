@@ -17,6 +17,10 @@ interface FormFieldProps {
   className?: string;
 }
 
+/** The white panel every public form sits on. */
+export const FORM_CARD_CLASSES =
+  "rounded-md border border-outline-variant/40 bg-surface p-6 shadow-[0_18px_40px_-24px_rgb(17_20_19/0.25)] sm:p-8";
+
 /**
  * Label, hint and error for one control. The child control receives the id, `aria-describedby` and
  * `aria-invalid`, so screen readers announce the hint and the error with the field.
@@ -37,11 +41,12 @@ export function FormField({
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
 
+  // A control may carry a form-wide error of its own; the field only adds to it.
   const control = React.isValidElement<Record<string, unknown>>(children)
     ? React.cloneElement(children, {
         id,
-        "aria-describedby": describedBy,
-        "aria-invalid": error ? true : undefined,
+        "aria-describedby": describedBy ?? children.props["aria-describedby"],
+        "aria-invalid": error ? true : children.props["aria-invalid"],
       })
     : children;
 

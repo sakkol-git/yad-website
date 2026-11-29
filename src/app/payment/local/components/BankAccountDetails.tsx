@@ -40,7 +40,7 @@ export function BankAccountDetails({
           </div>
           <button
             onClick={() => copyToClipboard(bankName, "bank")}
-            className="text-primary hover:text-primary/80 p-1 flex items-center transition-colors cursor-pointer rounded-control focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+            className="text-primary hover:text-primary/80 size-11 flex shrink-0 items-center justify-center transition-colors cursor-pointer rounded-control focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
             aria-label="Copy Bank Name"
           >
             <span aria-hidden="true" className="material-symbols-outlined text-xl">
@@ -59,7 +59,7 @@ export function BankAccountDetails({
           </div>
           <button
             onClick={() => copyToClipboard(accountName, "name")}
-            className="text-primary hover:text-primary/80 p-1 flex items-center transition-colors cursor-pointer rounded-control focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+            className="text-primary hover:text-primary/80 size-11 flex shrink-0 items-center justify-center transition-colors cursor-pointer rounded-control focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
             aria-label="Copy Account Name"
           >
             <span aria-hidden="true" className="material-symbols-outlined text-xl">
@@ -78,7 +78,7 @@ export function BankAccountDetails({
           </div>
           <button
             onClick={() => copyToClipboard(accountNumber.replace(/\s+/g, ""), "number")}
-            className="text-primary hover:text-primary/80 p-1 flex items-center transition-colors cursor-pointer rounded-control focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+            className="text-primary hover:text-primary/80 size-11 flex shrink-0 items-center justify-center transition-colors cursor-pointer rounded-control focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
             aria-label="Copy Account Number"
           >
             <span aria-hidden="true" className="material-symbols-outlined text-xl">

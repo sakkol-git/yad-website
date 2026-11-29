@@ -2,7 +2,7 @@
 
 import { uploadReportAction } from "@/server/actions/report.actions";
 import { newReportSchema } from "@/server/validators/report.schema";
-import { FormField } from "@/shared/components/admin/forms/FormField";
+import { FormField } from "@/shared/components/ui/FormField";
 import { StaffFormDialog } from "@/shared/components/admin/forms/StaffFormDialog";
 import { useStaffForm } from "@/shared/components/admin/forms/useStaffForm";
 import { DocumentUploadField } from "@/shared/components/admin/forms/MediaFields";

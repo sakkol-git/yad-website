@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { ProgressIndicator } from "@/features/Entities/donations/components/ProgressIndicator";
 import { submitGenericLocalPaymentAction } from "@/server/actions/payment.actions";
 import { Button } from "@/shared/components/ui/Button";
+import { FormField } from "@/shared/components/ui/FormField";
+import { FormInput } from "@/shared/components/ui/FormInput";
 import type { GenericPaymentDetails } from "@/server/services/payment-target.service";
 import type { LocalPaymentConfig } from "@/lib/payments/local-config";
 import { KHQR } from "./components/KHQR";
@@ -90,7 +92,7 @@ export function LocalPaymentClient({ paymentDetails, config }: LocalPaymentClien
           {error && (
             <div
               role="alert"
-              className="mb-6 p-4 bg-error/10 text-error rounded-md border border-error/30 kicker-label"
+              className="mb-6 p-4 bg-error/10 text-error rounded-md border border-error/30 text-sm font-semibold"
             >
               {error}
             </div>
@@ -102,7 +104,7 @@ export function LocalPaymentClient({ paymentDetails, config }: LocalPaymentClien
               <button
                 onClick={() => setPaymentMethod("khqr")}
                 aria-pressed={paymentMethod === "khqr"}
-                className={`pb-3 kicker-label focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary border-b-2 transition-colors duration-150 cursor-pointer ${
+                className={`pb-3 text-base font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary border-b-2 transition-colors duration-150 cursor-pointer ${
                   paymentMethod === "khqr"
                     ? "border-primary text-primary"
                     : "border-transparent text-on-surface-variant hover:text-on-surface"
@@ -115,7 +117,7 @@ export function LocalPaymentClient({ paymentDetails, config }: LocalPaymentClien
               <button
                 onClick={() => setPaymentMethod("bank_transfer")}
                 aria-pressed={paymentMethod === "bank_transfer"}
-                className={`pb-3 kicker-label focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary border-b-2 transition-colors duration-150 cursor-pointer ${
+                className={`pb-3 text-base font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary border-b-2 transition-colors duration-150 cursor-pointer ${
                   paymentMethod === "bank_transfer"
                     ? "border-primary text-primary"
                     : "border-transparent text-on-surface-variant hover:text-on-surface"
@@ -161,7 +163,7 @@ export function LocalPaymentClient({ paymentDetails, config }: LocalPaymentClien
                   </div>
                   <button
                     onClick={() => copyToClipboard(memoCode, "memo")}
-                    className="bg-white text-primary kicker-label px-4 py-2 rounded-md hover:bg-white/90 transition-colors duration-150 flex items-center gap-2 cursor-pointer"
+                    className="min-h-11 bg-white text-primary text-sm font-semibold px-4 py-2 rounded-md hover:bg-white/90 transition-colors duration-150 flex items-center gap-2 cursor-pointer"
                   >
                     <span aria-hidden="true" className="material-symbols-outlined text-sm">
                       {copiedField === "memo" ? "check" : "content_copy"}
@@ -172,32 +174,23 @@ export function LocalPaymentClient({ paymentDetails, config }: LocalPaymentClien
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-8">
-                <div>
-                  <label
-                    htmlFor="transaction-reference"
-                    className="block kicker-label text-on-surface mb-2"
-                  >
-                    Bank Transaction ID / Reference Number <span className="text-primary">*</span>
-                  </label>
-                  <input
-                    id="transaction-reference"
-                    className="w-full bg-surface border border-outline-variant/50 rounded-control px-4 py-3 text-sm font-normal text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors duration-150"
-                    placeholder="e.g. 123456 or FT26152..."
+                <FormField
+                  label="Bank transaction ID or reference number"
+                  htmlFor="transaction-reference"
+                  description="Copy this code from your bank app receipt screen after completing the transfer."
+                >
+                  <FormInput
                     required
                     type="text"
                     value={referenceId}
                     onChange={(e) => setReferenceId(e.target.value)}
                   />
-                  <span className="text-xs font-normal text-on-surface-variant mt-2 block tracking-wide">
-                    Copy this code from your bank app receipt screen after completing the transfer.
-                  </span>
-                </div>
+                </FormField>
 
                 <Button
                   type="submit"
-                  variant="default"
                   size="lg"
-                  className="w-full rounded-md bg-primary text-white hover:bg-primary/90 h-auto min-h-12 whitespace-normal py-3 kicker-label transition-colors duration-150 flex items-center gap-2 justify-center"
+                  className="h-auto min-h-14 w-full whitespace-normal py-3"
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? (
@@ -207,7 +200,7 @@ export function LocalPaymentClient({ paymentDetails, config }: LocalPaymentClien
                     </>
                   ) : (
                     <>
-                      Confirm & Submit Payment
+                      Confirm and submit payment
                       <span aria-hidden="true" className="material-symbols-outlined text-base">
                         verified
                       </span>

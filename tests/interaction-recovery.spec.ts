@@ -10,7 +10,7 @@ test("contact validation focuses the first error and preserves a valid field", a
   const firstName = page.getByLabel("First Name");
   await expect(firstName).toBeFocused();
   await expect(firstName).toHaveAccessibleDescription("First name is required");
-  await expect(page.getByRole("textbox", { name: "Email Address *", exact: true })).toHaveAttribute(
+  await expect(page.getByRole("textbox", { name: "Email address", exact: true })).toHaveAttribute(
     "aria-invalid",
     "true",
   );

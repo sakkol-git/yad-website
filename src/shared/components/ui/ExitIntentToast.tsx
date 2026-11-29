@@ -38,7 +38,7 @@ function DonationInvitation() {
         <Link
           href="/donate"
           onClick={dismissExitToast}
-          className="inline-flex items-center justify-center h-10 px-6 kicker-label bg-primary text-white hover:bg-primary/90 transition-colors w-fit"
+          className="inline-flex items-center justify-center h-11 px-5 text-sm font-semibold rounded-control bg-primary text-white hover:bg-primary/90 transition-colors w-fit"
         >
           Donate
         </Link>

@@ -109,7 +109,7 @@ export function VisionSection() {
             </p>
             <Link
               href="/about"
-              className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-bold uppercase tracking-widest text-primary underline-offset-4 hover:underline"
+              className="mt-5 inline-flex min-h-11 items-center gap-2 text-base font-semibold text-primary underline-offset-4 hover:underline"
             >
               Who we are
               <span aria-hidden="true" className="material-symbols-outlined text-lg">
@@ -161,7 +161,7 @@ export function VisionSection() {
                     {item.description}
                   </p>
 
-                  <span className="mt-auto inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest">
+                  <span className="mt-auto inline-flex items-center gap-2 text-base font-semibold">
                     Explore {item.short}
                     <span
                       aria-hidden="true"

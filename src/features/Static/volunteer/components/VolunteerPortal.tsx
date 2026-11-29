@@ -93,7 +93,7 @@ export function VolunteerPortal({
 
                   <Button
                     variant="outline"
-                    className="w-full uppercase tracking-widest text-xs"
+                    className="w-full"
                     onClick={() => handleSignUp(event.id)}
                     disabled={isPending}
                   >

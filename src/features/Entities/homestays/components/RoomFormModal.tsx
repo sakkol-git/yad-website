@@ -2,7 +2,7 @@
 
 import { createRoomAction, updateRoomAction } from "@/server/actions/room.actions";
 import { roomDataSchema } from "@/server/validators/room.schema";
-import { FormField } from "@/shared/components/admin/forms/FormField";
+import { FormField } from "@/shared/components/ui/FormField";
 import { StaffFormDialog } from "@/shared/components/admin/forms/StaffFormDialog";
 import { useStaffForm } from "@/shared/components/admin/forms/useStaffForm";
 import { PhotoListField } from "@/shared/components/admin/forms/MediaFields";

@@ -8,7 +8,7 @@ import { approveBookingAction, updateBookingStatusAction } from "@/server/action
 import { BookingTransitions, type BookingStatusType } from "@/server/validators/booking.schema";
 import { RowActions } from "@/shared/components/admin/ui/RowActions";
 import { ConfirmationDialog } from "@/shared/components/admin/feedback/ConfirmationDialog";
-import { FormField } from "@/shared/components/admin/forms/FormField";
+import { FormField } from "@/shared/components/ui/FormField";
 import { StaffFormDialog } from "@/shared/components/admin/forms/StaffFormDialog";
 import { useStaffForm } from "@/shared/components/admin/forms/useStaffForm";
 import { FormSelect } from "@/shared/components/ui/FormSelect";

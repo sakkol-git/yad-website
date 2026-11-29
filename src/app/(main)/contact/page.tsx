@@ -116,7 +116,7 @@ export default function ContactPage() {
           {/* Contact Form */}
           <div className="rounded-md border border-outline-variant/40 bg-surface p-6 shadow-[0_18px_40px_-24px_rgb(17_20_19/0.25)] sm:p-8">
             <h2 className="text-2xl font-normal text-on-surface tracking-tight mb-8">
-              Send a Message
+              Send a message
             </h2>
             <ContactForm />
           </div>

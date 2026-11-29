@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { CalmHeading } from "@/shared/components/editorial";
+import { FORM_CARD_CLASSES } from "@/shared/components/ui/FormField";
 
 /** Straight white panel shared by public account and subscription tasks. */
 export function AuthCard({
@@ -25,7 +26,7 @@ export function AuthCard({
         </span>
         YAD Cambodia
       </Link>
-      <div className="rounded-md border border-outline-variant/40 bg-surface p-6 shadow-[0_18px_40px_-24px_rgb(17_20_19/0.25)] sm:p-8">
+      <div className={FORM_CARD_CLASSES}>
         <CalmHeading kicker={kicker} title={title} intro={intro} className="mb-8" />
         {children}
       </div>

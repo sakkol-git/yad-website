@@ -9,7 +9,7 @@ export const FormLabel = forwardRef<HTMLLabelElement, FormLabelProps>(
       <label
         ref={ref}
         className={cn(
-          "text-sm font-label-bold text-on-surface leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 mb-2 block",
+          "mb-2 block text-sm font-semibold leading-snug text-on-surface peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
           className,
         )}
         {...props}

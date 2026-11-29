@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { createUser, updateUser } from "@/server/actions/user.actions";
 import { createUserSchema } from "@/server/validators/user.schema";
-import { FormField } from "@/shared/components/admin/forms/FormField";
+import { FormField } from "@/shared/components/ui/FormField";
 import { StaffFormDialog } from "@/shared/components/admin/forms/StaffFormDialog";
 import { useStaffForm } from "@/shared/components/admin/forms/useStaffForm";
 import { FormInput } from "@/shared/components/ui/FormInput";

@@ -16,7 +16,7 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
     | "neutral"
     | "danger-outline";
   /**
-   * Public site: default, sm, lg, icon (spaced capitals).
+   * Public site: default, sm, lg, icon (readable sentence case; lg for form submits).
    * Staff portal: md, compact, icon-md (sentence case, see docs/ADMIN_UI.md).
    */
   size?: "default" | "sm" | "lg" | "icon" | "md" | "compact" | "icon-md";
@@ -44,9 +44,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     };
 
     const sizeClasses = {
-      default: "h-12 px-8 kicker-label rounded-control",
-      sm: "h-10 px-6 kicker-label rounded-control",
-      lg: "h-14 px-10 kicker-label rounded-control",
+      default: "h-12 gap-2 px-6 text-base font-semibold rounded-control",
+      sm: "h-11 gap-2 px-5 text-sm font-semibold rounded-control",
+      lg: "h-14 gap-2 px-8 text-base font-semibold rounded-control",
       icon: "h-12 w-12 rounded-control flex items-center justify-center",
       md: "h-11 md:h-10 gap-2 px-4 text-sm font-semibold rounded-control",
       compact: "h-11 md:h-8 gap-1.5 px-3 text-sm font-semibold rounded-control",

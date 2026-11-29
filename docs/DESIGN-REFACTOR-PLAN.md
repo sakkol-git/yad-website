@@ -461,3 +461,10 @@ Validation: TypeScript, lint (0 errors), 135 unit tests, production build, Playw
 (mobile/desktop), Accessibility 100, Agentic Browsing 3/3, CLS ≤ 0.001. No high-severity
 production dependency advisories (moderate Sentry build-plugin advisories pre-exist on main).
 
+## Shared button and form rules
+
+- Buttons use sentence-case, semibold labels at 14px or larger (`Button.tsx`). Do not restyle their
+  colour or casing per page. `kicker-label` is for section labels, not buttons.
+- Public forms use `FormField` with `FormInput`, `FormSelect` or `FormTextarea`, on
+  `FORM_CARD_CLASSES`, with a full-width `size="lg"` submit button.
+- Fields are required unless marked "(optional)". Do not add asterisks.

@@ -24,8 +24,8 @@ function MobileNavAccordion({ link, pathname }: { link: NavLink; pathname: strin
         onClick={() => setIsExpanded(!isExpanded)}
         className={`py-3 px-4 rounded-md transition-colors flex justify-between items-center border border-transparent ${
           isActive || isExpanded
-            ? "bg-surface-container border-outline-variant/30 text-primary kicker-label"
-            : "text-on-surface font-light text-sm uppercase tracking-widest hover:bg-surface-container hover:border-outline-variant/30"
+            ? "bg-surface-container border-outline-variant/30 text-primary text-base font-semibold"
+            : "text-on-surface text-base hover:bg-surface-container hover:border-outline-variant/30"
         }`}
         aria-expanded={isExpanded}
         aria-controls={`submenu-${link.label.replace(/\s+/g, "-").toLowerCase()}`}
@@ -56,8 +56,8 @@ function MobileNavAccordion({ link, pathname }: { link: NavLink; pathname: strin
                   aria-current={isSubActive ? "page" : undefined}
                   className={`py-2.5 px-4 rounded-md transition-colors ${
                     isSubActive
-                      ? "text-primary bg-surface-container/50 kicker-label"
-                      : "text-on-surface-variant hover:text-primary hover:bg-surface-container/50 kicker-label"
+                      ? "text-primary bg-surface-container/50 text-base font-semibold"
+                      : "text-on-surface-variant hover:text-primary hover:bg-surface-container/50 text-base"
                   }`}
                 >
                   {sub.label}
@@ -216,8 +216,8 @@ export default function Navbar() {
                             }}
                             className={`px-4 py-3 text-center transition-colors ${
                               isSubActive
-                                ? "text-primary bg-surface-container-high kicker-label"
-                                : "text-on-surface text-sm font-light hover:text-primary hover:bg-surface-container-high"
+                                ? "text-primary bg-surface-container-high text-sm font-semibold"
+                                : "text-on-surface text-sm hover:text-primary hover:bg-surface-container-high"
                             }`}
                           >
                             {subLink.label}
@@ -239,7 +239,7 @@ export default function Navbar() {
           ) : user ? (
             <div className="relative group">
               <button
-                className={`flex items-center gap-2 px-4 py-2 rounded-md border transition-[background-color,border-color,backdrop-filter] focus:outline-none focus:border-primary kicker-label border-outline-variant/30 bg-surface hover:bg-surface-container text-on-surface`}
+                className={`flex items-center gap-2 px-4 py-2 rounded-md border transition-[background-color,border-color,backdrop-filter] focus:outline-none focus:border-primary text-sm font-semibold border-outline-variant/30 bg-surface hover:bg-surface-container text-on-surface`}
                 aria-haspopup="true"
               >
                 <span className="material-symbols-outlined text-base" aria-hidden="true">
@@ -292,13 +292,14 @@ export default function Navbar() {
               </div>
             </div>
           ) : (
-            <Button variant="outline" asChild>
+            <Button variant="outline" size="sm" asChild>
               <Link href="/auth/login">Log In</Link>
             </Button>
           )}
 
           <Button
             variant="primary"
+            size="sm"
             asChild
             ref={ctaRef as React.Ref<HTMLButtonElement>}
             onMouseMove={ctaMouseMove as unknown as React.MouseEventHandler<HTMLButtonElement>}
@@ -371,8 +372,8 @@ export default function Navbar() {
                     href={link.href}
                     className={`py-3 px-4 rounded-md transition-colors flex justify-between items-center border border-transparent ${
                       isActive
-                        ? "bg-surface-container border-outline-variant/30 text-primary kicker-label"
-                        : "text-on-surface font-light text-sm uppercase tracking-widest hover:bg-surface-container hover:border-outline-variant/30"
+                        ? "bg-surface-container border-outline-variant/30 text-primary text-base font-semibold"
+                        : "text-on-surface text-base hover:bg-surface-container hover:border-outline-variant/30"
                     }`}
                   >
                     {link.label}
@@ -396,13 +397,13 @@ export default function Navbar() {
                 <div className="flex flex-col gap-2">
                   <Link
                     href={role === "admin" ? "/admin/dashboard" : "/portal/dashboard"}
-                    className="flex items-center justify-center gap-2 py-2.5 bg-surface border border-surface-variant rounded-md kicker-label text-on-surface hover:bg-surface-container transition-colors"
+                    className="flex items-center justify-center gap-2 min-h-11 py-2.5 bg-surface border border-surface-variant rounded-md text-base font-semibold text-on-surface hover:bg-surface-container transition-colors"
                   >
                     <span className="material-symbols-outlined text-base">dashboard</span> Portal
                   </Link>
                   <button
                     onClick={handleLogout}
-                    className="w-full flex items-center justify-center gap-2 py-2.5 bg-surface border border-surface-variant rounded-md kicker-label text-error hover:bg-error/10 transition-colors"
+                    className="w-full flex items-center justify-center gap-2 min-h-11 py-2.5 bg-surface border border-surface-variant rounded-md text-base font-semibold text-error hover:bg-error/10 transition-colors"
                   >
                     <span className="material-symbols-outlined text-base">logout</span> Sign Out
                   </button>
@@ -412,13 +413,13 @@ export default function Navbar() {
               <div className="grid grid-cols-2 gap-3">
                 <Link
                   href="/auth/login"
-                  className="py-3 text-center border border-primary text-primary hover:bg-primary hover:text-on-primary rounded-md transition-colors kicker-label"
+                  className="py-3 text-center border border-primary text-primary hover:bg-primary hover:text-on-primary rounded-md transition-colors text-base font-semibold"
                 >
                   Log In
                 </Link>
                 <Link
                   href="/auth/register"
-                  className="py-3 text-center bg-surface-container text-on-surface hover:bg-surface-variant border border-transparent rounded-md transition-colors kicker-label"
+                  className="py-3 text-center bg-surface-container text-on-surface hover:bg-surface-variant border border-transparent rounded-md transition-colors text-base font-semibold"
                 >
                   Register
                 </Link>
@@ -428,7 +429,7 @@ export default function Navbar() {
             <Button
               variant="primary"
               asChild
-              className="w-full h-[48px] kicker-label rounded-md mt-2"
+              className="mt-2 w-full"
             >
               <Link href="/donate">Fund a Future</Link>
             </Button>

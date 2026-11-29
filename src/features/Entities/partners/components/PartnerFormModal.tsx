@@ -2,7 +2,7 @@
 
 import { createPartner, updatePartner } from "@/server/actions/partner.actions";
 import { partnerDataSchema } from "@/server/validators/partner.schema";
-import { FormField } from "@/shared/components/admin/forms/FormField";
+import { FormField } from "@/shared/components/ui/FormField";
 import { StaffFormDialog } from "@/shared/components/admin/forms/StaffFormDialog";
 import { useStaffForm } from "@/shared/components/admin/forms/useStaffForm";
 import { ImageUploadField } from "@/shared/components/admin/forms/MediaFields";

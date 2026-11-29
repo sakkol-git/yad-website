@@ -3,11 +3,16 @@
 import { Honeypot } from "@/shared/components/ui/Honeypot";
 import { useState, useTransition } from "react";
 import { FormInput } from "@/shared/components/ui/FormInput";
-import { FormLabel } from "@/shared/components/ui/FormLabel";
+import { FormField, FORM_CARD_CLASSES } from "@/shared/components/ui/FormField";
+import { FormTextarea } from "@/shared/components/ui/FormTextarea";
+import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/components/ui/Button";
 import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
 import { Kicker, Statement } from "@/shared/components/editorial";
 import { submitQuickFormAction } from "@/server/actions/contact.actions";
+
+const CHOICE_CLASSES =
+  "flex h-12 items-center justify-center rounded-control border border-outline/80 px-4 text-base font-semibold text-on-surface transition-colors peer-checked:border-primary peer-checked:bg-primary peer-checked:text-on-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface";
 
 export function QuickFormSection() {
   const [formState, setFormState] = useState<"idle" | "success" | "error">("idle");
@@ -33,18 +38,14 @@ export function QuickFormSection() {
   if (formState === "success") {
     return (
       <section className="py-24 md:py-32 px-6 md:px-12 lg:px-16 bg-background">
-        <div className="max-w-3xl mx-auto border border-outline-variant/30 p-12 text-center bg-surface">
+        <div className={cn(FORM_CARD_CLASSES, "mx-auto max-w-3xl text-center")}>
           <h2 className="font-headline-lg text-4xl text-primary mb-6 tracking-tight">
             Message received
           </h2>
           <p className="font-body-lg text-on-surface-variant mb-10 leading-relaxed">
             Thank you for getting in touch. Our team will review your message and respond.
           </p>
-          <Button
-            variant="outline"
-            className="uppercase tracking-widest text-xs"
-            onClick={() => setFormState("idle")}
-          >
+          <Button variant="outline" onClick={() => setFormState("idle")}>
             Send another message
           </Button>
         </div>
@@ -63,82 +64,54 @@ export function QuickFormSection() {
           </p>
         </div>
 
-        <form
-          onSubmit={handleSubmit}
-          className="space-y-8 rounded-md bg-surface border border-outline-variant/30 p-8 shadow-sm md:p-12"
-        >
+        <form onSubmit={handleSubmit} className={cn(FORM_CARD_CLASSES, "space-y-5")}>
           <Honeypot />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div>
-              <FormLabel
-                htmlFor="quick-first-name"
-                className="text-xs uppercase tracking-widest mb-2 font-label-bold"
-              >
-                First Name
-              </FormLabel>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <FormField label="First name" htmlFor="quick-first-name">
               <FormInput
-                id="quick-first-name"
                 name="firstName"
                 type="text"
-                className="rounded-md border-t-0 border-x-0 border-b-2 border-outline-variant focus:border-primary bg-transparent px-0 focus:ring-0"
+                autoComplete="given-name"
                 required
                 aria-required="true"
                 disabled={isPending}
                 aria-invalid={formState === "error"}
                 aria-describedby={formState === "error" ? "quick-form-error" : undefined}
               />
-            </div>
-            <div>
-              <FormLabel
-                htmlFor="quick-last-name"
-                className="text-xs uppercase tracking-widest mb-2 font-label-bold"
-              >
-                Last Name
-              </FormLabel>
+            </FormField>
+            <FormField label="Last name" htmlFor="quick-last-name">
               <FormInput
-                id="quick-last-name"
                 name="lastName"
                 type="text"
-                className="rounded-md border-t-0 border-x-0 border-b-2 border-outline-variant focus:border-primary bg-transparent px-0 focus:ring-0"
+                autoComplete="family-name"
                 required
                 aria-required="true"
                 disabled={isPending}
                 aria-invalid={formState === "error"}
                 aria-describedby={formState === "error" ? "quick-form-error" : undefined}
               />
-            </div>
+            </FormField>
           </div>
 
-          <div>
-            <FormLabel
-              htmlFor="quick-email"
-              className="text-xs uppercase tracking-widest mb-2 font-label-bold"
-            >
-              Email Address
-            </FormLabel>
+          <FormField label="Email address" htmlFor="quick-email">
             <FormInput
-              id="quick-email"
               name="email"
               type="email"
-              className="rounded-md border-t-0 border-x-0 border-b-2 border-outline-variant focus:border-primary bg-transparent px-0 focus:ring-0"
+              autoComplete="email"
               required
               aria-required="true"
               disabled={isPending}
               aria-invalid={formState === "error"}
               aria-describedby={formState === "error" ? "quick-form-error" : undefined}
             />
-          </div>
+          </FormField>
 
           <fieldset disabled={isPending}>
-            <legend className="text-xs uppercase tracking-widest mb-4 font-label-bold">
-              I’d like to
-            </legend>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <legend className="mb-2 text-sm font-semibold text-on-surface">I’d like to</legend>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               <label className="cursor-pointer">
                 <input className="peer sr-only" name="interest" type="radio" value="fund" />
-                <div className="text-center px-4 py-4 border border-outline-variant/30 text-on-surface-variant font-label-bold text-sm uppercase tracking-widest peer-checked:bg-primary peer-checked:text-on-primary peer-checked:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface transition-colors">
-                  Fund Projects
-                </div>
+                <span className={CHOICE_CLASSES}>Fund projects</span>
               </label>
               <label className="cursor-pointer">
                 <input
@@ -148,81 +121,39 @@ export function QuickFormSection() {
                   value="mentor"
                   defaultChecked
                 />
-                <div className="text-center px-4 py-4 border border-outline-variant/30 text-on-surface-variant font-label-bold text-sm uppercase tracking-widest peer-checked:bg-primary peer-checked:text-on-primary peer-checked:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface transition-colors">
-                  Volunteer
-                </div>
+                <span className={CHOICE_CLASSES}>Volunteer</span>
               </label>
               <label className="cursor-pointer">
                 <input className="peer sr-only" name="interest" type="radio" value="partner" />
-                <div className="text-center px-4 py-4 border border-outline-variant/30 text-on-surface-variant font-label-bold text-sm uppercase tracking-widest peer-checked:bg-primary peer-checked:text-on-primary peer-checked:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface transition-colors">
-                  Partnership
-                </div>
+                <span className={CHOICE_CLASSES}>Partnership</span>
               </label>
             </div>
           </fieldset>
 
-          <div>
-            <FormLabel
-              htmlFor="quick-message"
-              className="text-xs uppercase tracking-widest mb-2 font-label-bold"
-            >
-              Message (optional)
-            </FormLabel>
-            <textarea
-              id="quick-message"
-              name="message"
-              rows={3}
-              disabled={isPending}
-              className="w-full bg-transparent border-t-0 border-x-0 border-b-2 border-outline-variant focus:border-primary focus:ring-0 px-0 py-2 transition-colors duration-200 ease-in-out resize-y text-on-surface font-body-md"
-            ></textarea>
-          </div>
+          <FormField label="Message" htmlFor="quick-message" optional>
+            <FormTextarea name="message" rows={3} disabled={isPending} />
+          </FormField>
 
-          <div
-            id="quick-form-error"
-            role="alert"
-            aria-live="assertive"
-            className={`p-4 text-sm transition-opacity duration-200 ${
-              formState === "error"
-                ? "bg-error/10 border border-error/30 text-error opacity-100"
-                : "opacity-0 pointer-events-none h-0 m-0 py-0 border-0"
-            }`}
+          {formState === "error" && (
+            <div
+              id="quick-form-error"
+              role="alert"
+              className="rounded-control border border-error/30 bg-error/10 p-4 text-sm text-error"
+            >
+              {errorMessage || "An unexpected error occurred. Please try again."}
+            </div>
+          )}
+
+          <Button
+            className="mt-2 w-full"
+            type="submit"
+            size="lg"
+            disabled={isPending}
+            aria-busy={isPending}
+            aria-disabled={isPending}
           >
-            {errorMessage || "An unexpected error occurred. Please try again."}
-          </div>
-
-          <div className="pt-6">
-            <Button
-              className="w-full bg-primary text-on-primary hover:bg-surface-inverse hover:text-white uppercase tracking-widest text-sm relative min-w-[160px]"
-              type="submit"
-              size="lg"
-              disabled={isPending}
-              aria-busy={isPending}
-              aria-disabled={isPending}
-            >
-              <span
-                className={`absolute inset-0 flex items-center justify-center transition-opacity duration-150 ${isPending ? "opacity-0" : "opacity-100"}`}
-              >
-                Send
-              </span>
-              <span
-                className={`absolute inset-0 flex items-center justify-center gap-2 transition-opacity duration-150 ${isPending ? "opacity-100" : "opacity-0"}`}
-                aria-hidden="true"
-              >
-                <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
-                  <circle
-                    className="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                  />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-                </svg>
-                Sending…
-              </span>
-            </Button>
-          </div>
+            {isPending ? "Sending..." : "Send message"}
+          </Button>
         </form>
       </RevealOnScroll>
     </section>

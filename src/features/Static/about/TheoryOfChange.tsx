@@ -206,7 +206,7 @@ export function TheoryOfChange() {
           </p>
           <Link
             href="/about/financials"
-            className="flex min-h-10 items-center gap-1 text-xs font-bold uppercase tracking-widest text-primary hover:underline"
+            className="flex min-h-10 items-center gap-1 text-sm font-semibold text-primary hover:underline"
           >
             View Full Financials
             <span className="material-symbols-outlined text-sm" aria-hidden="true">

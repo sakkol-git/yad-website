@@ -72,22 +72,22 @@ export function PaymentSelectorClient({
               </p>
               <div className="flex flex-wrap gap-2 mt-auto">
                 <span
-                  className={`text-[9px] uppercase tracking-widest font-bold px-2 py-1 rounded-md border ${selectedMethod === "card" ? "border-white/30 text-white" : "border-outline-variant/50 text-on-surface-variant"}`}
+                  className={`text-xs font-semibold px-2 py-1 rounded-md border ${selectedMethod === "card" ? "border-white/30 text-white" : "border-outline-variant/50 text-on-surface-variant"}`}
                 >
                   VISA
                 </span>
                 <span
-                  className={`text-[9px] uppercase tracking-widest font-bold px-2 py-1 rounded-md border ${selectedMethod === "card" ? "border-white/30 text-white" : "border-outline-variant/50 text-on-surface-variant"}`}
+                  className={`text-xs font-semibold px-2 py-1 rounded-md border ${selectedMethod === "card" ? "border-white/30 text-white" : "border-outline-variant/50 text-on-surface-variant"}`}
                 >
                   MC
                 </span>
                 <span
-                  className={`text-[9px] uppercase tracking-widest font-bold px-2 py-1 rounded-md border ${selectedMethod === "card" ? "border-white/30 text-white" : "border-outline-variant/50 text-on-surface-variant"}`}
+                  className={`text-xs font-semibold px-2 py-1 rounded-md border ${selectedMethod === "card" ? "border-white/30 text-white" : "border-outline-variant/50 text-on-surface-variant"}`}
                 >
                   G-Pay
                 </span>
                 <span
-                  className={`text-[9px] uppercase tracking-widest font-bold px-2 py-1 rounded-md border ${selectedMethod === "card" ? "border-white/30 text-white" : "border-outline-variant/50 text-on-surface-variant"}`}
+                  className={`text-xs font-semibold px-2 py-1 rounded-md border ${selectedMethod === "card" ? "border-white/30 text-white" : "border-outline-variant/50 text-on-surface-variant"}`}
                 >
                   Apple
                 </span>
@@ -126,17 +126,17 @@ export function PaymentSelectorClient({
                 </p>
                 <div className="flex flex-wrap gap-2 mt-auto">
                   <span
-                    className={`text-[9px] uppercase tracking-widest font-bold px-2 py-1 rounded-md border ${selectedMethod === "local" ? "border-white/30 text-white" : "border-outline-variant/50 text-on-surface-variant"}`}
+                    className={`text-xs font-semibold px-2 py-1 rounded-md border ${selectedMethod === "local" ? "border-white/30 text-white" : "border-outline-variant/50 text-on-surface-variant"}`}
                   >
                     KHQR
                   </span>
                   <span
-                    className={`text-[9px] uppercase tracking-widest font-bold px-2 py-1 rounded-md border ${selectedMethod === "local" ? "border-white/30 text-white" : "border-outline-variant/50 text-on-surface-variant"}`}
+                    className={`text-xs font-semibold px-2 py-1 rounded-md border ${selectedMethod === "local" ? "border-white/30 text-white" : "border-outline-variant/50 text-on-surface-variant"}`}
                   >
                     ABA
                   </span>
                   <span
-                    className={`text-[9px] uppercase tracking-widest font-bold px-2 py-1 rounded-md border ${selectedMethod === "local" ? "border-white/30 text-white" : "border-outline-variant/50 text-on-surface-variant"}`}
+                    className={`text-xs font-semibold px-2 py-1 rounded-md border ${selectedMethod === "local" ? "border-white/30 text-white" : "border-outline-variant/50 text-on-surface-variant"}`}
                   >
                     Bakong
                   </span>
@@ -166,7 +166,7 @@ export function PaymentSelectorClient({
                   onClick={handleProceedStripe}
                   variant="default"
                   size="lg"
-                  className="rounded-md bg-primary text-white hover:bg-primary/90 h-auto min-h-12 whitespace-normal py-3 kicker-label px-8 flex items-center gap-2 transition-colors duration-150 mx-auto"
+                  className="h-auto min-h-14 whitespace-normal py-3 mx-auto"
                 >
                   Continue to Card Payment
                   <span aria-hidden="true" className="material-symbols-outlined text-base">
@@ -195,7 +195,7 @@ export function PaymentSelectorClient({
                   onClick={handleProceedLocal}
                   variant="default"
                   size="lg"
-                  className="rounded-md bg-primary text-white hover:bg-primary/90 h-auto min-h-12 whitespace-normal py-3 kicker-label px-8 flex items-center gap-2 transition-colors duration-150 mx-auto"
+                  className="h-auto min-h-14 whitespace-normal py-3 mx-auto"
                 >
                   Continue to Local Payment
                   <span aria-hidden="true" className="material-symbols-outlined text-base">

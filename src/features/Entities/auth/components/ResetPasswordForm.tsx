@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { updatePassword } from "@/server/actions/auth.actions";
 import { Button } from "@/shared/components/ui/Button";
+import { FormField } from "@/shared/components/ui/FormField";
 import { FormInput } from "@/shared/components/ui/FormInput";
 
 export function ResetPasswordForm() {
@@ -32,34 +33,30 @@ export function ResetPasswordForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <label className="block text-sm font-bold">
-        New password
+      <FormField label="New password" htmlFor="password">
         <FormInput
-          className="mt-2 bg-surface font-normal placeholder:text-on-surface-variant focus-visible:ring-2 focus-visible:ring-primary"
           name="password"
           type="password"
           autoComplete="new-password"
           minLength={8}
           required
         />
-      </label>
-      <label className="block text-sm font-bold">
-        Repeat new password
+      </FormField>
+      <FormField label="Repeat new password" htmlFor="confirmPassword">
         <FormInput
-          className="mt-2 bg-surface font-normal placeholder:text-on-surface-variant focus-visible:ring-2 focus-visible:ring-primary"
           name="confirmPassword"
           type="password"
           autoComplete="new-password"
           minLength={8}
           required
         />
-      </label>
+      </FormField>
       {error && (
         <p role="alert" className="text-sm text-error">
           {error}
         </p>
       )}
-      <Button type="submit" className="w-full" disabled={isPending}>
+      <Button type="submit" size="lg" className="w-full" disabled={isPending}>
         {isPending ? "Saving..." : "Change password"}
       </Button>
     </form>

@@ -1,6 +1,7 @@
 "use client";
 
 import { CalmHeading } from "@/shared/components/editorial";
+import { FormField, FORM_CARD_CLASSES } from "@/shared/components/ui/FormField";
 import { FormInput } from "@/shared/components/ui/FormInput";
 import { FormSelect } from "@/shared/components/ui/FormSelect";
 import { FormTextarea } from "@/shared/components/ui/FormTextarea";
@@ -92,81 +93,52 @@ export default function ApplyPage() {
           <form
             onChange={() => setIsDirty(true)}
             onSubmit={handleSubmit}
-            className="rounded-md border border-outline-variant/40 bg-surface p-6 shadow-[0_18px_40px_-24px_rgb(17_20_19/0.25)] sm:p-8"
+            className={FORM_CARD_CLASSES}
           >
             <Honeypot />
-            <h2 className="text-2xl font-bold text-primary mb-6">Application Form</h2>
+            <h2 className="text-2xl font-bold text-primary mb-6">Application form</h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-              <div>
-                <label htmlFor="firstName" className="block text-sm font-bold mb-2">
-                  First Name
-                </label>
+            <div className="mb-5 grid grid-cols-1 gap-5 md:grid-cols-2">
+              <FormField label="First name" htmlFor="firstName">
                 <FormInput
-                  id="firstName"
                   name="firstName"
+                  type="text"
+                  autoComplete="given-name"
                   required
                   aria-required="true"
-                  type="text"
-                  className="bg-surface font-normal placeholder:text-on-surface-variant focus-visible:ring-2 focus-visible:ring-primary"
-                  placeholder="John"
                 />
-              </div>
-              <div>
-                <label htmlFor="lastName" className="block text-sm font-bold mb-2">
-                  Last Name
-                </label>
+              </FormField>
+              <FormField label="Last name" htmlFor="lastName">
                 <FormInput
-                  id="lastName"
                   name="lastName"
-                  required
-                  aria-required="true"
                   type="text"
-                  className="bg-surface font-normal placeholder:text-on-surface-variant focus-visible:ring-2 focus-visible:ring-primary"
-                  placeholder="Doe"
+                  autoComplete="family-name"
+                  required
+                  aria-required="true"
                 />
-              </div>
-              <div>
-                <label htmlFor="email" className="block text-sm font-bold mb-2">
-                  Email Address
-                </label>
+              </FormField>
+              <FormField label="Email address" htmlFor="email">
                 <FormInput
-                  id="email"
                   name="email"
-                  required
-                  aria-required="true"
                   type="email"
-                  className="bg-surface font-normal placeholder:text-on-surface-variant focus-visible:ring-2 focus-visible:ring-primary"
-                  placeholder="john.doe@example.com"
-                />
-              </div>
-              <div>
-                <label htmlFor="phone" className="block text-sm font-bold mb-2">
-                  Phone Number
-                </label>
-                <FormInput
-                  id="phone"
-                  name="phone"
+                  autoComplete="email"
                   required
                   aria-required="true"
-                  type="tel"
-                  className="bg-surface font-normal placeholder:text-on-surface-variant focus-visible:ring-2 focus-visible:ring-primary"
-                  placeholder="+855 12 345 678"
                 />
-              </div>
+              </FormField>
+              <FormField label="Phone number" htmlFor="phone">
+                <FormInput
+                  name="phone"
+                  type="tel"
+                  autoComplete="tel"
+                  required
+                  aria-required="true"
+                />
+              </FormField>
             </div>
 
-            <div className="mb-6">
-              <label htmlFor="educationLevel" className="block text-sm font-bold mb-2">
-                Current Education Level
-              </label>
-              <FormSelect
-                id="educationLevel"
-                name="educationLevel"
-                required
-                aria-required="true"
-                className="h-14 appearance-auto focus:ring-primary bg-surface font-normal placeholder:text-on-surface-variant focus-visible:ring-2 focus-visible:ring-primary"
-              >
+            <FormField label="Current education level" htmlFor="educationLevel" className="mb-5">
+              <FormSelect name="educationLevel" required aria-required="true">
                 <option value="">Select your level...</option>
                 <option value="High School">High School</option>
                 <option value="Undergraduate">Undergraduate (University)</option>
@@ -174,39 +146,27 @@ export default function ApplyPage() {
                 <option value="Vocational">Vocational Training</option>
                 <option value="Other">Other</option>
               </FormSelect>
-            </div>
+            </FormField>
 
-            <div className="mb-8">
-              <label htmlFor="essay" className="block text-sm font-bold mb-2">
-                Why do you want to join YAD Cambodia?
-              </label>
-              <p className="text-xs text-on-surface-variant mb-3">
-                Please tell us about your goals, background, and how you hope to contribute to our
-                community. (Min. 100 words)
-              </p>
-              <FormTextarea
-                id="essay"
-                name="essay"
-                required
-                aria-required="true"
-                rows={6}
-                minLength={100}
-                className="bg-surface font-normal placeholder:text-on-surface-variant focus-visible:ring-2 focus-visible:ring-primary"
-                placeholder="I want to join YAD because..."
-              />
-            </div>
+            <FormField
+              label="Why do you want to join YAD Cambodia?"
+              htmlFor="essay"
+              description="Please tell us about your goals, background, and how you hope to contribute to our community. (Min. 100 words)"
+              className="mb-8"
+            >
+              <FormTextarea name="essay" required aria-required="true" rows={6} minLength={100} />
+            </FormField>
 
-            <div className="flex justify-end">
-              <Button
-                type="submit"
-                size="lg"
-                disabled={isSubmitting}
-                aria-busy={isSubmitting}
-                aria-disabled={isSubmitting}
-              >
-                {isSubmitting ? "Submitting..." : "Submit Application"}
-              </Button>
-            </div>
+            <Button
+              type="submit"
+              size="lg"
+              className="w-full"
+              disabled={isSubmitting}
+              aria-busy={isSubmitting}
+              aria-disabled={isSubmitting}
+            >
+              {isSubmitting ? "Submitting..." : "Submit application"}
+            </Button>
           </form>
         </div>
       </section>

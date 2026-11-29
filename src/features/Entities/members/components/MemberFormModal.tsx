@@ -2,7 +2,7 @@
 
 import { createMember, updateMember } from "@/server/actions/member.actions";
 import { memberDataSchema } from "@/server/validators/member.schema";
-import { FormField, FormSection } from "@/shared/components/admin/forms/FormField";
+import { FormField, FormSection } from "@/shared/components/ui/FormField";
 import { StaffFormDialog } from "@/shared/components/admin/forms/StaffFormDialog";
 import { useStaffForm } from "@/shared/components/admin/forms/useStaffForm";
 import { PhotoListField } from "@/shared/components/admin/forms/MediaFields";

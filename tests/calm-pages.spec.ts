@@ -47,9 +47,9 @@ test("account validation stays on the form without submitting invalid credential
   page,
 }) => {
   await page.goto("/auth/login");
-  await page.getByRole("button", { name: /Sign In/ }).click();
-  await expect(page.getByLabel("Email Address", { exact: true })).toBeFocused();
-  await expect(page.getByLabel("Email Address", { exact: true })).toHaveAttribute(
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByLabel("Email address", { exact: true })).toBeFocused();
+  await expect(page.getByLabel("Email address", { exact: true })).toHaveAttribute(
     "aria-invalid",
     "true",
   );

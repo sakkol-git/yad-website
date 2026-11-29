@@ -179,7 +179,7 @@ export default async function PaymentSuccessPage({ searchParams }: SuccessPagePr
           <Button
             variant="outline"
             size="lg"
-            className="rounded-md border-primary text-primary hover:bg-primary hover:text-white kicker-label h-12 transition-colors px-8"
+            className="h-auto min-h-12 whitespace-normal py-3"
             asChild
           >
             <Link href="/">Back to Homepage</Link>
@@ -188,7 +188,7 @@ export default async function PaymentSuccessPage({ searchParams }: SuccessPagePr
             <Button
               variant="default"
               size="lg"
-              className="rounded-md bg-primary text-white hover:bg-primary/90 h-auto min-h-12 whitespace-normal py-3 kicker-label transition-colors duration-150 px-8"
+              className="h-auto min-h-12 whitespace-normal py-3"
               asChild
             >
               <Link href="/portal/bookings">Go to Bookings Dashboard</Link>

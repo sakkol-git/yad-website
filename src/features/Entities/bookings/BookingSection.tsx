@@ -5,11 +5,12 @@ import { submitBookingInquiryAction } from "@/server/actions/booking.actions";
 import { MAX_GUESTS } from "@/server/validators/booking.schema";
 import { Button } from "@/shared/components/ui/Button";
 import { FormInput } from "@/shared/components/ui/FormInput";
-import { FormLabel } from "@/shared/components/ui/FormLabel";
+import { FormField, FORM_CARD_CLASSES } from "@/shared/components/ui/FormField";
 import { FormSelect } from "@/shared/components/ui/FormSelect";
 import { FormTextarea } from "@/shared/components/ui/FormTextarea";
 import { Kicker, Statement } from "@/shared/components/editorial";
 import { Honeypot } from "@/shared/components/ui/Honeypot";
+import { cn } from "@/shared/lib/utils";
 
 export function BookingSection() {
   const [isPending, startTransition] = useTransition();
@@ -62,11 +63,10 @@ export function BookingSection() {
       ) : (
         <form
           onSubmit={handleSubmit}
-          className="grid grid-cols-1 gap-6 rounded-control border border-outline-variant/30 bg-surface p-6 shadow-[0_18px_40px_-20px_rgb(17_20_19/0.25)] sm:grid-cols-2 sm:p-8"
+          className={cn(FORM_CARD_CLASSES, "grid grid-cols-1 gap-5 sm:grid-cols-2")}
         >
           <Honeypot />
-          <label>
-            <FormLabel>Check-in date</FormLabel>
+          <FormField label="Check-in date" htmlFor="booking-check_in">
             <FormInput
               name="check_in"
               type="date"
@@ -74,29 +74,23 @@ export function BookingSection() {
               value={checkIn}
               onChange={(e) => setCheckIn(e.target.value)}
             />
-          </label>
-          <label>
-            <FormLabel>Check-out date</FormLabel>
+          </FormField>
+          <FormField label="Check-out date" htmlFor="booking-check_out">
             <FormInput name="check_out" type="date" required min={checkIn || undefined} />
-          </label>
-          <label>
-            <FormLabel>First name</FormLabel>
+          </FormField>
+          <FormField label="First name" htmlFor="booking-firstName">
             <FormInput name="firstName" autoComplete="given-name" required maxLength={100} />
-          </label>
-          <label>
-            <FormLabel>Last name</FormLabel>
+          </FormField>
+          <FormField label="Last name" htmlFor="booking-lastName">
             <FormInput name="lastName" autoComplete="family-name" required maxLength={90} />
-          </label>
-          <label>
-            <FormLabel>Email address</FormLabel>
+          </FormField>
+          <FormField label="Email address" htmlFor="booking-email">
             <FormInput name="email" type="email" autoComplete="email" required />
-          </label>
-          <label>
-            <FormLabel>Phone</FormLabel>
+          </FormField>
+          <FormField label="Phone" htmlFor="booking-phone">
             <FormInput name="phone" type="tel" autoComplete="tel" required minLength={5} />
-          </label>
-          <label className="sm:col-span-2">
-            <FormLabel>Guests</FormLabel>
+          </FormField>
+          <FormField label="Guests" htmlFor="booking-guests_count" className="sm:col-span-2">
             <FormSelect name="guests_count" defaultValue="1">
               {Array.from({ length: MAX_GUESTS }, (_, i) => i + 1).map((n) => (
                 <option key={n} value={n}>
@@ -104,18 +98,22 @@ export function BookingSection() {
                 </option>
               ))}
             </FormSelect>
-          </label>
-          <label className="sm:col-span-2">
-            <FormLabel>Dietary needs or other requests</FormLabel>
+          </FormField>
+          <FormField
+            label="Dietary needs or other requests"
+            htmlFor="booking-special_request"
+            optional
+            className="sm:col-span-2"
+          >
             <FormTextarea name="special_request" rows={3} maxLength={2000} />
-          </label>
+          </FormField>
           {error && (
             <p role="alert" className="text-error sm:col-span-2">
               {error}
             </p>
           )}
           <div className="sm:col-span-2">
-            <Button type="submit" size="lg" disabled={isPending}>
+            <Button type="submit" size="lg" className="mt-2 w-full" disabled={isPending}>
               {isPending ? "Sending..." : "Send request"}
             </Button>
           </div>

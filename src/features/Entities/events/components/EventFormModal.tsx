@@ -2,7 +2,7 @@
 
 import { createEvent, updateEvent } from "@/server/actions/event.actions";
 import { eventDataSchema } from "@/server/validators/event.schema";
-import { FormField } from "@/shared/components/admin/forms/FormField";
+import { FormField } from "@/shared/components/ui/FormField";
 import { StaffFormDialog } from "@/shared/components/admin/forms/StaffFormDialog";
 import { useStaffForm } from "@/shared/components/admin/forms/useStaffForm";
 import { ImageUploadField } from "@/shared/components/admin/forms/MediaFields";

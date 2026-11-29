@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { requestPasswordReset } from "@/server/actions/auth.actions";
 import { Button } from "@/shared/components/ui/Button";
+import { FormField } from "@/shared/components/ui/FormField";
 import { FormInput } from "@/shared/components/ui/FormInput";
 
 export function ForgotPasswordForm() {
@@ -30,22 +31,15 @@ export function ForgotPasswordForm() {
         </p>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
-          <label className="block text-sm font-bold">
-            Email address
-            <FormInput
-              className="mt-2 bg-surface font-normal placeholder:text-on-surface-variant focus-visible:ring-2 focus-visible:ring-primary"
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-            />
-          </label>
+          <FormField label="Email address" htmlFor="email">
+            <FormInput name="email" type="email" autoComplete="email" required />
+          </FormField>
           {error && (
             <p role="alert" className="text-sm text-error">
               {error}
             </p>
           )}
-          <Button type="submit" className="w-full" disabled={isPending}>
+          <Button type="submit" size="lg" className="w-full" disabled={isPending}>
             {isPending ? "Sending..." : "Send reset link"}
           </Button>
         </form>
