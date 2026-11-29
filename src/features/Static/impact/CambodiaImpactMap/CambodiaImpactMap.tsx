@@ -21,7 +21,6 @@ export function CambodiaImpactMap() {
       <Kicker>Where we work</Kicker>
       <Statement id="province-impact-title">Impact by province</Statement>
       <p className="mt-3 max-w-2xl text-on-surface-variant">
-        {isSample ? "Sample data. Highlighted locations and figures illustrate the design. " : ""}
         Choose a highlighted area or select a province below to explore its activities.
       </p>
       <div className="relative mt-10 grid overflow-hidden rounded-md border border-outline-variant/40 bg-surface shadow-lg lg:grid-cols-[3fr_2fr]">
@@ -71,13 +70,14 @@ export function CambodiaImpactMap() {
               <strong className="text-5xl tabular-nums">
                 {province.children.toLocaleString("en-US")}
               </strong>{" "}
-              children reached{isSample ? " (sample)" : ""}
+              children reached
             </p>
             <p className="mt-5 font-semibold">{province.activity}</p>
             <p className="mt-1 leading-relaxed">{province.detail}</p>
           </div>
           <p className="mt-6 text-sm">
-            {period} · {source}
+            {period}
+            {!isSample && source ? ` · ${source}` : ""}
           </p>
         </div>
       </div>

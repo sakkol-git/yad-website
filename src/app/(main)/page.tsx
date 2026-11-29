@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { OrganizationSchema } from "@/shared/components/seo/OrganizationSchema";
 import { WebSiteSchema } from "@/shared/components/seo/WebSiteSchema";
 import { HomeHero } from "@/features/Static/homepage/HomeHero";
+import { CambodiaImpactMap } from "@/features/Static/impact/CambodiaImpactMap/CambodiaImpactMap";
 import { ImpactPreview } from "@/features/Static/impact/ImpactPreview";
 import { ProgramCards } from "@/features/Static/homepage/ProgramCards";
 import { HomeCTA } from "@/features/Static/homepage/HomeCTA";
@@ -82,6 +83,9 @@ export default function Home() {
       <VisionSection />
       <ProgramCards />
       <MeasurableImpactSection />
+      <div className="mx-auto max-w-container-max px-margin-mobile md:px-margin-desktop">
+        <CambodiaImpactMap />
+      </div>
       <ImpactPreview />
       <CommunityCards />
       <HomeCTA />

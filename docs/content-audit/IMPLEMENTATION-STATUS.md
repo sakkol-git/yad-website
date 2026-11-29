@@ -56,3 +56,14 @@ The original audit appendices are inventories, not proof that live records have 
 ## Verification
 
 Run type generation, typecheck, lint, unit tests, production build and public Playwright tests. Browser tests use an unavailable-provider fixture and cannot establish live database correctness. The impact browser assertion now checks the brochure attribution instead of an illustrative location table.
+
+## Owner-requested impact presentation update
+
+The owner requested removal of public sample/mock remarks while retaining the current figures,
+dates, province breakdown and stories, and adding the shared Cambodia map to the homepage.
+Preview labels and editorial replacement instructions are no longer shown in the shared impact
+components (including community cards reused on News). This is a presentation decision, not data
+verification. `src/shared/constants/impact-updates.ts` retains `isSample` and source notes.
+
+- [ ] Owner to replace provisional impact metrics, province figures, reporting periods and stories
+  with real data and approved sources; update image/date details and clear `isSample` only after verification.

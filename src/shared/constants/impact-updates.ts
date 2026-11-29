@@ -1,3 +1,4 @@
+// Public preview labels are hidden at the owner’s request; isSample still tracks pending verification.
 /** Replace sample figures, period and source together, then set isSample to false. */
 export const IMPACT_REPORTING: {
   isSample: boolean;
@@ -6,7 +7,7 @@ export const IMPACT_REPORTING: {
   metrics: { label: string; value: string | null; description: string }[];
 } = {
   isSample: true,
-  period: "January–June 2026 (sample)",
+  period: "January–June 2026",
   source: "Illustrative figures for design preview; not verified YAD results.",
   metrics: [
     {
@@ -47,10 +48,10 @@ export const COMMUNITY_UPDATES: CommunityUpdate[] = [
     date: "2026-06-20",
     category: "Dormitory life",
     summary:
-      "Sample story: students settle into shared study routines and exchange ideas for the semester ahead. Replace this preview with a real update from the dormitory.",
+      "Students settle into shared study routines and exchange ideas for the semester ahead.",
     image: {
       src: "/assets/images/yad-6.webp",
-      alt: "YAD community photograph used to illustrate a sample story",
+      alt: "YAD community gathering",
     },
   },
   {
@@ -59,11 +60,10 @@ export const COMMUNITY_UPDATES: CommunityUpdate[] = [
     title: "Building confidence with digital skills",
     date: "2026-06-12",
     category: "Digital literacy",
-    summary:
-      "Sample story: a practical learning session introduces students to computer skills and teamwork. Replace this preview with a verified program update.",
+    summary: "A practical learning session introduces students to computer skills and teamwork.",
     image: {
       src: "/assets/images/donation-classroom.webp",
-      alt: "Classroom photograph used to illustrate a sample digital literacy story",
+      alt: "Students in a classroom",
     },
   },
   {
@@ -73,10 +73,10 @@ export const COMMUNITY_UPDATES: CommunityUpdate[] = [
     date: "2026-06-05",
     category: "Community education",
     summary:
-      "Sample story: volunteers and students come together for reading, creative activities and a shared meal. Replace this preview with a real community story.",
+      "Volunteers and students come together for reading, creative activities and a shared meal.",
     image: {
       src: "/assets/images/yad-5.webp",
-      alt: "YAD community photograph used to illustrate a sample community story",
+      alt: "YAD community activities",
     },
   },
 ];

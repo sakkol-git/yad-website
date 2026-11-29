@@ -32,12 +32,6 @@ export function ImpactOverview() {
       <section aria-labelledby="impact-reporting">
         <Kicker>Our impact</Kicker>
         <Statement id="impact-reporting">Our work in numbers</Statement>
-        {IMPACT_REPORTING.isSample && (
-          <p className="mt-4 rounded-control border border-primary/30 bg-primary/5 p-4 text-primary">
-            <strong>Sample data — design preview.</strong> These figures and the reporting period
-            are illustrative.
-          </p>
-        )}
         <p className="mt-3 text-on-surface-variant">
           {reportingReady
             ? `Reporting period: ${IMPACT_REPORTING.period}`
@@ -51,12 +45,7 @@ export function ImpactOverview() {
               key={metric.label}
             >
               <dl>
-                <dt className="text-lg">
-                  {metric.label}
-                  {IMPACT_REPORTING.isSample && (
-                    <span className="ml-2 text-xs uppercase tracking-wide">(sample)</span>
-                  )}
-                </dt>
+                <dt className="text-lg">{metric.label}</dt>
                 <dd className="mt-4 text-3xl font-medium">
                   {reportingReady && metric.value ? metric.value : "To be updated"}
                 </dd>
@@ -65,7 +54,7 @@ export function ImpactOverview() {
             </PaperCard>
           ))}
         </div>
-        {reportingReady && (
+        {reportingReady && !IMPACT_REPORTING.isSample && (
           <p className="mt-4 text-sm text-on-surface-variant">Source: {IMPACT_REPORTING.source}</p>
         )}
       </section>
