@@ -1,5 +1,3 @@
-export const CATEGORIES = ["All Partners", "NGOs", "Local Organizations", "Corporate Sponsors"];
-
 /** The choices staff get for a partner's type in the admin form. */
 export const PARTNERSHIP_TYPES = [
   "NGO",
@@ -18,15 +16,26 @@ export function isAllowedPartnershipType(value: string | null, current?: string 
   return !value || value === current?.trim() || PARTNERSHIP_TYPES.includes(value);
 }
 
+/** A partner's saved type, spelled as in the list when only the letter case differs. */
+export function partnerType(saved: string | null) {
+  const value = saved?.trim();
+  if (!value) return null;
+  return PARTNERSHIP_TYPES.find((type) => type.toLowerCase() === value.toLowerCase()) ?? value;
+}
+
 /**
- * The filter a partner appears under on the public Partners page. A type from the list decides it;
- * records without one keep their stored category.
+ * The public Partners page filters: one for each type that at least one partner has. Listed types
+ * come in list order, then types typed before the list existed, with "Other" last.
  */
-export function partnerCategory(type: string | null, category: string | null) {
-  if (type === "NGO") return "NGOs";
-  if (type === "Corporate Sponsor") return "Corporate Sponsors";
-  if (type && PARTNERSHIP_TYPES.includes(type)) return "Local Organizations";
-  // "International NGOs" is the stored name from before the filter covered every NGO.
-  if (category === "International NGOs") return "NGOs";
-  return category || "Local Organizations";
+export function partnerFilters(types: (string | null)[]) {
+  const present = new Map<string, string>();
+  for (const type of types) {
+    if (type && !present.has(type.toLowerCase())) present.set(type.toLowerCase(), type);
+  }
+  const rank = (type: string) => {
+    if (type === "Other") return PARTNERSHIP_TYPES.length + 1;
+    const index = PARTNERSHIP_TYPES.indexOf(type);
+    return index === -1 ? PARTNERSHIP_TYPES.length : index;
+  };
+  return [...present.values()].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 }

@@ -1,22 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { CATEGORIES, PARTNERSHIP_TYPES, partnerCategory } from "@/shared/constants/partners";
+import { PARTNERSHIP_TYPES, partnerFilters, partnerType } from "@/shared/constants/partners";
 
 describe("public partner filters", () => {
-  it("puts every listed type under a filter that exists", () => {
-    for (const type of PARTNERSHIP_TYPES) {
-      expect(CATEGORIES).toContain(partnerCategory(type, null));
-    }
+  it("shows the type staff saved", () => {
+    for (const type of PARTNERSHIP_TYPES) expect(partnerType(type)).toBe(type);
+    expect(partnerType(" ngo ")).toBe("NGO");
+    expect(partnerType("Media Partner")).toBe("Media Partner");
   });
 
-  it("follows the partnership type over an older stored category", () => {
-    expect(partnerCategory("NGO", "Local Organizations")).toBe("NGOs");
-    expect(partnerCategory("Corporate Sponsor", null)).toBe("Corporate Sponsors");
-    expect(partnerCategory("University", "Corporate Sponsors")).toBe("Local Organizations");
+  it("gives a partner without a saved type no type", () => {
+    expect(partnerType(null)).toBeNull();
+    expect(partnerType("   ")).toBeNull();
   });
 
-  it("keeps the stored category for records without a listed type", () => {
-    expect(partnerCategory(null, "Corporate Sponsors")).toBe("Corporate Sponsors");
-    expect(partnerCategory("sponsor", "International NGOs")).toBe("NGOs");
-    expect(partnerCategory(null, null)).toBe("Local Organizations");
+  it("offers only the types that partners have, once each", () => {
+    expect(partnerFilters(["University", null, "NGO", "University"])).toEqual([
+      "NGO",
+      "University",
+    ]);
+    expect(partnerFilters(["Media Partner", "media partner"])).toEqual(["Media Partner"]);
+    expect(partnerFilters([null])).toEqual([]);
+  });
+
+  it("orders listed types first, then older typed values, with Other last", () => {
+    expect(partnerFilters(["Other", "Media Partner", "Foundation", "NGO"])).toEqual([
+      "NGO",
+      "Foundation",
+      "Media Partner",
+      "Other",
+    ]);
   });
 });

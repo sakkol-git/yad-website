@@ -7,16 +7,17 @@ import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
 import { StaggerGroup } from "@/shared/components/animations/StaggerGroup";
 import { Mark, PaperCard, Statement } from "@/shared/components/editorial";
 import type { PartnerItem } from "@/features/Entities/partners/types/partner.types";
-import { CATEGORIES } from "@/shared/constants/partners";
+import { partnerFilters } from "@/shared/constants/partners";
 
 interface PartnerGridProps {
   partners: PartnerItem[];
 }
 
 export function PartnerGrid({ partners }: PartnerGridProps) {
-  const [activeCategory, setActiveCategory] = useState("All Partners");
+  const [activeType, setActiveType] = useState<string | null>(null);
+  const types = partnerFilters(partners.map((partner) => partner.type));
   const filteredPartners = partners.filter(
-    (partner) => activeCategory === "All Partners" || partner.category === activeCategory,
+    (partner) => !activeType || partner.type?.toLowerCase() === activeType.toLowerCase(),
   );
 
   return (
@@ -27,28 +28,29 @@ export function PartnerGrid({ partners }: PartnerGridProps) {
             Global Network, <Mark>Local Impact.</Mark>
           </Statement>
           <p className="mt-6 max-w-xl text-base leading-relaxed text-on-surface-variant">
-            Our network spans international NGOs, local grassroots organizations, and corporate
-            partners committed to youth advancement.
+            Meet the organisations that work with YAD to support youth advancement.
           </p>
         </RevealOnScroll>
 
-        <div className="mb-14 flex flex-wrap gap-3">
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              aria-pressed={activeCategory === cat}
-              onClick={() => setActiveCategory(cat)}
-              className={`rounded-md border px-5 py-3 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-background ${
-                activeCategory === cat
-                  ? "border-primary bg-primary text-on-primary shadow-md"
-                  : "border-outline-variant/40 bg-surface text-on-surface-variant hover:border-primary hover:text-primary"
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
+        {types.length > 0 && (
+          <div className="mb-14 flex flex-wrap gap-3">
+            {[null, ...types].map((type) => (
+              <button
+                key={type ?? "all"}
+                type="button"
+                aria-pressed={activeType === type}
+                onClick={() => setActiveType(type)}
+                className={`rounded-md border px-5 py-3 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-background ${
+                  activeType === type
+                    ? "border-primary bg-primary text-on-primary shadow-md"
+                    : "border-outline-variant/40 bg-surface text-on-surface-variant hover:border-primary hover:text-primary"
+                }`}
+              >
+                {type ?? "All Partners"}
+              </button>
+            ))}
+          </div>
+        )}
 
         <StaggerGroup
           y={28}
