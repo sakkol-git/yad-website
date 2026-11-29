@@ -1,4 +1,5 @@
 import { materialIcon } from "@/shared/constants/material-icons";
+import { partnerCategory } from "@/shared/constants/partners";
 import { PartnerHero } from "@/features/Entities/partners/components/PartnerHero";
 import { PartnerGrid } from "@/features/Entities/partners/components/PartnerGrid";
 import { PartnerCTA } from "@/features/Entities/partners/components/PartnerCTA";
@@ -18,7 +19,7 @@ export default async function PartnerPage() {
     id: row.id,
     name: row.name,
     icon: materialIcon(row.icon, "public"),
-    category: row.category || "Local Organizations",
+    category: partnerCategory(row.partnership_type, row.category),
     websiteUrl: row.website_url || "#",
     featured: row.featured || false,
     logoUrl: row.logo_url || null,
