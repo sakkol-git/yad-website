@@ -1,3 +1,4 @@
+import { ImpactOverview } from "@/features/Static/impact/ImpactOverview";
 import { MeasurableImpactSection } from "@/features/Static/homepage/MeasurableImpactSection";
 import type { Metadata } from "next";
 import { BreadcrumbSchema } from "@/shared/components/seo/BreadcrumbSchema";
@@ -26,6 +27,7 @@ export default function ImpactPage() {
       <BreadcrumbSchema items={breadcrumbs} />
       <ImpactHero />
       <MeasurableImpactSection />
+      <ImpactOverview />
     </main>
   );
 }

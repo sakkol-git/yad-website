@@ -25,7 +25,7 @@ export function ImpactHero() {
             {/* Massive, Tension-filled Headline */}
             <TextReveal
               as="h1"
-              text="Measuring what Matters."
+              text="Education. Opportunity. Community."
               className="text-[3.5rem] md:text-[4.5rem] lg:text-[5.5rem] text-primary tracking-tighter leading-[1.0] mb-6"
               delay={0.2}
             />
@@ -33,9 +33,8 @@ export function ImpactHero() {
             {/* Subtext */}
             <RevealOnScroll delay={0.3}>
               <p className="text-base md:text-lg text-on-surface-variant font-light leading-relaxed max-w-sm mb-10">
-                Beyond the numbers, our true impact is measured in trajectories changed. We believe
-                in radical transparency and rigorous evaluation of every dollar spent and every life
-                touched.
+                Explore how housing, education and community service help young people develop their
+                skills and support others.
               </p>
             </RevealOnScroll>
           </div>
@@ -44,7 +43,7 @@ export function ImpactHero() {
           <div className="lg:col-span-7 relative h-[50vh] lg:h-[60vh] max-h-[600px] min-h-[400px] w-full mt-10 lg:mt-0">
             <RevealOnScroll
               delay={0.3}
-              className="w-full h-full relative rounded-2xl overflow-hidden shadow-ambient border border-outline-variant/20"
+              className="w-full h-full relative rounded-control overflow-hidden shadow-ambient border border-outline-variant/20"
             >
               <Image
                 src={heroImg}
