@@ -3,10 +3,9 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { NAV_LINKS } from "@/shared/constants/navigation";
 import { Button } from "@/shared/components/ui/Button";
-import { useAuth } from "@/providers/AuthProvider";
 import { useMagneticHover } from "@/shared/hooks/useMagneticHover";
 import { useScrolled } from "@/shared/hooks/useScrolled";
 import { useFocusTrap } from "@/shared/hooks/useFocusTrap";
@@ -73,10 +72,8 @@ function MobileNavAccordion({ link, pathname }: { link: NavLink; pathname: strin
 
 export default function Navbar() {
   const pathname = usePathname();
-  const router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isNavigating, setIsNavigating] = useState(false);
-  const { user, role, isLoading } = useAuth();
   const {
     ref: ctaRef,
     handleMouseMove: ctaMouseMove,
@@ -99,7 +96,7 @@ export default function Navbar() {
     window.addEventListener("keydown", handleEscape);
     return () => window.removeEventListener("keydown", handleEscape);
   }, [closeMenu, isMenuOpen]);
-  
+
   const isScrolled = useScrolled();
   useLockBodyScroll(isMenuOpen);
   useFocusTrap(drawerRef, isMenuOpen);
@@ -114,7 +111,12 @@ export default function Navbar() {
       sessionStorage.setItem("cta-pulsed", "true");
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       ctaRef.current.animate(
-        [{ scale: "1" }, { scale: "1.05", offset: 0.33 }, { scale: "0.98", offset: 0.7 }, { scale: "1" }],
+        [
+          { scale: "1" },
+          { scale: "1.05", offset: 0.33 },
+          { scale: "0.98", offset: 0.7 },
+          { scale: "1" },
+        ],
         { duration: 600, easing: "ease-out" },
       );
     }, 3000);
@@ -135,14 +137,6 @@ export default function Navbar() {
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
-
-  const handleLogout = async () => {
-    const { createClient } = await import("@/shared/lib/supabase/client");
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    router.push("/");
-    router.refresh();
-  };
 
   return (
     <nav
@@ -232,71 +226,8 @@ export default function Navbar() {
           })}
         </div>
 
-        {/* Desktop Auth & CTA */}
+        {/* Desktop CTA */}
         <div className="hidden xl:flex items-center gap-5">
-          {isLoading ? (
-            <div className="w-24 h-10 bg-surface-variant/50 animate-pulse rounded-md" />
-          ) : user ? (
-            <div className="relative group">
-              <button
-                className={`flex items-center gap-2 px-4 py-2 rounded-md border transition-[background-color,border-color,backdrop-filter] focus:outline-none focus:border-primary text-sm font-semibold border-outline-variant/30 bg-surface hover:bg-surface-container text-on-surface`}
-                aria-haspopup="true"
-              >
-                <span className="material-symbols-outlined text-base" aria-hidden="true">
-                  account_circle
-                </span>
-                <span className="max-w-[100px] truncate">My Account</span>
-                <span
-                  className="material-symbols-outlined text-base text-on-surface-variant group-hover:rotate-180 transition-transform"
-                  aria-hidden="true"
-                >
-                  expand_more
-                </span>
-              </button>
-
-              <div
-                className={`absolute right-0 top-full pt-2 w-64 transition-[background-color,border-color,backdrop-filter] duration-200 z-50 ${isNavigating ? "opacity-0 invisible" : "opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible"}`}
-              >
-                <div className="bg-surface/85 backdrop-blur-2xl border border-outline-variant/50 dark:border-white/20 shadow-xl shadow-black/10 rounded-md flex flex-col overflow-hidden">
-                  <div className="px-4 py-3 bg-surface-container-high/50 border-b border-surface-variant/50">
-                    <p className="text-sm font-semibold text-on-surface truncate">{user.email}</p>
-                    <p className="text-xs text-on-surface-variant capitalize mt-0.5">
-                      {role} Access
-                    </p>
-                  </div>
-                  <div className="py-2">
-                    <Link
-                      href={role === "admin" ? "/admin/dashboard" : "/portal/dashboard"}
-                      onClick={() => {
-                        if (document.activeElement instanceof HTMLElement) {
-                          document.activeElement.blur();
-                        }
-                      }}
-                      className="px-4 py-2.5 text-sm text-on-surface hover:bg-surface-container-high hover:text-primary transition-colors flex items-center gap-3"
-                    >
-                      <span className="material-symbols-outlined text-lg">dashboard</span> Dashboard
-                    </Link>
-                    <button
-                      onClick={(e) => {
-                        if (document.activeElement instanceof HTMLElement) {
-                          document.activeElement.blur();
-                        }
-                        handleLogout();
-                      }}
-                      className="w-full text-left px-4 py-2.5 text-sm text-on-surface hover:bg-error/10 hover:text-error transition-colors flex items-center gap-3"
-                    >
-                      <span className="material-symbols-outlined text-lg">logout</span> Sign Out
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <Button variant="outline" size="sm" asChild>
-              <Link href="/auth/login">Log In</Link>
-            </Button>
-          )}
-
           <Button
             variant="primary"
             size="sm"
@@ -385,52 +316,9 @@ export default function Navbar() {
             })}
           </div>
 
-          {/* Mobile Auth & CTA Footer */}
+          {/* Mobile CTA */}
           <div className="mt-8 pt-6 border-t border-outline-variant/30 flex flex-col gap-4 pb-8">
-            {isLoading ? (
-              <div className="w-full h-12 bg-surface-variant/50 animate-pulse rounded-md" />
-            ) : user ? (
-              <div className="bg-surface border border-outline-variant/30 rounded-md p-4">
-                <p className="text-sm font-semibold text-on-surface mb-3 truncate">
-                  Hi, {user.email}
-                </p>
-                <div className="flex flex-col gap-2">
-                  <Link
-                    href={role === "admin" ? "/admin/dashboard" : "/portal/dashboard"}
-                    className="flex items-center justify-center gap-2 min-h-11 py-2.5 bg-surface border border-surface-variant rounded-md text-base font-semibold text-on-surface hover:bg-surface-container transition-colors"
-                  >
-                    <span className="material-symbols-outlined text-base">dashboard</span> Portal
-                  </Link>
-                  <button
-                    onClick={handleLogout}
-                    className="w-full flex items-center justify-center gap-2 min-h-11 py-2.5 bg-surface border border-surface-variant rounded-md text-base font-semibold text-error hover:bg-error/10 transition-colors"
-                  >
-                    <span className="material-symbols-outlined text-base">logout</span> Sign Out
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 gap-3">
-                <Link
-                  href="/auth/login"
-                  className="py-3 text-center border border-primary text-primary hover:bg-primary hover:text-on-primary rounded-md transition-colors text-base font-semibold"
-                >
-                  Log In
-                </Link>
-                <Link
-                  href="/auth/register"
-                  className="py-3 text-center bg-surface-container text-on-surface hover:bg-surface-variant border border-transparent rounded-md transition-colors text-base font-semibold"
-                >
-                  Register
-                </Link>
-              </div>
-            )}
-
-            <Button
-              variant="primary"
-              asChild
-              className="mt-2 w-full"
-            >
+            <Button variant="primary" asChild className="mt-2 w-full">
               <Link href="/donate">Fund a Future</Link>
             </Button>
           </div>

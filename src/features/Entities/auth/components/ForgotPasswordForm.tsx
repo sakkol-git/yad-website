@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { STAFF_LOGIN_PATH } from "@/lib/staff-access";
 import { useState, useTransition } from "react";
 import { requestPasswordReset } from "@/server/actions/auth.actions";
 import { Button } from "@/shared/components/ui/Button";
@@ -45,7 +46,7 @@ export function ForgotPasswordForm() {
         </form>
       )}
       <Link
-        href="/auth/login"
+        href={STAFF_LOGIN_PATH}
         className="mt-6 inline-block rounded-control text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
       >
         Back to sign in

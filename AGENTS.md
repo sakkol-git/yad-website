@@ -1,6 +1,7 @@
 # YAD Cambodia engineering guide
 
-This repository serves the YAD Cambodia public website, member portal and staff administration. Visitors can apply, volunteer, inquire about homestays and donate. Changes to those journeys can affect private records, payment state and public claims.
+This repository serves the YAD Cambodia public website and staff administration. The member portal
+is retired; its records remain available to staff. Visitors can apply, volunteer, inquire about homestays and donate. Changes to those journeys can affect private records, payment state and public claims.
 
 ## Work in the right checkout
 
@@ -20,12 +21,19 @@ Use Node 22 and npm to match CI. Run `npm ci` in a fresh checkout, then `npm run
 
 | Location | Responsibility |
 | --- | --- |
-| `src/app` | Next.js App Router pages, layouts, error boundaries and API handlers. The route groups `(main)`, `(portal)` and `(admin)` distinguish public, member and staff experiences. |
+| `src/app` | Next.js App Router pages, layouts, error boundaries and API handlers. The route groups `(main)` and `(admin)` provide public and staff experiences; retired `(portal)` routes redirect home. |
 | `src/features` and `src/shared` | Domain UI, shared controls, typography, animation, types and Supabase client factories. Reuse the existing components and design tokens. |
 | `src/server` | Actions, validators, permissions, services, repositories, public data reads and cache tags. Follow comparable callers and use explicit imports. |
 | `src/lib` | Payment, mail, logging, URL and rate-limit integrations. Keep provider details at these boundaries. |
 | `supabase/migrations` and `supabase/tests` | Ordered database changes and checks against an empty test database. |
 | `src/i18n` and `messages` | Locale configuration and English/Khmer dictionaries. Check the affected route’s actual locale support. |
+
+## Staff-only access
+
+The owner retired public account access and the member portal. Staff and administrators sign in at
+`/loing` only (intentional spelling); never add login, registration or account/portal controls to the
+public navbar. Preserve role checks and staff password recovery. Retired `/portal` routes return
+home and public registration stays disabled. See [STAFF_ACCESS.md](docs/STAFF_ACCESS.md).
 
 ## Preserve application contracts
 

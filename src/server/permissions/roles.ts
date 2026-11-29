@@ -3,7 +3,7 @@
  *  - admin: everything.
  *  - manager: content (members, programs, events, partners) and read-only
  *    dashboard, donations and bookings.
- *  - user: the portal only.
+ *  - user: no staff access; the member portal is retired.
  */
 export const STAFF_ROLES = ["admin", "manager"] as const;
 
@@ -12,5 +12,5 @@ export function isStaff(role: string | null | undefined): boolean {
 }
 
 export function homePathFor(role: string | null | undefined): string {
-  return isStaff(role) ? "/admin/dashboard" : "/portal/dashboard";
+  return isStaff(role) ? "/admin/dashboard" : "/";
 }

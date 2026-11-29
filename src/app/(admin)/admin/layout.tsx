@@ -3,6 +3,7 @@ import { Metadata } from "next";
 import { createClient } from "@/shared/lib/supabase/server";
 import { createAdminClient } from "@/shared/lib/supabase/admin";
 import { redirect } from "next/navigation";
+import { STAFF_LOGIN_PATH } from "@/lib/staff-access";
 import { isStaff } from "@/server/permissions/roles";
 import { getAttentionCounts } from "@/server/services/attention.service";
 import { logger } from "@/lib/logger";
@@ -19,7 +20,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect("/auth/login");
+    redirect(STAFF_LOGIN_PATH);
   }
 
   const { data: roleData } = await supabase
@@ -29,8 +30,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     .single();
 
   if (!roleData || !isStaff(roleData.role)) {
-    // Regular users trying to access admin go to portal
-    redirect("/portal/dashboard");
+    redirect(`${STAFF_LOGIN_PATH}?error=staff_only`);
   }
 
   // Badges are a convenience: if counting fails, the sidebar shows none rather than a wrong number.

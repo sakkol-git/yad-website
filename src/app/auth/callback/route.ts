@@ -1,14 +1,19 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/shared/lib/supabase/server";
-import { safeRedirectPath } from "@/lib/safe-redirect";
+import { STAFF_LOGIN_PATH, staffRedirectPath } from "@/lib/staff-access";
+import { getCurrentRole } from "@/server/permissions";
+import { isStaff } from "@/server/permissions/roles";
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = safeRedirectPath(searchParams.get("next"), "/auth/redirect");
+  const next =
+    searchParams.get("next") === "/auth/reset-password"
+      ? "/auth/reset-password"
+      : staffRedirectPath(searchParams.get("next"));
 
   if (!code) {
-    return NextResponse.redirect(`${origin}/auth/login?error=auth_failed`);
+    return NextResponse.redirect(`${origin}${STAFF_LOGIN_PATH}?error=auth_failed`);
   }
 
   try {
@@ -17,12 +22,17 @@ export async function GET(request: Request) {
 
     if (error) {
       console.error("Supabase Auth Error during code exchange:", error);
-      return NextResponse.redirect(`${origin}/auth/login?error=auth_failed`);
+      return NextResponse.redirect(`${origin}${STAFF_LOGIN_PATH}?error=auth_failed`);
     }
 
+    if (!isStaff(await getCurrentRole(supabase))) {
+      const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
+      if (signOutError) throw signOutError;
+      return NextResponse.redirect(`${origin}${STAFF_LOGIN_PATH}?error=staff_only`);
+    }
     return NextResponse.redirect(`${origin}${next}`);
   } catch (err) {
     console.error("Unhandled Server Error in callback route:", err);
-    return NextResponse.redirect(`${origin}/auth/login?error=auth_failed`);
+    return NextResponse.redirect(`${origin}${STAFF_LOGIN_PATH}?error=auth_failed`);
   }
 }

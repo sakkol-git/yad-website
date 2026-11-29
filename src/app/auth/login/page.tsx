@@ -1,16 +1,16 @@
-import { LoginForm } from "@/features/Entities/auth/components/LoginForm";
-import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { STAFF_LOGIN_PATH, staffRedirectPath } from "@/lib/staff-access";
 
-export default function LoginPage() {
-  return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-background flex items-center justify-center">
-          Just a moment...
-        </div>
-      }
-    >
-      <LoginForm />
-    </Suspense>
+/** Old bookmarks resolve to the single staff sign-in page. */
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ redirectedFrom?: string }>;
+}) {
+  const { redirectedFrom } = await searchParams;
+  redirect(
+    redirectedFrom
+      ? `${STAFF_LOGIN_PATH}?redirectedFrom=${encodeURIComponent(staffRedirectPath(redirectedFrom))}`
+      : STAFF_LOGIN_PATH,
   );
 }

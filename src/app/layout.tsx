@@ -3,7 +3,6 @@ import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Playfair_Display, Kantumruy_Pro } from "next/font/google";
 import { headers } from "next/headers";
 import { getLocale } from "next-intl/server";
-import { AuthProvider } from "@/providers/AuthProvider";
 import { Toaster } from "sonner";
 import { OfflineBanner } from "@/shared/components/ui/OfflineBanner";
 import { ExitIntentToast } from "@/shared/components/ui/ExitIntentToast";
@@ -176,12 +175,10 @@ export default async function RootLayout({
         suppressHydrationWarning
       >
         <SkipToContent />
-        <AuthProvider>
-          {children}
-          <OfflineBanner />
-          <ExitIntentToast />
-          <Toaster position="top-center" />
-        </AuthProvider>
+        {children}
+        <OfflineBanner />
+        <ExitIntentToast />
+        <Toaster position="top-center" />
       </body>
     </html>
   );

@@ -44,7 +44,7 @@ test("impact figures identify their brochure source", async ({ page }) => {
   await expect(page.getByRole("table", { name: "YAD Cambodia impact locations" })).toHaveCount(0);
 });
 
-for (const route of ["/auth/login", "/auth/register", "/payment/success"]) {
+for (const route of ["/loing", "/payment/success"]) {
   test(`${route} has a keyboard skip destination`, async ({ page }) => {
     await page.goto(route);
     await page.keyboard.press("Tab");
@@ -54,11 +54,9 @@ for (const route of ["/auth/login", "/auth/register", "/payment/success"]) {
   });
 }
 
-test("signed-out portal visitors reach login with their entry route", async ({ page }) => {
+test("retired portal visitors return to the public website", async ({ page }) => {
   await page.goto("/portal/bookings");
-  await expect(page).toHaveURL(/\/auth\/login\?/);
-  expect(new URL(page.url()).searchParams.get("redirectedFrom")).toBe("/portal/bookings");
-  await expect(page.getByRole("textbox", { name: /email/i })).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
 });
 
 test("about stays within the viewport across responsive layout changes", async ({ page }) => {

@@ -1,3 +1,5 @@
+import { getCurrentRole } from "@/server/permissions";
+import { isStaff } from "@/server/permissions/roles";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthCard } from "@/features/Entities/auth/components/AuthCard";
@@ -12,9 +14,11 @@ export default async function ResetPasswordPage() {
     data: { user },
   } = await supabase.auth.getUser();
 
+  const canReset = user && isStaff(await getCurrentRole(supabase));
+
   return (
     <AuthCard title="Choose a new password">
-      {user ? (
+      {canReset ? (
         <ResetPasswordForm />
       ) : (
         <p>

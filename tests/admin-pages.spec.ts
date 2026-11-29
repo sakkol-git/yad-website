@@ -27,11 +27,11 @@ const PAGES: [route: string, title: string][] = [
 ];
 
 async function signIn(page: Page) {
-  await page.goto("/auth/login");
+  await page.goto("/loing");
   await page.locator('input[type="email"]').fill(email!);
   await page.locator('input[type="password"]').fill(password!);
   await page.locator('button[type="submit"]').click();
-  await page.waitForURL(/\/(admin|portal)\//);
+  await page.waitForURL(/\/admin\//);
 }
 
 test.describe("staff portal standard", () => {

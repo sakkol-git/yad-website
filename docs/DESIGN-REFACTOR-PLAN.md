@@ -468,3 +468,11 @@ production dependency advisories (moderate Sentry build-plugin advisories pre-ex
 - Public forms use `FormField` with `FormInput`, `FormSelect` or `FormTextarea`, on
   `FORM_CARD_CLASSES`, with a full-width `size="lg"` submit button.
 - Fields are required unless marked "(optional)". Do not add asterisks.
+
+
+## Subsequent owner decision: retire member access
+
+The owner superseded the member-portal portion of this design plan: public login/account controls
+and the member portal are removed. Staff access is through `/loing` only. The portal's previous
+visual work is historical; do not restore its public entry points. See [STAFF_ACCESS.md](STAFF_ACCESS.md)
+for routing, authorization and recovery behavior. Existing records are retained for staff.

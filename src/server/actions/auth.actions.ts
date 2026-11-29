@@ -5,15 +5,14 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/shared/lib/supabase/server";
 import { authService } from "../services/auth.service";
-import { safeRedirectPath } from "@/lib/safe-redirect";
 import { getClientIp, rateLimitByIP } from "@/lib/rateLimit";
 import { getSiteUrl } from "@/lib/site-url";
 import { logger } from "@/lib/logger";
-import { homePathFor } from "../permissions/roles";
+import { PermissionsError, getCurrentRole } from "../permissions";
+import { homePathFor, isStaff } from "../permissions/roles";
 import {
   forgotPasswordSchema,
   loginSchema,
-  registerSchema,
   resetPasswordSchema,
   type LoginInput,
   type RegisterInput,
@@ -38,31 +37,23 @@ export async function login(input: LoginInput) {
     return { success: true, targetUrl: homePathFor(role) };
   } catch (error) {
     logger.info("Login failed", { reason: error instanceof Error ? error.message : "unknown" });
-    return { success: false, error: "Invalid email or password. Please try again." };
+    return {
+      success: false,
+      error:
+        error instanceof PermissionsError
+          ? error.message
+          : "Invalid email or password. Please try again.",
+    };
   }
 }
 
-export async function register(input: RegisterInput) {
-  const parsed = registerSchema.safeParse(input);
-  if (!parsed.success) return { success: false, error: parsed.error.issues[0].message };
-  if (!(await allow("register", 5, "1h"))) return { success: false, error: TOO_MANY };
-
-  const supabase = await createClient();
-  const { email, password, first_name, last_name } = parsed.data;
-  try {
-    await authService.register(supabase, email, password, first_name, last_name);
-    revalidatePath("/", "layout");
-    return { success: true, targetUrl: "/portal/dashboard" };
-  } catch (error) {
-    logger.error("Registration failed", error);
-    const taken = error instanceof Error && error.message.includes("already registered");
-    return {
-      success: false,
-      error: taken
-        ? "An account with this email already exists."
-        : "Failed to register. Please try again.",
-    };
-  }
+/** Public account creation is retired; staff accounts are managed by administrators. */
+export async function register(_input: RegisterInput) {
+  return {
+    success: false,
+    error: "Public registration is no longer available.",
+    targetUrl: undefined,
+  };
 }
 
 /** Always reports success, so it can't be used to discover who has an account. */
@@ -92,6 +83,9 @@ export async function updatePassword(password: string, confirmPassword: string) 
   if (!user) {
     return { success: false, error: "This reset link has expired. Request a new one." };
   }
+  if (!isStaff(await getCurrentRole(supabase))) {
+    return { success: false, error: "Staff access is required." };
+  }
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error) {
     logger.error("Password update failed", error);
@@ -113,20 +107,11 @@ export async function logout() {
   redirect("/");
 }
 
-export async function loginWithGoogle(redirectPath?: string) {
-  const supabase = await createClient();
-
-  const targetPath = safeRedirectPath(redirectPath, "/auth/redirect");
-  const redirectTo = `${getSiteUrl()}/auth/callback?next=${encodeURIComponent(targetPath)}`;
-
-  try {
-    const data = await authService.signInWithGoogle(supabase, redirectTo);
-    if (data.url) {
-      return { success: true, targetUrl: data.url };
-    }
-    return { success: false, error: "Failed to generate Google login URL." };
-  } catch (error) {
-    logger.error("Google login failed", error);
-    return { success: false, error: "Failed to initialize Google login. Please try again." };
-  }
+/** Prevent old registration/login clients from starting an account-creating OAuth flow. */
+export async function loginWithGoogle(_redirectPath?: string) {
+  return {
+    success: false,
+    error: "Please use your staff email and password.",
+    targetUrl: undefined,
+  };
 }

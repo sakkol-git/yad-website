@@ -191,7 +191,7 @@ export default async function PaymentSuccessPage({ searchParams }: SuccessPagePr
               className="h-auto min-h-12 whitespace-normal py-3"
               asChild
             >
-              <Link href="/portal/bookings">Go to Bookings Dashboard</Link>
+              <Link href="/contact">Contact YAD about your booking</Link>
             </Button>
           )}
         </div>

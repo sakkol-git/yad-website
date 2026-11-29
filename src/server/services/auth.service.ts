@@ -1,5 +1,7 @@
 import { SupabaseClient } from "@supabase/supabase-js";
 import { Database } from "@/shared/types/supabase";
+import { isStaff } from "../permissions/roles";
+import { PermissionsError } from "../permissions";
 import { AuthRepository } from "../repositories/auth";
 
 export class AuthService {
@@ -19,15 +21,19 @@ export class AuthService {
       throw error;
     }
 
-    let role = "user";
-    if (authData.user) {
+    try {
+      if (!authData.user) throw new PermissionsError("Staff access is required.");
       const roleData = await this.repository.getUserRole(supabase, authData.user.id);
-      if (roleData) {
-        role = roleData.role;
+      if (!isStaff(roleData?.role)) {
+        throw new PermissionsError("Sign-in is available to YAD staff and administrators only.");
       }
+      return { user: authData.user, role: roleData.role };
+    } catch (error) {
+      // Reject the newly created session as well as the UI when staff access cannot be verified.
+      const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
+      if (signOutError) throw signOutError;
+      throw error;
     }
-
-    return { user: authData.user, role };
   }
 
   async register(

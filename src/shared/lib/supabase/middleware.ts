@@ -1,7 +1,14 @@
+import { STAFF_LOGIN_PATH, staffRedirectPath } from "@/lib/staff-access";
+import { isStaff } from "@/server/permissions/roles";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function updateSession(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+  if (pathname === "/portal" || pathname.startsWith("/portal/") || pathname === "/auth/register") {
+    return NextResponse.redirect(new URL("/", request.url));
+  }
+
   let supabaseResponse = NextResponse.next({
     request,
   });
@@ -15,7 +22,7 @@ export async function updateSession(request: NextRequest) {
           return request.cookies.getAll();
         },
         setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value, options }) => {
+          cookiesToSet.forEach(({ name, value }) => {
             request.cookies.set(name, value);
           });
           supabaseResponse = NextResponse.next({
@@ -40,32 +47,31 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // Route protection configurations
-  const isAdminRoute = request.nextUrl.pathname.startsWith("/admin");
-  const isPortalRoute = request.nextUrl.pathname.startsWith("/portal");
-  const isAuthRoute = request.nextUrl.pathname.startsWith("/auth/");
-
-  // Handle protected UI routes
-  if ((isAdminRoute || isPortalRoute) && !user) {
-    const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = "/auth/login";
-    loginUrl.searchParams.set("redirectedFrom", request.nextUrl.pathname);
-    return NextResponse.redirect(loginUrl);
+  function redirectWithCookies(url: URL) {
+    const response = NextResponse.redirect(url);
+    for (const cookie of supabaseResponse.cookies.getAll()) response.cookies.set(cookie);
+    return response;
   }
 
-  // Handle authenticated users visiting auth pages (e.g. /auth/login, /auth/register)
-  // Just redirect them to the generic router, which fetches their role and redirects securely
-  const isAuthPage =
-    isAuthRoute &&
-    !request.nextUrl.pathname.startsWith("/auth/redirect") &&
-    !request.nextUrl.pathname.startsWith("/auth/callback") &&
-    // Reached with the session created by a password recovery link.
-    !request.nextUrl.pathname.startsWith("/auth/reset-password");
+  const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
+  if (isAdminRoute && !user) {
+    const loginUrl = new URL(STAFF_LOGIN_PATH, request.url);
+    loginUrl.searchParams.set("redirectedFrom", pathname + request.nextUrl.search);
+    return redirectWithCookies(loginUrl);
+  }
 
-  if (isAuthPage && user) {
-    const redirectUrl = request.nextUrl.clone();
-    redirectUrl.pathname = "/auth/redirect";
-    return NextResponse.redirect(redirectUrl);
+  // Only verified staff skip the login form. Non-staff sessions must not enter a redirect loop.
+  if (pathname === STAFF_LOGIN_PATH && user) {
+    const { data: roleData } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (isStaff(roleData?.role)) {
+      return redirectWithCookies(
+        new URL(staffRedirectPath(request.nextUrl.searchParams.get("redirectedFrom")), request.url),
+      );
+    }
   }
 
   return supabaseResponse;
