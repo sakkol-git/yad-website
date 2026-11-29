@@ -10,7 +10,6 @@ export const NAV_LINKS: NavLink[] = [
       { href: "/about/governance", label: "Leadership & Governance" },
       { href: "/about/team/resident", label: "Residents" },
       { href: "/about/team/alumni", label: "Alumni" },
-      { href: "/about/financials", label: "Financial Transparency" },
     ],
   },
   {

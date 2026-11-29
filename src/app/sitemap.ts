@@ -10,7 +10,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/about/governance", priority: 0.6, changeFrequency: "monthly" as const },
     { path: "/about/team/resident", priority: 0.5, changeFrequency: "monthly" as const },
     { path: "/about/team/alumni", priority: 0.5, changeFrequency: "monthly" as const },
-    { path: "/about/financials", priority: 0.6, changeFrequency: "monthly" as const },
     { path: "/programs/dltc", priority: 0.7, changeFrequency: "monthly" as const },
     { path: "/programs/community-schools", priority: 0.7, changeFrequency: "monthly" as const },
     { path: "/programs/porridge-for-hope", priority: 0.7, changeFrequency: "monthly" as const },

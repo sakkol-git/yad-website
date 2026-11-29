@@ -40,7 +40,7 @@ test("navigation heading preserves words for assistive technology", async ({ pag
   );
 });
 
-for (const route of ["/about", "/impact", "/about/financials"]) {
+for (const route of ["/about", "/impact", "/report"]) {
   test(`${route} stays inside a phone viewport`, async ({ page }) => {
     await page.goto(route);
     await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();

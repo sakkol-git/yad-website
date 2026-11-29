@@ -205,10 +205,10 @@ export function TheoryOfChange() {
             impact reporting.
           </p>
           <Link
-            href="/about/financials"
+            href="/report"
             className="flex min-h-10 items-center gap-1 text-sm font-semibold text-primary hover:underline"
           >
-            View Full Financials
+            View Transparency Reports
             <span className="material-symbols-outlined text-sm" aria-hidden="true">
               arrow_forward
             </span>

@@ -9,7 +9,7 @@ for (const route of [
   "/auth/forgot-password",
   "/auth/reset-password",
   "/newsletter",
-  "/about/financials",
+  "/report",
   "/privacy",
   "/terms",
   "/payment/success",
