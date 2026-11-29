@@ -8,8 +8,7 @@ import {
   CardDescription,
 } from "@/shared/components/ui/Card";
 import { Button } from "@/shared/components/ui/Button";
-import { TextReveal } from "@/shared/components/animations/TextReveal";
-import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
+import { CalmHeading } from "@/shared/components/editorial";
 
 export const metadata: Metadata = {
   title: "Financial Transparency | YAD Cambodia",
@@ -30,10 +29,10 @@ async function AnnualReportsList() {
         {reports.map((report) => (
           <Card
             key={report.id}
-            className="bg-surface border border-outline-variant/30 hover:border-outline transition-colors shadow-none rounded-none"
+            className="bg-surface border border-outline-variant/30 hover:border-outline transition-colors shadow-sm rounded-md"
           >
             <CardHeader>
-              <CardTitle className="text-primary text-xl font-light">{report.title}</CardTitle>
+              <CardTitle className="text-primary text-xl font-normal">{report.title}</CardTitle>
               <CardDescription className="text-on-surface-variant uppercase tracking-widest text-xs font-bold mt-1">
                 FY {report.year}
               </CardDescription>
@@ -45,7 +44,7 @@ async function AnnualReportsList() {
                     href={report.file_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`Download ${report.title}, FY ${report.year} (PDF)`}
+                    aria-label={`Download PDF: ${report.title}, FY ${report.year}`}
                   >
                     Download PDF
                   </a>
@@ -61,12 +60,15 @@ async function AnnualReportsList() {
   }
 
   return (
-    <div className="bg-surface border border-outline-variant/30 p-10 text-center">
-      <span className="material-symbols-outlined text-4xl text-on-surface-variant mb-4">
+    <div className="rounded-md border border-outline-variant/40 bg-surface p-6 shadow-[0_18px_40px_-24px_rgb(17_20_19/0.25)] sm:p-8 text-center">
+      <span
+        aria-hidden="true"
+        className="material-symbols-outlined text-4xl text-on-surface-variant mb-4"
+      >
         description
       </span>
       <h3 className="font-headline-sm text-on-surface mb-2">Reports Coming Soon</h3>
-      <p className="text-on-surface-variant mb-4 font-light">
+      <p className="text-on-surface-variant mb-4 font-normal">
         We are currently finalizing our audited financial reports for the recent fiscal years.
       </p>
       <p className="text-xs text-on-surface-variant uppercase tracking-widest">
@@ -81,16 +83,13 @@ function ReportsSkeleton() {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
       {[1, 2, 3].map((i) => (
-        <Card
-          key={i}
-          className="bg-surface border border-outline-variant/30 shadow-none rounded-none"
-        >
+        <Card key={i} className="bg-surface border border-outline-variant/30 shadow-sm rounded-md">
           <CardHeader>
-            <div className="h-6 bg-surface-variant/30 rounded-none w-3/4 animate-pulse mb-2"></div>
-            <div className="h-4 bg-surface-variant/30 rounded-none w-1/4 animate-pulse"></div>
+            <div className="h-6 bg-surface-variant/30 rounded-control w-3/4 motion-safe:animate-pulse mb-2"></div>
+            <div className="h-4 bg-surface-variant/30 rounded-control w-1/4 motion-safe:animate-pulse"></div>
           </CardHeader>
           <CardContent>
-            <div className="h-10 bg-surface-variant/30 rounded-none w-full animate-pulse"></div>
+            <div className="h-10 bg-surface-variant/30 rounded-control w-full motion-safe:animate-pulse"></div>
           </CardContent>
         </Card>
       ))}
@@ -102,37 +101,23 @@ export default function FinancialsPage() {
   return (
     <main className="pb-section-gap bg-background">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-container-max">
-        {/* Editorial Page Header */}
-        <div className="pt-36 pb-20 lg:pt-48 lg:pb-28 border-b border-outline-variant/30 mb-16">
-          <RevealOnScroll className="max-w-4xl">
-            <div className="flex items-center gap-4 mb-6">
-              <div className="w-6 h-[1px] bg-primary" />
-              <span className="uppercase tracking-[0.2em] text-xs font-bold text-primary">
-                Transparency
-              </span>
-            </div>
-            <TextReveal
-              as="h1"
-              text="Financial Transparency."
-              className="text-[3.5rem] md:text-[4.5rem] lg:text-[5.5rem] text-on-surface tracking-tighter leading-[1.0] mb-8"
-            />
-            <p className="text-lg md:text-xl text-on-surface-variant font-light leading-relaxed max-w-2xl">
-              We believe in radical transparency. Track how every dollar is invested to empower
-              Cambodian youth.
-            </p>
-          </RevealOnScroll>
-        </div>
+        <CalmHeading
+          className="mx-auto mb-12 max-w-4xl pt-32 lg:pt-40"
+          kicker="Transparency"
+          title="Financial Transparency."
+          intro="We believe in radical transparency. Track how every dollar is invested to empower Cambodian youth."
+        />
 
         {/* Content Section */}
         <div className="max-w-4xl mx-auto">
           {/* Fund Allocation Section — Interactive Donut */}
           {/* Annual Reports Section */}
-          <RevealOnScroll className="mb-24">
+          <section className="mb-24">
             <div className="flex items-center gap-4 mb-8">
-              <span className="kicker-label text-on-surface-variant">Annual Reports</span>
+              <h2 className="text-2xl font-semibold text-primary">Annual Reports</h2>
               <div className="flex-1 h-[1px] bg-outline-variant/30" />
             </div>
-            <p className="text-xl text-on-surface-variant font-light leading-relaxed tracking-tight mb-12">
+            <p className="text-xl text-on-surface-variant font-normal leading-relaxed tracking-tight mb-12">
               Download our comprehensive annual reports to see detailed breakdowns of our
               financials, impact metrics, and stories from the field.
             </p>
@@ -140,7 +125,7 @@ export default function FinancialsPage() {
             <Suspense fallback={<ReportsSkeleton />}>
               <AnnualReportsList />
             </Suspense>
-          </RevealOnScroll>
+          </section>
         </div>
       </div>
     </main>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { BreadcrumbSchema } from "@/shared/components/seo/BreadcrumbSchema";
-import { TextReveal } from "@/shared/components/animations/TextReveal";
+import { CalmHeading } from "@/shared/components/editorial";
 import { ContactForm } from "./ContactForm";
 
 export const metadata: Metadata = {
@@ -26,41 +26,30 @@ export default function ContactPage() {
       <BreadcrumbSchema items={breadcrumbs} />
 
       <div className="max-w-container-max mx-auto">
-        <div className="text-center mb-16 border-b border-outline-variant/30 pb-10">
-          <div className="inline-flex items-center gap-4 mb-4">
-            <div className="w-6 h-[1px] bg-primary" />
-            <span className="kicker-label text-primary">Reach Out</span>
-          </div>
-          <TextReveal
-            as="h1"
-            text="Get in Touch."
-            className="text-[3.5rem] md:text-[4.5rem] text-primary tracking-tighter leading-[1.0] mb-6"
-          />
-          <p className="text-base md:text-lg text-on-surface-variant font-light max-w-2xl mx-auto leading-relaxed">
-            We are always looking for new partners, volunteers, and supporters who share our vision
-            of empowering Cambodian youth. Reach out to us using the form below.
-          </p>
-        </div>
+        <CalmHeading
+          className="mb-12 max-w-3xl"
+          kicker="Reach Out"
+          title="Get in Touch."
+          intro="We are always looking for new partners, volunteers, and supporters who share our vision of empowering Cambodian youth. Reach out to us using the form below."
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-24">
           {/* Contact Information */}
           <div className="flex flex-col gap-8">
-            <div className="bg-surface p-8 border border-outline-variant/30 relative">
-              <div className="absolute top-0 left-0 w-1 h-full bg-primary" />
-              <TextReveal
-                as="h2"
-                text="Our Office"
-                className="text-2xl font-light text-primary tracking-tight mb-8"
-              />
+            <div className="rounded-md border border-outline-variant/40 bg-surface p-6 shadow-[0_18px_40px_-24px_rgb(17_20_19/0.25)] sm:p-8">
+              <h2 className="text-2xl font-normal text-primary tracking-tight mb-8">Our Office</h2>
 
               <div className="flex flex-col gap-8">
                 <div className="flex items-start gap-4">
-                  <span className="material-symbols-outlined text-primary mt-1 text-xl">
+                  <span
+                    aria-hidden="true"
+                    className="material-symbols-outlined text-primary mt-1 text-xl"
+                  >
                     location_on
                   </span>
                   <div>
                     <h3 className="kicker-label text-on-surface mb-2">Headquarters</h3>
-                    <p className="text-sm font-light text-on-surface-variant leading-relaxed">
+                    <p className="text-sm font-normal text-on-surface-variant leading-relaxed">
                       #30, St. 261, Boeng Salang
                       <br />
                       Tuol Kouk, Phnom Penh
@@ -71,12 +60,17 @@ export default function ContactPage() {
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <span className="material-symbols-outlined text-primary mt-1 text-xl">mail</span>
+                  <span
+                    aria-hidden="true"
+                    className="material-symbols-outlined text-primary mt-1 text-xl"
+                  >
+                    mail
+                  </span>
                   <div>
                     <h3 className="kicker-label text-on-surface mb-2">Email</h3>
                     <a
                       href="mailto:jc.acekh@gmail.com"
-                      className="text-sm font-light text-primary hover:underline"
+                      className="text-sm font-normal text-primary hover:underline"
                     >
                       jc.acekh@gmail.com
                     </a>
@@ -84,12 +78,17 @@ export default function ContactPage() {
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <span className="material-symbols-outlined text-primary mt-1 text-xl">phone</span>
+                  <span
+                    aria-hidden="true"
+                    className="material-symbols-outlined text-primary mt-1 text-xl"
+                  >
+                    phone
+                  </span>
                   <div>
                     <h3 className="kicker-label text-on-surface mb-2">Phone</h3>
                     <a
                       href="tel:+85599332289"
-                      className="text-sm font-light text-primary hover:underline"
+                      className="text-sm font-normal text-primary hover:underline"
                     >
                       +855 99 332 289
                     </a>
@@ -99,17 +98,15 @@ export default function ContactPage() {
             </div>
 
             {/* Business Hours */}
-            <div className="bg-surface p-8 border border-outline-variant/30">
-              <TextReveal
-                as="h2"
-                text="Business Hours"
-                className="text-xl font-light text-on-surface tracking-tight mb-6"
-              />
-              <div className="flex justify-between text-sm font-light text-on-surface-variant mb-3 border-b border-outline-variant/30 pb-3">
+            <div className="rounded-md border border-outline-variant/40 bg-surface p-6 shadow-[0_18px_40px_-24px_rgb(17_20_19/0.25)] sm:p-8">
+              <h2 className="text-xl font-normal text-on-surface tracking-tight mb-6">
+                Business Hours
+              </h2>
+              <div className="flex flex-wrap justify-between gap-3 text-sm font-normal text-on-surface-variant mb-3 border-b border-outline-variant/30 pb-3">
                 <span>Monday - Friday</span>
                 <span>8:00 AM - 5:00 PM (ICT)</span>
               </div>
-              <div className="flex justify-between text-sm font-light text-on-surface-variant">
+              <div className="flex flex-wrap justify-between gap-3 text-sm font-normal text-on-surface-variant">
                 <span>Saturday - Sunday</span>
                 <span>Closed</span>
               </div>
@@ -117,12 +114,10 @@ export default function ContactPage() {
           </div>
 
           {/* Contact Form */}
-          <div className="bg-surface p-8 md:p-12 border border-outline-variant/30">
-            <TextReveal
-              as="h2"
-              text="Send a Message"
-              className="text-2xl font-light text-on-surface tracking-tight mb-8"
-            />
+          <div className="rounded-md border border-outline-variant/40 bg-surface p-6 shadow-[0_18px_40px_-24px_rgb(17_20_19/0.25)] sm:p-8">
+            <h2 className="text-2xl font-normal text-on-surface tracking-tight mb-8">
+              Send a Message
+            </h2>
             <ContactForm />
           </div>
         </div>

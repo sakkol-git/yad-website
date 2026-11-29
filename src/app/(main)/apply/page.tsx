@@ -1,5 +1,9 @@
 "use client";
 
+import { CalmHeading } from "@/shared/components/editorial";
+import { FormInput } from "@/shared/components/ui/FormInput";
+import { FormSelect } from "@/shared/components/ui/FormSelect";
+import { FormTextarea } from "@/shared/components/ui/FormTextarea";
 import { Honeypot } from "@/shared/components/ui/Honeypot";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/shared/components/ui/Button";
@@ -49,17 +53,17 @@ export default function ApplyPage() {
 
   if (isSuccess) {
     return (
-      <main>
-        <section className="bg-primary pt-32 pb-16 px-6 text-center">
-          <h1 className="font-display-lg text-display-lg-mobile md:text-display-lg text-on-primary mb-4">
-            Application Submitted
-          </h1>
-          <p className="font-body-lg text-body-lg text-primary-container max-w-2xl mx-auto">
-            Thank you for applying to YAD Cambodia.
-          </p>
-        </section>
+      <main className="bg-background px-4 pb-section-gap pt-32 sm:px-6 lg:pt-40">
+        <CalmHeading
+          className="mx-auto max-w-3xl"
+          kicker="Student Applications"
+          title="Application Submitted"
+          intro="Thank you for applying to YAD Cambodia."
+        />
         <div className="max-w-2xl mx-auto px-6 py-20 text-center">
-          <span className="material-symbols-outlined text-6xl text-primary mb-6">check_circle</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-6xl text-primary mb-6">
+            check_circle
+          </span>
           <h2 className="text-2xl font-bold text-on-surface mb-4">
             We've received your application!
           </h2>
@@ -75,22 +79,20 @@ export default function ApplyPage() {
   }
 
   return (
-    <main>
-      <section className="bg-primary pt-32 pb-16 px-margin-mobile md:px-margin-desktop text-center">
-        <h1 className="font-display-lg text-display-lg-mobile md:text-display-lg text-on-primary mb-4">
-          Student Applications
-        </h1>
-        <p className="font-body-lg text-body-lg text-primary-container max-w-2xl mx-auto">
-          Apply for our dormitory programs, scholarships, and youth development initiatives.
-        </p>
-      </section>
+    <main className="bg-background px-4 pb-section-gap pt-32 sm:px-6 lg:pt-40">
+      <CalmHeading
+        className="mx-auto max-w-3xl"
+        kicker="Join YAD"
+        title="Student Applications"
+        intro="Apply for our dormitory programs, scholarships, and youth development initiatives."
+      />
 
       <section className="py-16 bg-background">
-        <div className="max-w-3xl mx-auto px-margin-mobile md:px-margin-desktop">
+        <div className="max-w-3xl mx-auto">
           <form
             onChange={() => setIsDirty(true)}
             onSubmit={handleSubmit}
-            className="bg-surface border border-surface-variant rounded-md p-8 shadow-sm"
+            className="rounded-md border border-outline-variant/40 bg-surface p-6 shadow-[0_18px_40px_-24px_rgb(17_20_19/0.25)] sm:p-8"
           >
             <Honeypot />
             <h2 className="text-2xl font-bold text-primary mb-6">Application Form</h2>
@@ -100,13 +102,13 @@ export default function ApplyPage() {
                 <label htmlFor="firstName" className="block text-sm font-bold mb-2">
                   First Name
                 </label>
-                <input
+                <FormInput
                   id="firstName"
                   name="firstName"
                   required
                   aria-required="true"
                   type="text"
-                  className="stripe-input focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+                  className="bg-surface font-normal placeholder:text-on-surface-variant focus-visible:ring-2 focus-visible:ring-primary"
                   placeholder="John"
                 />
               </div>
@@ -114,13 +116,13 @@ export default function ApplyPage() {
                 <label htmlFor="lastName" className="block text-sm font-bold mb-2">
                   Last Name
                 </label>
-                <input
+                <FormInput
                   id="lastName"
                   name="lastName"
                   required
                   aria-required="true"
                   type="text"
-                  className="stripe-input focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+                  className="bg-surface font-normal placeholder:text-on-surface-variant focus-visible:ring-2 focus-visible:ring-primary"
                   placeholder="Doe"
                 />
               </div>
@@ -128,13 +130,13 @@ export default function ApplyPage() {
                 <label htmlFor="email" className="block text-sm font-bold mb-2">
                   Email Address
                 </label>
-                <input
+                <FormInput
                   id="email"
                   name="email"
                   required
                   aria-required="true"
                   type="email"
-                  className="stripe-input focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+                  className="bg-surface font-normal placeholder:text-on-surface-variant focus-visible:ring-2 focus-visible:ring-primary"
                   placeholder="john.doe@example.com"
                 />
               </div>
@@ -142,13 +144,13 @@ export default function ApplyPage() {
                 <label htmlFor="phone" className="block text-sm font-bold mb-2">
                   Phone Number
                 </label>
-                <input
+                <FormInput
                   id="phone"
                   name="phone"
                   required
                   aria-required="true"
                   type="tel"
-                  className="stripe-input focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+                  className="bg-surface font-normal placeholder:text-on-surface-variant focus-visible:ring-2 focus-visible:ring-primary"
                   placeholder="+855 12 345 678"
                 />
               </div>
@@ -158,12 +160,12 @@ export default function ApplyPage() {
               <label htmlFor="educationLevel" className="block text-sm font-bold mb-2">
                 Current Education Level
               </label>
-              <select
+              <FormSelect
                 id="educationLevel"
                 name="educationLevel"
                 required
                 aria-required="true"
-                className="stripe-input focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none bg-surface"
+                className="h-14 appearance-auto focus:ring-primary bg-surface font-normal placeholder:text-on-surface-variant focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <option value="">Select your level...</option>
                 <option value="High School">High School</option>
@@ -171,7 +173,7 @@ export default function ApplyPage() {
                 <option value="Postgraduate">Postgraduate</option>
                 <option value="Vocational">Vocational Training</option>
                 <option value="Other">Other</option>
-              </select>
+              </FormSelect>
             </div>
 
             <div className="mb-8">
@@ -182,14 +184,14 @@ export default function ApplyPage() {
                 Please tell us about your goals, background, and how you hope to contribute to our
                 community. (Min. 100 words)
               </p>
-              <textarea
+              <FormTextarea
                 id="essay"
                 name="essay"
                 required
                 aria-required="true"
                 rows={6}
                 minLength={100}
-                className="stripe-input min-h-[150px] resize-y focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none py-3"
+                className="bg-surface font-normal placeholder:text-on-surface-variant focus-visible:ring-2 focus-visible:ring-primary"
                 placeholder="I want to join YAD because..."
               />
             </div>

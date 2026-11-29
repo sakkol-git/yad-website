@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { BreadcrumbSchema } from "@/shared/components/seo/BreadcrumbSchema";
 import { Button } from "@/shared/components/ui/Button";
 import Link from "next/link";
-import { TextReveal } from "@/shared/components/animations/TextReveal";
+import { CalmHeading } from "@/shared/components/editorial";
 
 export const metadata: Metadata = {
   title: "Volunteer With Us | YAD Programs",
@@ -21,25 +21,16 @@ export default function VolunteerPage() {
     <main className="pt-32 pb-section-gap max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">
       <BreadcrumbSchema items={breadcrumbs} />
 
-      <div className="mb-12">
-        <TextReveal
-          as="h1"
-          text="Volunteer With Us"
-          className="font-headline-lg text-headline-lg text-primary mb-4"
-        />
-        <p className="font-body-lg text-body-lg text-on-surface-variant max-w-3xl">
-          Join us for a life-changing experience in Cambodia. Whether you have two weeks or two
-          months, your time volunteering directly supports our youth empowerment programs.
-        </p>
-      </div>
+      <CalmHeading
+        className="mb-12 max-w-3xl"
+        kicker="Get Involved"
+        title="Volunteer With Us"
+        intro="Join us for a life-changing experience in Cambodia. Whether you have two weeks or two months, your time volunteering directly supports our youth empowerment programs."
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 mb-16">
-        <div className="lg:col-span-2">
-          <TextReveal
-            as="h2"
-            text="What You Will Do"
-            className="font-headline-md text-headline-md text-secondary mb-4"
-          />
+        <div className="lg:col-span-2 rounded-md border border-outline-variant/40 bg-surface p-6 shadow-[0_18px_40px_-24px_rgb(17_20_19/0.25)] sm:p-8">
+          <h2 className="font-headline-md text-headline-md text-primary mb-4">What You Will Do</h2>
           <ul className="list-disc pl-5 mb-8 space-y-2 text-on-surface-variant">
             <li>Learn about the YAD programs and visit our community schools</li>
             <li>Work on construction and painting projects to improve facilities</li>
@@ -49,11 +40,9 @@ export default function VolunteerPage() {
             <li>Participate in community exercise classes at the Riverside</li>
           </ul>
 
-          <TextReveal
-            as="h2"
-            text="Cultural Excursions"
-            className="font-headline-md text-headline-md text-secondary mb-4"
-          />
+          <h2 className="font-headline-md text-headline-md text-primary mb-4">
+            Cultural Excursions
+          </h2>
           <p className="font-body-md text-body-md text-on-surface-variant mb-4">
             During your time with us, we plan several excursions to must-see sights around Cambodia.
             In Phnom Penh, participants have the option to visit the breathtaking Royal Palace, the
@@ -68,11 +57,13 @@ export default function VolunteerPage() {
         </div>
 
         <div>
-          <div className="bg-surface border border-surface-container-high rounded-md p-6 shadow-sm">
-            <h3 className="font-headline-sm text-headline-sm text-primary mb-4 flex items-center gap-2">
-              <span className="material-symbols-outlined">night_shelter</span>
+          <div className="rounded-md border border-outline-variant/40 bg-surface p-6 shadow-[0_18px_40px_-24px_rgb(17_20_19/0.25)] sm:p-8">
+            <h2 className="text-xl font-semibold text-primary mb-4 flex items-start gap-2 [&_.material-symbols-outlined]:shrink-0">
+              <span aria-hidden="true" className="material-symbols-outlined">
+                night_shelter
+              </span>
               Accommodation Details
-            </h3>
+            </h2>
             <ul className="list-disc pl-5 mb-6 space-y-2 text-on-surface-variant text-sm">
               <li>Air-conditioning or fan options</li>
               <li>Mattress, pillow, clean sheets provided</li>
@@ -82,9 +73,9 @@ export default function VolunteerPage() {
               <li>Local staff and volunteers to assist you</li>
             </ul>
 
-            <h4 className="font-label-bold text-label-bold text-on-surface mb-2 border-b pb-1">
+            <h3 className="font-label-bold text-label-bold text-on-surface mb-2 border-b pb-1">
               Nightly Cost
-            </h4>
+            </h3>
             <div className="text-sm text-on-surface-variant mb-4 space-y-1">
               <div className="flex justify-between">
                 <span>Single Room:</span> <span>$7–$9</span>
@@ -97,9 +88,9 @@ export default function VolunteerPage() {
               </div>
             </div>
 
-            <h4 className="font-label-bold text-label-bold text-on-surface mb-2 border-b pb-1">
+            <h3 className="font-label-bold text-label-bold text-on-surface mb-2 border-b pb-1">
               Daily Dining
-            </h4>
+            </h3>
             <div className="text-sm text-on-surface-variant mb-6 space-y-1">
               <div className="flex justify-between">
                 <span>Breakfast:</span> <span>$2.00</span>
@@ -115,7 +106,7 @@ export default function VolunteerPage() {
             <Button variant="primary" className="w-full" asChild>
               <Link href="/apply">Apply to Volunteer</Link>
             </Button>
-            <p className="text-xs text-on-surface-variant text-center mt-3 italic">
+            <p className="text-xs text-on-surface-variant text-center mt-3">
               All proceeds go towards funding YAD and helping the youth of Cambodia.
             </p>
           </div>

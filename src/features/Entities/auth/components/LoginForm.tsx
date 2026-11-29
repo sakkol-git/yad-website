@@ -1,5 +1,6 @@
 "use client";
 
+import { AuthCard } from "./AuthCard";
 import { safeRedirectPath } from "@/lib/safe-redirect";
 import Link from "next/link";
 import Image from "next/image";
@@ -38,7 +39,10 @@ function LoginField({
       </label>
       <div className="relative">
         {icon && (
-          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-xl">
+          <span
+            aria-hidden="true"
+            className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-xl"
+          >
             {icon}
           </span>
         )}
@@ -47,13 +51,13 @@ function LoginField({
           type={type}
           placeholder={placeholder}
           aria-required="true"
-          aria-describedby={`login-${id}-error`}
+          aria-describedby={error ? `login-${id}-error` : undefined}
           aria-invalid={!!error}
-          className={`w-full ${icon ? "pl-10" : "px-4"} pr-4 h-12 bg-transparent rounded-md border ${
+          className={`w-full ${icon ? "pl-10" : "px-4"} pr-4 h-12 bg-surface rounded-control border ${
             error
               ? "border-error focus:ring-error focus:border-error"
               : "border-outline-variant/50 focus:border-primary focus:ring-primary"
-          } focus:ring-1 text-on-surface text-sm font-light transition-colors duration-200 ease-in-out outline-none`}
+          } focus:ring-2 text-on-surface text-sm font-normal placeholder:text-on-surface-variant transition-colors duration-200 ease-in-out outline-none`}
           {...register(id)}
         />
       </div>
@@ -65,7 +69,7 @@ function LoginField({
           error ? "text-error opacity-100" : "opacity-0 pointer-events-none"
         }`}
       >
-        {error || "Placeholder error"}
+        {error || "\u00a0"}
       </p>
       {children}
     </div>
@@ -124,159 +128,119 @@ export function LoginForm() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col lg:flex-row">
-      {/* Left Side - Branding/Image (Desktop Only) */}
-      <div className="hidden lg:flex lg:w-1/2 bg-primary items-center justify-center p-12 relative overflow-hidden">
-        <div className="absolute top-0 left-0 w-full h-full opacity-10">
-          <svg
-            viewBox="0 0 400 400"
-            xmlns="http://www.w3.org/2000/svg"
-            className="w-full h-full object-cover"
-          >
-            <path
-              fill="#fff"
-              d="M37.5,-73.2C48.6,-64.8,57.7,-53.4,66.6,-41.5C75.5,-29.6,84.2,-17.1,86.5,-3.8C88.7,9.6,84.4,23.8,76.5,36.1C68.6,48.4,57.1,58.8,44.1,65.8C31.1,72.8,16.6,76.4,2.5,72.2C-11.6,68,-25.3,56.1,-37.2,46.6C-49.1,37.1,-59.2,30,-67.2,19.9C-75.2,9.8,-81.1,-3.3,-78.9,-15.5C-76.7,-27.7,-66.4,-39,-54.6,-47.9C-42.8,-56.8,-29.5,-63.3,-16.1,-67.5C-2.7,-71.7,10.8,-73.6,24.1,-75.7C37.4,-77.8,26.4,-81.6,37.5,-73.2Z"
-              transform="translate(200 200) scale(1.1)"
-            />
-          </svg>
+    <AuthCard title="Welcome Back" intro="Sign in to your YAD account">
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <LoginField
+          id="email"
+          label="Email Address"
+          type="email"
+          placeholder="user@example.com"
+          icon="mail"
+          error={errors.email?.message}
+          register={register}
+        />
+
+        <LoginField
+          id="password"
+          label="Password"
+          type="password"
+          placeholder="••••••••"
+          icon="lock"
+          error={errors.password?.message}
+          register={register}
+        >
+          <div className="text-right mt-2">
+            <a
+              href="/auth/forgot-password"
+              className="text-sm font-semibold text-primary hover:text-primary/80 transition-colors"
+            >
+              Forgot password?
+            </a>
+          </div>
+        </LoginField>
+
+        <div
+          role="alert"
+          aria-live="assertive"
+          className={`text-sm font-medium flex items-center justify-center gap-1.5 mt-2 transition-opacity duration-200 ${
+            serverError ? "text-error opacity-100" : "opacity-0 pointer-events-none h-0 m-0"
+          }`}
+        >
+          <span aria-hidden="true" className="material-symbols-outlined text-lg">
+            error
+          </span>
+          <p>{serverError || ""}</p>
         </div>
-        <div className="relative z-10 text-on-primary max-w-lg">
-          <h1 className="text-4xl md:text-5xl font-light mb-6 tracking-tighter leading-[1.0]">
-            Welcome to YAD Cambodia
-          </h1>
-          <p className="text-lg opacity-90 leading-relaxed">
-            Join our community to empower youth, volunteer for meaningful projects, and manage your
-            homestays. Together, we can make a difference.
-          </p>
+
+        <button
+          type="submit"
+          disabled={isWorking}
+          aria-busy={isWorking}
+          aria-disabled={isWorking}
+          className="w-full h-12 relative bg-primary text-white rounded-control focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary font-bold text-xs uppercase tracking-widest hover:bg-primary/90 transition-colors duration-200 ease-in-out mt-6 disabled:opacity-70 disabled:cursor-not-allowed"
+        >
+          <span
+            className={`absolute inset-0 flex items-center justify-center gap-2 transition-opacity duration-150 ${isWorking ? "opacity-0" : "opacity-100"}`}
+          >
+            Sign In
+            <span aria-hidden="true" className="material-symbols-outlined text-xl">
+              arrow_forward
+            </span>
+          </span>
+          <span
+            className={`absolute inset-0 flex items-center justify-center gap-2 transition-opacity duration-150 ${isWorking ? "opacity-100" : "opacity-0"}`}
+            aria-hidden="true"
+          >
+            <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full motion-safe:animate-spin" />
+          </span>
+        </button>
+      </form>
+
+      <div className="relative my-8">
+        <div className="absolute inset-0 flex items-center">
+          <div className="w-full border-t border-surface-variant/50"></div>
+        </div>
+        <div className="relative flex justify-center text-sm">
+          <span className="px-4 bg-surface text-on-surface-variant">Or continue with</span>
         </div>
       </div>
 
-      {/* Right Side - Form */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-4 sm:p-8 lg:p-12">
-        <div className="w-full max-w-md rounded-control border border-outline-variant/30 bg-surface p-6 sm:p-8">
-          {/* Simple Logo above Welcome Back */}
-          <div className="flex flex-col items-center mb-8">
-            <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-4 text-primary">
-              <span className="material-symbols-outlined text-4xl">login</span>
-            </div>
-            <h1 className="text-3xl font-light text-on-surface mb-2 text-center tracking-tight">
-              Welcome Back
-            </h1>
-            <p className="text-on-surface-variant font-light text-sm text-center">
-              Sign in to your YAD account
-            </p>
-          </div>
+      <button
+        onClick={onGoogleLogin}
+        disabled={isPendingGoogle}
+        className="w-full h-12 relative bg-transparent border border-outline-variant/50 rounded-control focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary font-bold text-xs uppercase tracking-widest text-on-surface hover:border-primary transition-colors duration-200 ease-in-out disabled:opacity-70 disabled:cursor-not-allowed"
+      >
+        <span
+          className={`absolute inset-0 flex items-center justify-center gap-3 transition-opacity duration-150 ${isPendingGoogle ? "opacity-0" : "opacity-100"}`}
+        >
+          <Image
+            src="/assets/icons/google-icon-logo-svgrepo-com.svg"
+            alt="Google logo"
+            width={20}
+            height={20}
+            className="w-5 h-5 object-contain"
+          />
+          Google
+        </span>
+        <span
+          className={`absolute inset-0 flex items-center justify-center transition-opacity duration-150 ${isPendingGoogle ? "opacity-100" : "opacity-0"}`}
+          aria-hidden="true"
+        >
+          <div className="w-5 h-5 border-2 border-on-surface border-t-transparent rounded-full motion-safe:animate-spin" />
+        </span>
+      </button>
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <LoginField
-              id="email"
-              label="Email Address"
-              type="email"
-              placeholder="user@example.com"
-              icon="mail"
-              error={errors.email?.message}
-              register={register}
-            />
-
-            <LoginField
-              id="password"
-              label="Password"
-              type="password"
-              placeholder="••••••••"
-              icon="lock"
-              error={errors.password?.message}
-              register={register}
-            >
-              <div className="text-right mt-2">
-                <a
-                  href="/auth/forgot-password"
-                  className="text-sm font-semibold text-primary hover:text-primary/80 transition-colors"
-                >
-                  Forgot password?
-                </a>
-              </div>
-            </LoginField>
-
-            <div
-              role="alert"
-              aria-live="assertive"
-              className={`text-sm font-medium flex items-center justify-center gap-1.5 mt-2 transition-opacity duration-200 ${
-                serverError ? "text-error opacity-100" : "opacity-0 pointer-events-none h-0 m-0"
-              }`}
-            >
-              <span className="material-symbols-outlined text-lg">error</span>
-              <p>{serverError || "Placeholder error"}</p>
-            </div>
-
-            <button
-              type="submit"
-              disabled={isWorking}
-              aria-busy={isWorking}
-              aria-disabled={isWorking}
-              className="w-full h-12 relative bg-primary text-white rounded-md font-bold text-xs uppercase tracking-widest hover:bg-primary/90 transition-colors duration-200 ease-in-out mt-6 disabled:opacity-70 disabled:cursor-not-allowed"
-            >
-              <span
-                className={`absolute inset-0 flex items-center justify-center gap-2 transition-opacity duration-150 ${isWorking ? "opacity-0" : "opacity-100"}`}
-              >
-                Sign In
-                <span className="material-symbols-outlined text-xl">arrow_forward</span>
-              </span>
-              <span
-                className={`absolute inset-0 flex items-center justify-center gap-2 transition-opacity duration-150 ${isWorking ? "opacity-100" : "opacity-0"}`}
-                aria-hidden="true"
-              >
-                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-              </span>
-            </button>
-          </form>
-
-          <div className="relative my-8">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-surface-variant/50"></div>
-            </div>
-            <div className="relative flex justify-center text-sm">
-              <span className="px-4 bg-surface text-on-surface-variant">Or continue with</span>
-            </div>
-          </div>
-
-          <button
-            onClick={onGoogleLogin}
-            disabled={isPendingGoogle}
-            className="w-full h-12 relative bg-transparent border border-outline-variant/50 rounded-md font-bold text-xs uppercase tracking-widest text-on-surface hover:border-primary transition-colors duration-200 ease-in-out disabled:opacity-70 disabled:cursor-not-allowed"
+      <div className="mt-8 text-center">
+        <p className="text-sm text-on-surface-variant">
+          Don't have an account?{" "}
+          <Link
+            href="/auth/register"
+            className="font-semibold text-primary hover:text-primary/80 transition-colors"
           >
-            <span
-              className={`absolute inset-0 flex items-center justify-center gap-3 transition-opacity duration-150 ${isPendingGoogle ? "opacity-0" : "opacity-100"}`}
-            >
-              <Image
-                src="/assets/icons/google-icon-logo-svgrepo-com.svg"
-                alt="Google logo"
-                width={20}
-                height={20}
-                className="w-5 h-5 object-contain"
-              />
-              Google
-            </span>
-            <span
-              className={`absolute inset-0 flex items-center justify-center transition-opacity duration-150 ${isPendingGoogle ? "opacity-100" : "opacity-0"}`}
-              aria-hidden="true"
-            >
-              <div className="w-5 h-5 border-2 border-on-surface border-t-transparent rounded-full animate-spin" />
-            </span>
-          </button>
-
-          <div className="mt-8 text-center">
-            <p className="text-sm text-on-surface-variant">
-              Don't have an account?{" "}
-              <Link
-                href="/auth/register"
-                className="font-semibold text-primary hover:text-primary/80 transition-colors"
-              >
-                Register
-              </Link>
-            </p>
-          </div>
-        </div>
+            Register
+          </Link>
+        </p>
       </div>
-    </div>
+    </AuthCard>
   );
 }

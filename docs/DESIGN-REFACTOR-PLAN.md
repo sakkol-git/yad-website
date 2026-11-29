@@ -1,6 +1,6 @@
 # Design refactor plan: "Many Hands" across the website
 
-**Status:** approved by the owner with the recommended answers to section 10. Phases 1 and 2 pushed to main; Phase 3 built locally for owner review.
+**Status:** approved by the owner with the recommended answers to section 10. Phases 1–3 pushed to main; Phase 4 built locally for owner review.
 
 The goal is to give the whole site the style of the homepage hero and the "Our mission" section:
 warm, hand-made, hopeful and unmistakably Cambodian.
@@ -229,7 +229,7 @@ Lighthouse 13.6.0, three runs per route and device profile, local provider fixtu
 | /get-involved | desktop | 100 | 100 | 100 | 0.00075 |
 
 
-### Phase 3 (built locally, awaiting owner review)
+### Phase 3 (pushed to main after owner approval)
 
 - Governance, residents and alumni use warm page heroes and existing photo member cards. Profile
   summaries remain beside equally tall photo prints on desktop. Story flow, language switching,
@@ -279,8 +279,9 @@ Validation and limits:
 - Production Lighthouse measurements are recorded below. A targeted browser check also verified
   direct loading for a legacy donor photo outside the optimizer allowlist and optimization of a
   local portrait. The intercepted legacy-photo fixture never contacted an external host.
-- This phase remains local until owner approval, as required by section 6. No remote CI or
-  deployment monitoring was performed.
+- Owner approved release; commit `c98e263` was pushed to `origin/main` and its remote SHA
+  confirmed. Phase 2 commit `44539c3` is included in its ancestry. No remote CI or deployment
+  monitoring was performed.
 
 #### Phase 3 local production Lighthouse
 
@@ -324,3 +325,104 @@ controlled by their original hosts and are not guaranteed to meet the optimized-
 Review screenshots are saved outside the repository in the shared session notes, under
 `phase3-review`: services-tablet.png, events-phone.png, profile-tablet-fixture.png and
 donors-tablet-fixture.png. Member/donor/event data in these previews is synthetic local test data.
+
+
+### Phase 4 (built locally, awaiting owner review)
+
+- Added `CalmHeading` for immediately visible page headings. Forms, donation, payment, accounts
+  and reading pages use cream canvases and straight white panels with restrained shadows.
+- `/donate` keeps the original bank QR image, merchant identity, download link and direct route.
+  Donation flow/review and donation payment URLs still redirect to `/donate`; advanced donation
+  checkout stays hidden. No bank or Stripe configuration was changed.
+- Apply and Contact use the existing shared input/select/textarea controls. Field names, validation,
+  honeypots, dirty-form protection, server actions and success/error flows are preserved. Volunteer
+  information and prices use calm panels; their existing content remains pending confirmation.
+- Login and registration reuse `AuthCard` with one h1, readable text, white fields and keyboard focus.
+  Reset, forgot-password and newsletter pages share this shell. Blank reserved error space no longer
+  exposes placeholder error text to assistive technology. OAuth, redirects and account logic remain
+  unchanged.
+- Booking payment pages share `PaymentSummary`; long values wrap and icons keep their width.
+  Method buttons announce selection, bank reference input has an associated label, copy controls
+  have names, and pending spinners respect reduced motion. Amounts, status logic, provider calls and
+  payment actions remain unchanged. The Stripe frame itself is provider-owned and was not restyled.
+- Financials retains data-driven reports, loading, empty and failure states. Privacy and Terms use
+  aligned reading columns. The 404 and page-error screens remove glass/glow treatments; root failure
+  has a small native-styled fallback that does not depend on CSS or the icon font. Retry callbacks
+  are preserved. Portal and staff screens are outside this phase.
+- Further content confirmations are recorded in `docs/content-audit/IMPLEMENTATION-STATUS.md`.
+  Existing prices, policy dates and operational promises have not been silently rewritten.
+
+Validation and limits:
+- Node 22 type generation, TypeScript, production build and 135 unit tests passed. Lint has zero
+  errors and two existing warnings in Navbar and Supabase middleware.
+- Production Playwright: 66 passed, 17 authenticated staff cases skipped. The 17 Phase 4 tests
+  passed again after final fixes. Checks cover a single visible h1, responsive widths, form field
+  names, invalid-input focus, reset/newsletter recovery and the existing donation redirects.
+- Fourteen public routes checked at 375, 1024 and 1440px, plus five booking-payment/status variants
+  with synthetic records. No page overflow or broken images. Reduced-motion and keyboard checks
+  passed. Fixed the volunteer sidebar heading at tablet width and a report-download accessible-name
+  mismatch discovered during this review.
+- Local booking fixtures verified method selection/navigation and required-reference focus. The
+  Stripe shell was inspected with provider scripts and submission requests blocked; no real
+  Checkout iframe, settlement, bank transfer or payment confirmation was tested.
+- Root failure markup was rendered in isolation without application CSS: it fit all three widths,
+  retained a keyboard-focusable native button and did not disclose the supplied diagnostic error.
+  An actual root-layout crash/retry, authenticated password reset, OAuth, email delivery, live
+  records and staff workflows still require operator testing.
+- The root loading/streaming limitation documented in Phase 3 also applies here; no claim of full
+  no-JavaScript navigation is made. New heading markup itself is visible in server rendering.
+- No dependency, schema, permission, provider configuration or payment/action contract was changed.
+  All synthetic provider fixtures and bank settings stayed outside the repository.
+- Phase 4 is committed locally for review. Section 6 requires owner approval before its push.
+  CI, deployment and production were not monitored.
+
+#### Phase 4 local production Lighthouse
+
+Lighthouse 13.6.0, three runs per route and device profile, 90 final reports. Performance,
+accessibility, CLS and mobile blocking-time budgets pass. All accessibility audits with a score
+pass, including the report-download name check. SEO is 100 on indexable routes; account,
+subscription and selected payment routes retain existing indexing restrictions (their only failed
+SEO audit is `is-crawlable`). These restrictions were not loosened to improve a score.
+
+Booking measurements use synthetic records and local configuration, including a logo standing in
+for the configured QR asset. They do not measure bank/Stripe latency or validate a payment code.
+The actual static donation QR asset is unchanged and is measured on `/donate`. Third-party Stripe
+checkout, authenticated reset form and error boundaries are not represented by Lighthouse scores.
+
+| Route | Profile | Median performance | Accessibility | SEO | Median CLS | Median TBT (ms) |
+| --- | --- | --- | --- | --- | --- | --- |
+| /about/financials | desktop | 100 | 100 | 100 | 0.00075 | 0 |
+| /about/financials | mobile | 100 | 100 | 100 | 0.00013 | 6 |
+| /apply | desktop | 100 | 100 | 100 | 0.00074 | 0 |
+| /apply | mobile | 100 | 100 | 100 | 0.00013 | 7 |
+| /auth/forgot-password | desktop | 100 | 100 | 63 | 0.00000 | 0 |
+| /auth/forgot-password | mobile | 100 | 100 | 63 | 0.00001 | 6 |
+| /auth/login | desktop | 100 | 100 | 66 | 0.00001 | 0 |
+| /auth/login | mobile | 100 | 100 | 66 | 0.00003 | 10 |
+| /auth/register | desktop | 100 | 100 | 66 | 0.00181 | 0 |
+| /auth/register | mobile | 100 | 100 | 66 | 0.00003 | 6 |
+| /auth/reset-password | desktop | 100 | 100 | 63 | 0.00000 | 0 |
+| /auth/reset-password | mobile | 100 | 100 | 63 | 0.00001 | 8 |
+| /contact | desktop | 100 | 100 | 100 | 0.00100 | 0 |
+| /contact | mobile | 100 | 100 | 100 | 0.00067 | 7 |
+| /donate | desktop | 100 | 100 | 100 | 0.00075 | 0 |
+| /donate | mobile | 92 | 100 | 100 | 0.00013 | 8 |
+| /get-involved/volunteer | desktop | 100 | 100 | 100 | 0.00075 | 0 |
+| /get-involved/volunteer | mobile | 100 | 100 | 100 | 0.00013 | 6 |
+| /newsletter | desktop | 100 | 100 | 63 | 0.00000 | 0 |
+| /newsletter | mobile | 100 | 100 | 63 | 0.00001 | 10 |
+| /payment (booking fixture) | desktop | 100 | 100 | 100 | 0.00174 | 0 |
+| /payment (booking fixture) | mobile | 100 | 100 | 100 | 0.00632 | 9 |
+| /payment/local (booking fixture) | desktop | 100 | 100 | 66 | 0.00082 | 0 |
+| /payment/local (booking fixture) | mobile | 94 | 100 | 66 | 0.00003 | 6 |
+| /payment/success | desktop | 100 | 100 | 63 | 0.00002 | 0 |
+| /payment/success | mobile | 100 | 100 | 63 | 0.00010 | 10 |
+| /privacy | desktop | 100 | 100 | 100 | 0.00074 | 0 |
+| /privacy | mobile | 100 | 100 | 100 | 0.00013 | 6 |
+| /terms | desktop | 100 | 100 | 100 | 0.00074 | 0 |
+| /terms | mobile | 100 | 100 | 100 | 0.00013 | 6 |
+
+Review screenshots are outside the repository in the shared session notes under `phase4-review`:
+contact-tablet.png, donate-phone.png, login-phone.png, register-phone.png, privacy-tablet.png,
+volunteer-tablet.png, financials-tablet-fixture.png, 404-phone.png and
+root-error-without-stylesheet-phone.png. Financial-report records in that preview are synthetic.

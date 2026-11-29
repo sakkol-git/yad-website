@@ -6,6 +6,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { FormInput } from "@/shared/components/ui/FormInput";
+import { FormSelect } from "@/shared/components/ui/FormSelect";
+import { FormTextarea } from "@/shared/components/ui/FormTextarea";
 import { Button } from "@/shared/components/ui/Button";
 import { quickFormSchema } from "@/server/validators/contact.schema";
 import { submitQuickFormAction } from "@/server/actions/contact.actions";
@@ -66,7 +68,7 @@ export function ContactForm() {
             required
             aria-required="true"
             placeholder="John"
-            className="border-outline-variant/50 focus:border-primary focus:ring-1 focus:ring-primary h-12"
+            className="font-normal placeholder:text-on-surface-variant border-outline-variant/50 focus:border-primary focus:ring-2 focus:ring-primary h-12"
           />
           {errors.firstName && (
             <span role="alert" id="firstName-error" className="text-error text-xs">
@@ -86,7 +88,7 @@ export function ContactForm() {
             required
             aria-required="true"
             placeholder="Doe"
-            className="border-outline-variant/50 focus:border-primary focus:ring-1 focus:ring-primary h-12"
+            className="font-normal placeholder:text-on-surface-variant border-outline-variant/50 focus:border-primary focus:ring-2 focus:ring-primary h-12"
           />
           {errors.lastName && (
             <span role="alert" id="lastName-error" className="text-error text-xs">
@@ -109,7 +111,7 @@ export function ContactForm() {
           required
           aria-required="true"
           placeholder="john@example.com"
-          className="border-outline-variant/50 focus:border-primary focus:ring-1 focus:ring-primary h-12"
+          className="font-normal placeholder:text-on-surface-variant border-outline-variant/50 focus:border-primary focus:ring-2 focus:ring-primary h-12"
         />
         {errors.email && (
           <span role="alert" id="email-error" className="text-error text-xs">
@@ -122,14 +124,14 @@ export function ContactForm() {
         <label htmlFor="subject" className="kicker-label text-on-surface">
           Subject <span className="text-primary">*</span>
         </label>
-        <select
+        <FormSelect
           id="subject"
           {...register("interest")}
           aria-invalid={!!errors.interest}
           aria-describedby={errors.interest ? "interest-error" : undefined}
           required
           aria-required="true"
-          className="w-full bg-transparent border border-outline-variant/50 px-4 h-12 text-sm font-light text-on-surface focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-colors duration-150"
+          className="appearance-auto w-full bg-surface border border-outline-variant/50 px-4 h-12 text-sm font-normal text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors duration-150"
         >
           <option value="">Select a topic</option>
           <option value="partnership">Partnership Inquiry</option>
@@ -137,7 +139,7 @@ export function ContactForm() {
           <option value="donation">Donations</option>
           <option value="media">Media & Press</option>
           <option value="other">Other</option>
-        </select>
+        </FormSelect>
         {errors.interest && (
           <span role="alert" id="interest-error" className="text-error text-xs">
             {errors.interest.message}
@@ -149,7 +151,7 @@ export function ContactForm() {
         <label htmlFor="message" className="kicker-label text-on-surface">
           Message <span className="text-primary">*</span>
         </label>
-        <textarea
+        <FormTextarea
           id="message"
           {...register("message")}
           aria-invalid={!!errors.message}
@@ -158,7 +160,7 @@ export function ContactForm() {
           required
           aria-required="true"
           placeholder="How can we help you?"
-          className="w-full bg-transparent border border-outline-variant/50 px-4 py-3 text-sm font-light text-on-surface focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-colors duration-150 resize-y"
+          className="w-full bg-surface border border-outline-variant/50 px-4 py-3 text-sm font-normal text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors duration-150 resize-y"
         />
         {errors.message && (
           <span role="alert" id="message-error" className="text-error text-xs">

@@ -1,52 +1,65 @@
 "use client";
 
 export default function GlobalError({
-  error,
   reset,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  // The root layout and its stylesheet may be unavailable in this boundary.
   return (
     <html lang="en">
-      <body>
-        <main className="min-h-screen bg-background flex flex-col items-center justify-center relative overflow-hidden px-6">
-          {/* 
-            NOTE: Raw hex codes are used intentionally in this root-level error boundary.
-            If the application fails catastrophically, CSS variables from globals.css 
-            might not be loaded or evaluated. 
-            #BA1A1A = error color
-            #FDFDFD = surface color
-          */}
-          {/* Background ambient glow */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-error/5 rounded-full blur-[120px] pointer-events-none" />
-
-          <div className="relative z-10 w-full max-w-lg mx-auto text-center">
-            <div className="bg-white/80 backdrop-blur-xl shadow-lg border border-black/10 p-12 md:p-16">
-              <div className="w-16 h-16 bg-error/10 flex items-center justify-center mx-auto mb-8 border border-error/20">
-                <span className="material-symbols-outlined text-4xl text-error" aria-hidden="true">
-                  warning
-                </span>
-              </div>
-
-              <h1 className="text-3xl md:text-4xl font-light text-black tracking-tight mb-4">
-                Something Went Wrong
-              </h1>
-
-              <p className="text-sm font-light text-on-surface-variant leading-relaxed mb-10">
-                We encountered an unexpected problem. Please try refreshing the page.
-              </p>
-
-              <button
-                onClick={() => reset()}
-                className="w-full bg-error text-white flex items-center justify-center rounded-md kicker-label h-14 hover:bg-error/90 transition-colors duration-150"
-              >
-                <span className="material-symbols-outlined text-base mr-2" aria-hidden="true">
-                  refresh
-                </span>
-                Refresh Page
-              </button>
-            </div>
+      <body
+        style={{
+          margin: 0,
+          background: "#f9f9f8",
+          color: "#111413",
+          fontFamily: "Arial, sans-serif",
+        }}
+      >
+        <main
+          style={{
+            minHeight: "100vh",
+            boxSizing: "border-box",
+            display: "grid",
+            placeItems: "center",
+            padding: "32px 16px",
+          }}
+        >
+          <div
+            style={{
+              width: "100%",
+              maxWidth: 480,
+              boxSizing: "border-box",
+              padding: 32,
+              border: "1px solid #d9e0dc",
+              borderRadius: 6,
+              background: "#ffffff",
+            }}
+          >
+            <h1 style={{ margin: "0 0 24px", fontSize: 32, lineHeight: 1.2, color: "#0f4c3a" }}>
+              Something Went Wrong
+            </h1>
+            <p style={{ lineHeight: 1.6, margin: "0 0 32px" }}>
+              We encountered an unexpected problem. Please try refreshing the page.
+            </p>
+            <button
+              onClick={() => reset()}
+              style={{
+                width: "100%",
+                minHeight: 48,
+                padding: "12px 16px",
+                border: 0,
+                borderRadius: 6,
+                background: "#0f4c3a",
+                color: "#ffffff",
+                fontSize: 16,
+                fontWeight: 600,
+                cursor: "pointer",
+              }}
+            >
+              Refresh Page
+            </button>
           </div>
         </main>
       </body>

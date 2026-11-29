@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Kicker } from "@/shared/components/editorial";
 import Link from "next/link";
 import { ShareDonationLink } from "@/features/Entities/donations/components/ShareDonationLink";
 import { Button } from "@/shared/components/ui/Button";
@@ -67,9 +68,10 @@ export default async function PaymentSuccessPage({ searchParams }: SuccessPagePr
       {/* Abstract Background Elements */}
       <div className="absolute top-0 left-0 w-full h-1 bg-primary" />
 
-      <div className="max-w-2xl w-full bg-surface rounded-md p-8 md:p-12 border border-outline-variant/30 text-center relative z-10">
+      <div className="max-w-2xl w-full rounded-md border border-outline-variant/40 bg-surface p-6 shadow-[0_18px_40px_-24px_rgb(17_20_19/0.25)] sm:p-8 text-center relative z-10">
+        <Kicker className="justify-center">Payment status</Kicker>
         {/* Icon */}
-        <div className="mb-8 flex justify-center animate-pop-in">
+        <div className="mb-8 flex justify-center">
           <div
             className={`w-24 h-24 rounded-md border flex items-center justify-center ${
               isPending
@@ -80,6 +82,7 @@ export default async function PaymentSuccessPage({ searchParams }: SuccessPagePr
             }`}
           >
             <span
+              aria-hidden="true"
               className={`material-symbols-outlined text-5xl ${
                 isPending
                   ? "text-primary"
@@ -97,14 +100,14 @@ export default async function PaymentSuccessPage({ searchParams }: SuccessPagePr
         {/* Dynamic Headlines & Content based on Workflow Type */}
         {type === "donation" ? (
           <>
-            <h1 className="text-[3rem] font-light text-primary tracking-tighter leading-[1.0] mb-6 animate-fade-up delay-100">
+            <h1 className="text-4xl sm:text-5xl font-semibold text-primary tracking-tighter leading-[1.1] break-words mb-6">
               {isPending
                 ? "Donation Pending Verification"
                 : isValidSession
                   ? "Thank You for Your Impact!"
                   : "Payment status unavailable"}
             </h1>
-            <p className="text-base text-on-surface-variant font-light mb-10 animate-fade-up delay-200 leading-relaxed">
+            <p className="text-base text-on-surface-variant font-normal mb-10 leading-relaxed">
               {isPending ? (
                 <>
                   We have received your local payment details for a donation of{" "}
@@ -134,14 +137,14 @@ export default async function PaymentSuccessPage({ searchParams }: SuccessPagePr
         ) : (
           /* Booking success layout */
           <>
-            <h1 className="text-[3rem] font-light text-primary tracking-tighter leading-[1.0] mb-6 animate-fade-up delay-100">
+            <h1 className="text-4xl sm:text-5xl font-semibold text-primary tracking-tighter leading-[1.1] break-words mb-6">
               {isPending
                 ? "Booking Payment Pending"
                 : isValidSession
                   ? "Booking Payment Successful!"
                   : "Booking status unavailable"}
             </h1>
-            <p className="text-base text-on-surface-variant font-light mb-10 animate-fade-up delay-200 leading-relaxed">
+            <p className="text-base text-on-surface-variant font-normal mb-10 leading-relaxed">
               {isPending ? (
                 <>
                   We have received your bank transfer reference details for a booking amount of{" "}
@@ -172,7 +175,7 @@ export default async function PaymentSuccessPage({ searchParams }: SuccessPagePr
         )}
 
         {/* Dynamic Navigation Actions */}
-        <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12 animate-fade-up delay-300">
+        <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
           <Button
             variant="outline"
             size="lg"
@@ -185,7 +188,7 @@ export default async function PaymentSuccessPage({ searchParams }: SuccessPagePr
             <Button
               variant="default"
               size="lg"
-              className="rounded-md bg-primary text-white hover:bg-primary/90 h-12 kicker-label transition-colors duration-150 px-8"
+              className="rounded-md bg-primary text-white hover:bg-primary/90 h-auto min-h-12 whitespace-normal py-3 kicker-label transition-colors duration-150 px-8"
               asChild
             >
               <Link href="/portal/bookings">Go to Bookings Dashboard</Link>

@@ -32,6 +32,21 @@ Implemented against the approved brochure transcription in docs/documents/CORE.m
 | Khmer terms | Fluent editorial review | Dictionary edits are provisional translations |
 | Live records, reports and protected states | Approved public export and role-appropriate walkthrough | Source audit only |
 
+## Phase 4 design review: additional confirmations
+
+These are existing statements or behavior found during the calm-page restyle. The design work
+preserves them; it does not establish their accuracy or authorize policy changes.
+
+| Item | Evidence needed | Current disposition |
+|---|---|---|
+| Volunteer accommodation and dining prices | Operator tariff: volunteer page says group dorm $8/person and lunch $3.50; Services says group (minimum 5) $6/person and meals $2 | Both existing price lists retained; confirm whether these are distinct packages |
+| Volunteer itinerary and application destination | Approved activities, inclusions and correct application journey | Excursions and activities retained; “Apply to Volunteer” still links to the student application at `/apply` |
+| Student application requirements and turnaround | Confirm essay minimum in words or characters, and the 2–3 week reply promise | Existing 100-word helper and 100-character browser minimum retained; no validation-policy change |
+| Local payment turnaround and notification | Finance workflow and tested email behavior | Existing under-two-hours verification and confirmation-email wording retained; no real transfer tested |
+| Financial report publication claims | Approved PDFs, audit status and availability of 2015/2017 reports | Existing empty-state copy retained; local report fixtures are not publication evidence |
+| Legal effective dates and privacy contact | Policy-owner approval of a fixed effective date and contact address | Current code derives the date from the current month; policy text and email retained |
+| Error notification promise | Verified monitoring/alert delivery | Existing “Our team has been notified” wording retained; no production alert was triggered |
+
 ## Traceability
 
 The matrix preserves the audit's original source excerpts and baseline. Several fixes apply to multiple rows. Removed public imports constitute withdrawal rather than deletion of reusable chart or story implementations. Do not re-enable those components until their evidence items are resolved.

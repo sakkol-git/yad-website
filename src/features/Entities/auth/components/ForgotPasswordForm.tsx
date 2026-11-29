@@ -32,7 +32,13 @@ export function ForgotPasswordForm() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <label className="block text-sm font-bold">
             Email address
-            <FormInput name="email" type="email" autoComplete="email" required />
+            <FormInput
+              className="mt-2 bg-surface font-normal placeholder:text-on-surface-variant focus-visible:ring-2 focus-visible:ring-primary"
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+            />
           </label>
           {error && (
             <p role="alert" className="text-sm text-error">
@@ -44,7 +50,10 @@ export function ForgotPasswordForm() {
           </Button>
         </form>
       )}
-      <Link href="/auth/login" className="mt-6 inline-block text-sm font-semibold text-primary">
+      <Link
+        href="/auth/login"
+        className="mt-6 inline-block rounded-control text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+      >
         Back to sign in
       </Link>
     </>

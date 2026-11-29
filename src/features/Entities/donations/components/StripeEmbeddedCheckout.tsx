@@ -38,8 +38,13 @@ export function StripeEmbeddedCheckout({ id, type }: StripeEmbeddedCheckoutProps
 
   if (error) {
     return (
-      <div className="p-6 text-center bg-error-container text-error rounded-md border border-error/20">
-        <span className="material-symbols-outlined text-4xl mb-2 text-error">error</span>
+      <div
+        role="alert"
+        className="p-6 text-center bg-error-container text-error rounded-md border border-error/20"
+      >
+        <span aria-hidden="true" className="material-symbols-outlined text-4xl mb-2 text-error">
+          error
+        </span>
         <p className="font-bold text-on-error-container">Payment Setup Failed</p>
         <p className="text-sm mt-1 text-error">{error}</p>
       </div>
@@ -49,7 +54,7 @@ export function StripeEmbeddedCheckout({ id, type }: StripeEmbeddedCheckoutProps
   if (!clientSecret) {
     return (
       <div className="flex flex-col items-center justify-center p-12 text-on-surface-variant">
-        <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin mb-4" />
+        <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full motion-safe:animate-spin mb-4" />
         <p className="font-medium text-sm">Initializing secure checkout...</p>
       </div>
     );

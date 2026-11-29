@@ -6,3 +6,4 @@ export { PaperCard, PaperChip, PAPER_TONES, type PaperTone, type PaperTilt } fro
 export { PhotoPrint } from "./PhotoPrint";
 export { PageHero } from "./PageHero";
 export { Statement } from "./Statement";
+export { CalmHeading } from "./CalmHeading";

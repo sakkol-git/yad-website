@@ -16,7 +16,8 @@ Use these from `@/shared/components/editorial` rather than restyling by hand.
 | --- | --- |
 | `Kicker` | The small label above a section statement (`tone="light"` on forest) |
 | `Mark` | One hand-drawn mark per section: `marker` (default), `circle` or `scribble`; `accent` sets the words in Playfair italic |
-| `PageHero` | The top of every inner page: kicker, statement, intro, optional photo print and actions |
+| `PageHero` | Expressive and warm inner pages: kicker, statement, intro, optional photo print and actions |
+| `CalmHeading` | One immediately visible h1, kicker and optional introduction for forms, money, accounts and long reading |
 | `PaperCard`, `PaperChip`, `PAPER_TONES` | Solid colour cards (`forest`, `butter`, `sky`, `paper`), optional `tape`, `tilt`, `number`, `href` |
 | `PhotoPrint` | A photo as a taped print with an optional caption |
 | `JourneyPath` | Dashed connector behind a row of items (wide screens) |
@@ -57,7 +58,10 @@ No glass panels or blurred floating cards.
 
 **Restraint.** One mark per section. Turn the style down where the visitor is doing something
 serious: donation, payment, forms, accounts and legal pages stay calm (cream, kicker, one headline,
-straight white cards, no decoration near inputs).
+straight white cards, no decoration near inputs). Use `AuthCard` for public account and newsletter
+tasks. Keep form fields on white with `rounded-control`, normal-weight text and visible green focus
+rings; preserve labels, validation, action handlers and keyboard order. Root failure screens must
+remain readable if the layout stylesheet or icon font cannot load.
 
 **Motion.** Never hide content that is already on screen. Use `RevealOnScroll` / `StaggerGroup`
 for entrances; marks and spines draw with CSS scroll-driven animation. Everything must read

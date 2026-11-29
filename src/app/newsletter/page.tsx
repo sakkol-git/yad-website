@@ -13,7 +13,10 @@ export default async function NewsletterPage({
   const intent = action === "unsubscribe" ? "unsubscribe" : "confirm";
 
   return (
-    <AuthCard title={intent === "confirm" ? "Confirm subscription" : "Unsubscribe"}>
+    <AuthCard
+      kicker="Newsletter"
+      title={intent === "confirm" ? "Confirm subscription" : "Unsubscribe"}
+    >
       {token ? (
         <ManageSubscription token={token} intent={intent} />
       ) : (

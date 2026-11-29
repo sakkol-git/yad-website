@@ -1,46 +1,25 @@
 import Link from "next/link";
-import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
+import { CalmHeading } from "@/shared/components/editorial";
 import { Button } from "@/shared/components/ui/Button";
 
 export default function NotFound() {
   return (
-    <main className="public-site min-h-screen bg-background flex flex-col items-center justify-center relative overflow-hidden px-6">
-
-      <RevealOnScroll className="relative z-10 w-full max-w-lg mx-auto text-center">
-        <div className="bg-surface backdrop-blur-xl shadow-ambient border border-outline-variant/30 p-12 md:p-16">
-          <div className="w-16 h-16 bg-primary/10 flex items-center justify-center mx-auto mb-8">
-            <span className="material-symbols-outlined text-4xl text-primary" aria-hidden="true">
-              explore_off
+    <main className="public-site flex min-h-screen items-center justify-center bg-background px-4 py-24 sm:px-6">
+      <div className="w-full max-w-xl rounded-md border border-outline-variant/40 bg-surface p-6 shadow-[0_18px_40px_-24px_rgb(17_20_19/0.25)] sm:p-10">
+        <CalmHeading
+          kicker="404"
+          title="Page Not Found"
+          intro="This page has moved or doesn't exist yet. Let's get you back on track."
+        />
+        <Button asChild size="lg" className="mt-8 w-full">
+          <Link href="/">
+            <span className="material-symbols-outlined" aria-hidden="true">
+              home
             </span>
-          </div>
-
-          <h1 className="text-[6rem] md:text-[8rem] font-light text-primary leading-none tracking-tighter mb-4">
-            404
-          </h1>
-
-          <h2 className="text-2xl md:text-3xl font-light text-on-surface tracking-tight mb-4">
-            Page Not Found
-          </h2>
-
-          <p className="text-sm font-light text-on-surface-variant leading-relaxed mb-10">
-            This page has moved or doesn&apos;t exist yet. Let&apos;s get you back on track.
-          </p>
-
-          <Button
-            asChild
-            variant="default"
-            size="lg"
-            className="w-full bg-primary text-white rounded-md kicker-label h-14 hover:bg-primary/90 transition-colors duration-150"
-          >
-            <Link href="/">
-              <span className="material-symbols-outlined text-base mr-2" aria-hidden="true">
-                home
-              </span>
-              Return Home
-            </Link>
-          </Button>
-        </div>
-      </RevealOnScroll>
+            Return Home
+          </Link>
+        </Button>
+      </div>
     </main>
   );
 }

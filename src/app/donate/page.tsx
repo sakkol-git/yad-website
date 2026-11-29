@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { CalmHeading } from "@/shared/components/editorial";
 import Footer from "@/shared/components/layout/Footer";
 import Navbar from "@/shared/components/layout/Navbar";
 
@@ -15,13 +16,14 @@ export default function DonatePage() {
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto w-full max-w-xl flex-grow px-5 pb-20 pt-28 text-center"
+        className="mx-auto w-full max-w-xl flex-grow px-5 pb-20 pt-32 lg:pt-40"
       >
-        <h1 className="text-4xl font-light tracking-tight">Donate to YAD</h1>
-        <p className="mt-3 text-on-surface-variant">
-          Your gift supports education, housing and community programs in Cambodia.
-        </p>
-        <div className="mt-6 rounded-control border border-outline-variant/30 bg-surface p-6">
+        <CalmHeading
+          kicker="Support YAD"
+          title="Donate to YAD"
+          intro="Your gift supports education, housing and community programs in Cambodia."
+        />
+        <div className="mt-10 text-center rounded-md border border-outline-variant/40 bg-surface p-6 shadow-[0_18px_40px_-24px_rgb(17_20_19/0.25)] sm:p-8">
           <Image
             src="/assets/images/Bank-image-qr.jpg"
             alt="YAD ACLEDA Bank donation QR code, merchant ID 24482224"
@@ -36,7 +38,7 @@ export default function DonatePage() {
             Scan with your banking app and check the account name and currency before confirming.
           </p>
           <a
-            className="mt-3 inline-block py-2 text-primary underline"
+            className="mt-3 inline-block rounded-control py-2 text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
             href="/assets/images/Bank-image-qr.jpg"
             download
           >

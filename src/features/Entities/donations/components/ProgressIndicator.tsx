@@ -14,22 +14,30 @@ export function ProgressIndicator({ currentStep }: ProgressIndicatorProps) {
         {steps.map((step, index) => {
           const isCompleted = currentStep > step.id;
           const isActive = currentStep === step.id;
-          const isUpcoming = currentStep < step.id;
 
           return (
-            <div aria-current={isActive ? "step" : undefined} key={step.id} className="flex items-center gap-2 md:gap-4 flex-1">
+            <div
+              aria-current={isActive ? "step" : undefined}
+              key={step.id}
+              className="flex items-center gap-2 md:gap-4 flex-1"
+            >
               <div className="flex items-center gap-2 md:gap-3 flex-shrink-0">
                 <div
                   className={`w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-label-bold text-sm md:text-base transition-colors duration-200 ease-in-out ${
                     isCompleted
-                      ? "bg-secondary text-on-secondary shadow-md"
+                      ? "bg-primary text-on-primary"
                       : isActive
-                        ? "bg-primary text-on-primary ring-4 ring-primary/20 shadow-lg scale-110"
+                        ? "bg-primary text-on-primary ring-2 ring-primary/20"
                         : "bg-surface-variant text-on-surface-variant"
                   }`}
                 >
                   {isCompleted ? (
-                    <span className="material-symbols-outlined text-sm md:text-base">check</span>
+                    <span
+                      aria-hidden="true"
+                      className="material-symbols-outlined text-sm md:text-base"
+                    >
+                      check
+                    </span>
                   ) : (
                     step.id
                   )}
@@ -39,7 +47,7 @@ export function ProgressIndicator({ currentStep }: ProgressIndicatorProps) {
                     isActive
                       ? "text-primary"
                       : isCompleted
-                        ? "text-secondary"
+                        ? "text-primary"
                         : "text-on-surface-variant"
                   }`}
                 >
@@ -50,7 +58,7 @@ export function ProgressIndicator({ currentStep }: ProgressIndicatorProps) {
               {index < steps.length - 1 && (
                 <div
                   className={`h-1 flex-grow rounded-full transition-colors duration-150 ${
-                    isCompleted ? "bg-secondary" : "bg-surface-variant/50"
+                    isCompleted ? "bg-primary" : "bg-surface-variant/50"
                   }`}
                 />
               )}

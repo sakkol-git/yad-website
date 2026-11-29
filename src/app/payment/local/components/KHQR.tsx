@@ -24,13 +24,13 @@ export function KHQR({ amount, imagePath, accountName }: KHQRProps) {
           className="w-full h-auto"
         />
         <div className="text-center">
-          <span className="kicker-label block text-neutral-500">Enter this amount</span>
+          <span className="kicker-label block text-on-surface-variant">Enter this amount</span>
           <span className="text-xl font-bold text-neutral-900">USD {amount.toFixed(2)}</span>
         </div>
       </div>
 
       <div className="border-t border-neutral-200 py-3 text-center">
-        <p className="text-xs font-bold text-neutral-700 uppercase">{accountName}</p>
+        <p className="break-words text-xs font-bold text-neutral-700 uppercase">{accountName}</p>
       </div>
     </div>
   );

@@ -35,6 +35,7 @@ export function ResetPasswordForm() {
       <label className="block text-sm font-bold">
         New password
         <FormInput
+          className="mt-2 bg-surface font-normal placeholder:text-on-surface-variant focus-visible:ring-2 focus-visible:ring-primary"
           name="password"
           type="password"
           autoComplete="new-password"
@@ -45,6 +46,7 @@ export function ResetPasswordForm() {
       <label className="block text-sm font-bold">
         Repeat new password
         <FormInput
+          className="mt-2 bg-surface font-normal placeholder:text-on-surface-variant focus-visible:ring-2 focus-visible:ring-primary"
           name="confirmPassword"
           type="password"
           autoComplete="new-password"
