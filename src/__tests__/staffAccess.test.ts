@@ -5,6 +5,8 @@ import { homePathFor } from "@/server/permissions/roles";
 
 const mocks = vi.hoisted(() => ({
   signIn: vi.fn(),
+  oauth: vi.fn(),
+  rateLimit: vi.fn(),
   signOut: vi.fn(),
   getUser: vi.fn(),
   role: vi.fn(),
@@ -23,12 +25,13 @@ vi.mock("@supabase/ssr", () => ({
     return mocks.createClient();
   },
 }));
+vi.mock("@/lib/site-url", () => ({ getSiteUrl: () => "https://yadkh.org" }));
 vi.mock("@/lib/logger", () => ({ logger: { info: vi.fn(), error: vi.fn() } }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("@/lib/rateLimit", () => ({
   getClientIp: () => "local-test",
-  rateLimitByIP: async () => ({ success: true }),
+  rateLimitByIP: mocks.rateLimit,
 }));
 
 import { AuthService } from "@/server/services/auth.service";
@@ -42,6 +45,7 @@ function client() {
   return {
     auth: {
       signInWithPassword: mocks.signIn,
+      signInWithOAuth: mocks.oauth,
       signOut: mocks.signOut,
       getUser: mocks.getUser,
       exchangeCodeForSession: mocks.exchange,
@@ -56,6 +60,11 @@ function client() {
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.createClient.mockImplementation(client);
+  mocks.rateLimit.mockResolvedValue({ success: true });
+  mocks.oauth.mockResolvedValue({
+    data: { url: "https://provider.example/auth/v1/authorize?provider=google" },
+    error: null,
+  });
   mocks.signIn.mockResolvedValue({ data: { user: { id: "staff-test" } }, error: null });
   mocks.signOut.mockResolvedValue({ error: null });
   mocks.getUser.mockResolvedValue({ data: { user: { id: "staff-test" } }, error: null });
@@ -111,7 +120,7 @@ describe("staff-only sign in", () => {
     ).rejects.toBe(failure);
   });
 
-  it("disables public registration and Google registration without provider calls", async () => {
+  it("disables public registration without provider calls", async () => {
     expect(
       (
         await register({
@@ -123,7 +132,6 @@ describe("staff-only sign in", () => {
         })
       ).success,
     ).toBe(false);
-    expect((await loginWithGoogle()).success).toBe(false);
     expect(mocks.createClient).not.toHaveBeenCalled();
   });
 
@@ -210,5 +218,61 @@ describe("routing for staff and retired portal", () => {
     await expect(getUserBookings()).rejects.toThrow("member portal is no longer available");
     expect((await signUpForEventAction("fixture")).error).toContain("no longer available");
     expect(mocks.createClient).not.toHaveBeenCalled();
+  });
+});
+
+describe("staff Google OAuth", () => {
+  it.each([
+    [undefined, "/admin/dashboard"],
+    ["/admin/reports?year=2026", "/admin/reports?year=2026"],
+    ["https://evil.example", "/admin/dashboard"],
+    ["/portal/bookings", "/admin/dashboard"],
+  ])("starts Google with a safe callback for %s", async (requested, destination) => {
+    expect(await loginWithGoogle(requested)).toEqual({
+      success: true,
+      targetUrl: "https://provider.example/auth/v1/authorize?provider=google",
+    });
+    expect(mocks.oauth).toHaveBeenCalledWith({
+      provider: "google",
+      options: {
+        redirectTo: `https://yadkh.org/auth/callback?next=${encodeURIComponent(destination)}`,
+        skipBrowserRedirect: true,
+        queryParams: { prompt: "select_account" },
+      },
+    });
+  });
+  it("rate limits OAuth starts before contacting the provider", async () => {
+    mocks.rateLimit.mockResolvedValue({ success: false });
+    expect((await loginWithGoogle()).error).toContain("Too many attempts");
+    expect(mocks.createClient).not.toHaveBeenCalled();
+  });
+  it.each([
+    { data: { url: null }, error: null },
+    { data: { url: null }, error: new Error("provider failure") },
+  ])("returns a recoverable error when OAuth cannot start", async (response) => {
+    mocks.oauth.mockResolvedValue(response);
+    expect(await loginWithGoogle()).toEqual({
+      success: false,
+      error: "We couldn't start Google sign-in. Please try again.",
+    });
+  });
+  it.each(["admin", "manager"])("admits %s after a successful code exchange", async (role) => {
+    mocks.role.mockResolvedValue({ data: { role }, error: null });
+    const result = await callback(
+      new Request("https://yadkh.org/auth/callback?code=fixture&next=/admin/reports"),
+    );
+    expect(result.headers.get("location")).toBe("https://yadkh.org/admin/reports");
+    expect(mocks.exchange).toHaveBeenCalledWith("fixture");
+    expect(mocks.signOut).not.toHaveBeenCalled();
+  });
+  it.each([
+    { data: { role: "user" }, error: null },
+    { data: null, error: null },
+    { data: null, error: { code: "unavailable" } },
+  ])("rejects callbacks without a verified staff role", async (response) => {
+    mocks.role.mockResolvedValue(response);
+    const result = await callback(new Request("https://yadkh.org/auth/callback?code=fixture"));
+    expect(result.headers.get("location")).toBe("https://yadkh.org/login?error=staff_only");
+    expect(mocks.signOut).toHaveBeenCalledWith({ scope: "local" });
   });
 });

@@ -8,7 +8,8 @@ import { staffRedirectPath } from "@/lib/staff-access";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, LoginInput } from "@/server/validators/auth.schema";
-import { login } from "@/server/actions/auth.actions";
+import Image from "next/image";
+import { login, loginWithGoogle } from "@/server/actions/auth.actions";
 import { toast } from "sonner";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -53,6 +54,7 @@ export function LoginForm() {
         ? "We could not complete sign-in. Please try again."
         : null,
   );
+  const [isStartingGoogle, setIsStartingGoogle] = useState(false);
   const [isPendingRouter, startTransitionRouter] = useTransition();
 
   const {
@@ -63,7 +65,8 @@ export function LoginForm() {
     resolver: zodResolver(loginSchema),
   });
 
-  const isWorking = isSubmitting || isPendingRouter;
+  const isPasswordWorking = isSubmitting || isPendingRouter;
+  const isWorking = isPasswordWorking || isStartingGoogle;
 
   const onSubmit = async (data: LoginInput) => {
     setServerError(null);
@@ -82,6 +85,22 @@ export function LoginForm() {
         });
       }
     }
+  };
+
+  const onGoogleLogin = async () => {
+    setServerError(null);
+    setIsStartingGoogle(true);
+    try {
+      const result = await loginWithGoogle(redirectedFrom ?? undefined);
+      if (result.success && result.targetUrl) {
+        window.location.assign(result.targetUrl);
+        return;
+      }
+      setServerError(result.error || "We couldn't start Google sign-in. Please try again.");
+    } catch {
+      setServerError("We couldn't start Google sign-in. Please try again.");
+    }
+    setIsStartingGoogle(false);
   };
 
   return (
@@ -131,23 +150,40 @@ export function LoginForm() {
           type="submit"
           size="lg"
           disabled={isWorking}
-          aria-busy={isWorking}
+          aria-busy={isPasswordWorking}
           aria-disabled={isWorking}
           className="relative mt-6 w-full"
         >
           <span
-            className={`transition-opacity duration-150 ${isWorking ? "opacity-0" : "opacity-100"}`}
+            className={`transition-opacity duration-150 ${isPasswordWorking ? "opacity-0" : "opacity-100"}`}
           >
             Sign in
           </span>
           <span
-            className={`absolute inset-0 flex items-center justify-center transition-opacity duration-150 ${isWorking ? "opacity-100" : "opacity-0"}`}
+            className={`absolute inset-0 flex items-center justify-center transition-opacity duration-150 ${isPasswordWorking ? "opacity-100" : "opacity-0"}`}
             aria-hidden="true"
           >
             <span className="h-5 w-5 rounded-full border-2 border-white border-t-transparent motion-safe:animate-spin" />
           </span>
         </Button>
       </form>
+      <div className="my-6 flex items-center gap-4 text-sm text-on-surface-variant">
+        <span className="h-px flex-1 bg-outline-variant/50" />
+        <span>or</span>
+        <span className="h-px flex-1 bg-outline-variant/50" />
+      </div>
+      <Button
+        type="button"
+        variant="neutral"
+        size="lg"
+        className="w-full gap-3"
+        onClick={onGoogleLogin}
+        disabled={isWorking}
+        aria-busy={isStartingGoogle}
+      >
+        <Image src="/assets/icons/google-icon-logo-svgrepo-com.svg" alt="" width={20} height={20} />
+        {isStartingGoogle ? "Connecting to Google…" : "Continue with Google"}
+      </Button>
     </AuthCard>
   );
 }

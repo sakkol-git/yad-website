@@ -73,6 +73,8 @@ export class AuthService {
       provider: "google",
       options: {
         redirectTo,
+        skipBrowserRedirect: true,
+        queryParams: { prompt: "select_account" },
       },
     });
 
