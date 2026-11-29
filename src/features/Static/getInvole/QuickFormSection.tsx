@@ -6,7 +6,7 @@ import { FormInput } from "@/shared/components/ui/FormInput";
 import { FormLabel } from "@/shared/components/ui/FormLabel";
 import { Button } from "@/shared/components/ui/Button";
 import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
-import { TextReveal } from "@/shared/components/animations/TextReveal";
+import { Kicker, Statement } from "@/shared/components/editorial";
 import { submitQuickFormAction } from "@/server/actions/contact.actions";
 
 export function QuickFormSection() {
@@ -35,18 +35,17 @@ export function QuickFormSection() {
       <section className="py-24 md:py-32 px-6 md:px-12 lg:px-16 bg-background">
         <div className="max-w-3xl mx-auto border border-outline-variant/30 p-12 text-center bg-surface">
           <h2 className="font-headline-lg text-4xl text-primary mb-6 tracking-tight">
-            Submission Received
+            Message received
           </h2>
           <p className="font-body-lg text-on-surface-variant mb-10 leading-relaxed">
-            Your interest has been registered. Our operations team will review your profile and
-            respond within 48 hours to discuss deployment or partnership.
+            Thank you for getting in touch. Our team will review your message and respond.
           </p>
           <Button
             variant="outline"
             className="uppercase tracking-widest text-xs"
             onClick={() => setFormState("idle")}
           >
-            Submit Another Request
+            Send another message
           </Button>
         </div>
       </section>
@@ -57,23 +56,16 @@ export function QuickFormSection() {
     <section className="py-24 md:py-32 px-6 md:px-12 lg:px-16 bg-background">
       <RevealOnScroll className="max-w-4xl mx-auto">
         <div className="mb-16">
-          <span className="block text-primary uppercase tracking-[0.2em] font-label-bold text-xs mb-4">
-            Take Action
-          </span>
-          <TextReveal
-            as="h2"
-            text="Initiate Contact"
-            className="font-headline-lg text-4xl lg:text-5xl text-primary mb-6 tracking-tight"
-          />
+          <Kicker>Take action</Kicker>
+          <Statement>Tell us how you’d like to help</Statement>
           <p className="font-body-lg text-on-surface-variant max-w-2xl leading-relaxed">
-            Provide your operational details below. Our team will evaluate your profile and match
-            your capabilities with our highest-priority systemic needs.
+            Tell us about your interests and how you would like to get involved.
           </p>
         </div>
 
         <form
           onSubmit={handleSubmit}
-          className="space-y-8 bg-surface border border-outline-variant/30 p-8 md:p-12"
+          className="space-y-8 rounded-md bg-surface border border-outline-variant/30 p-8 shadow-sm md:p-12"
         >
           <Honeypot />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -139,7 +131,7 @@ export function QuickFormSection() {
 
           <fieldset disabled={isPending}>
             <legend className="text-xs uppercase tracking-widest mb-4 font-label-bold">
-              Primary Objective
+              I’d like to
             </legend>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <label className="cursor-pointer">
@@ -157,7 +149,7 @@ export function QuickFormSection() {
                   defaultChecked
                 />
                 <div className="text-center px-4 py-4 border border-outline-variant/30 text-on-surface-variant font-label-bold text-sm uppercase tracking-widest peer-checked:bg-primary peer-checked:text-on-primary peer-checked:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface transition-colors">
-                  Field Volunteer
+                  Volunteer
                 </div>
               </label>
               <label className="cursor-pointer">
@@ -174,7 +166,7 @@ export function QuickFormSection() {
               htmlFor="quick-message"
               className="text-xs uppercase tracking-widest mb-2 font-label-bold"
             >
-              Operational Context (Optional)
+              Message (optional)
             </FormLabel>
             <textarea
               id="quick-message"
@@ -210,7 +202,7 @@ export function QuickFormSection() {
               <span
                 className={`absolute inset-0 flex items-center justify-center transition-opacity duration-150 ${isPending ? "opacity-0" : "opacity-100"}`}
               >
-                Submit Dispatch
+                Send
               </span>
               <span
                 className={`absolute inset-0 flex items-center justify-center gap-2 transition-opacity duration-150 ${isPending ? "opacity-100" : "opacity-0"}`}
@@ -227,7 +219,7 @@ export function QuickFormSection() {
                   />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                 </svg>
-                Transmitting...
+                Sending…
               </span>
             </Button>
           </div>

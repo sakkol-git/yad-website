@@ -1,5 +1,7 @@
 "use client";
 
+import { Kicker, Statement } from "@/shared/components/editorial";
+
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { useInViewAnimation } from "@/shared/hooks/useInViewAnimation";
@@ -16,17 +18,13 @@ export function CambodiaImpactMap() {
 
   return (
     <section aria-labelledby="province-impact-title" className="my-16">
-      <h2
-        id="province-impact-title"
-        className="text-3xl font-semibold tracking-tight text-primary md:text-4xl"
-      >
-        Impact by province
-      </h2>
+      <Kicker>Where we work</Kicker>
+      <Statement id="province-impact-title">Impact by province</Statement>
       <p className="mt-3 max-w-2xl text-on-surface-variant">
         {isSample ? "Sample data. Highlighted locations and figures illustrate the design. " : ""}
         Choose a highlighted area or select a province below to explore its activities.
       </p>
-      <div className="mt-6 grid overflow-hidden rounded-control border border-outline-variant/40 lg:grid-cols-[3fr_2fr]">
+      <div className="relative mt-10 grid overflow-hidden rounded-md border border-outline-variant/40 bg-surface shadow-lg lg:grid-cols-[3fr_2fr]">
         <div className="min-w-0 bg-cream p-4 sm:p-6">
           <div ref={ref} className="mx-auto aspect-[680/490] max-w-2xl" aria-hidden="true">
             {visible && <MapCanvas selected={selected} onSelect={setSelected} />}

@@ -5,3 +5,4 @@ export { JourneyPath } from "./JourneyPath";
 export { PaperCard, PaperChip, PAPER_TONES, type PaperTone, type PaperTilt } from "./PaperCard";
 export { PhotoPrint } from "./PhotoPrint";
 export { PageHero } from "./PageHero";
+export { Statement } from "./Statement";

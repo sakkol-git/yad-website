@@ -167,3 +167,63 @@ To be fixed along the way:
 - `docs/UiDesignGuidelines.md` rewritten for this system.
 - Proposed caption needing approval: "Learning together" (About hero photo).
 
+
+### Phase 2 (built locally, awaiting owner approval to push)
+
+- Finished the inherited homepage work with taped photo prints, alternating program paper cards,
+  brochure-attributed reach stickers, member photo cards and forest call to action. Added Statement
+  and kept photo captions in normal flow.
+- Programs uses PageHero, brochure-backed sections and forest/sky/butter notes. Fixed the missing
+  #programs-framework target and preserved #digital-literacy.
+- Restyled the three program detail pages with their existing h1 text, paper cards and photo prints.
+  Community education links to /community-centers.
+- Impact uses the shared hero, paper metric cards, linked opportunity cards with a dashed journey
+  and a calm reports card. Owner-authorized sample labels are preserved.
+- Province map changes are limited to heading and frame. No tape or tilt near its select input.
+  Map behavior, sample data and legend are preserved.
+- Shared update cards also render on News with appropriate heading levels.
+- Get Involved uses the shared hero and linked colored cards. Fixed volunteer and partner links.
+  Removed the unused cursor glow hook. Quick form uses plain labels and straight white paper.
+  Field names, action, validation and honeypot are preserved.
+- Constrained JourneyPath SVG width to fix Impact overflow at 1024px. Homepage member headings
+  follow h2/h3/h4.
+
+Content withdrawn because the brochure does not establish it:
+- Three IT labs, advanced-programming curriculum and tech-firm internship pipelines.
+- Unavailable-curriculum download message and decorative Tech Skills 80% claim.
+- Attributed Lead Field Educator quote, Mobile Tutoring Unit Beta and mobile tutoring claims.
+- Rudi Boa Center, Wat Than Heimberg Center, Youth Leaders Centre and 80% school-integration goal.
+- Quick form's 48-hour response/deployment promise.
+
+Confirmation items remain open:
+- About hero caption “Learning together.”
+- Correct resident-page introduction and duplicated page-title wording.
+- Existing program captions retain their wording. Photo/context approval remains in the content register.
+- Live member records and authenticated staff journeys require operator review. Visual checks used
+  synthetic public-member fixtures, including a missing photo, and empty/error data.
+
+Validation:
+- Type generation, TypeScript and 132 unit tests passed. Lint has zero errors.
+- Production public browser suite passed 39 cases; 17 authenticated cases were skipped. A targeted
+  regression for framework/pathway anchors and tablet overflow also passed.
+- Checked homepage, program overview, three program details, Impact, Get Involved, governance,
+  residents, alumni and News at 375, 1024 and 1440px. All matched viewport width with no content
+  left hidden after scrolling. Reduced motion was checked separately.
+- Local production Lighthouse measurements are recorded below when complete.
+- Release requires owner approval as requested in the Phase 2 handoff. CI/deployment and
+  production-site monitoring are outside this release step.
+
+#### Phase 2 local production Lighthouse
+
+Lighthouse 13.6.0, three runs per route and device profile, local provider fixtures.
+
+| Route | Profile | Median performance | Accessibility | SEO | Median CLS |
+| --- | --- | --- | --- | --- | --- |
+| / | mobile | 100 | 100 | 100 | 0.00013 |
+| / | desktop | 100 | 100 | 100 | 0.00074 |
+| /programs | mobile | 92 | 100 | 100 | 0.00013 |
+| /programs | desktop | 100 | 100 | 100 | 0.00075 |
+| /impact | mobile | 92 | 100 | 100 | 0.00013 |
+| /impact | desktop | 100 | 100 | 100 | 0.00075 |
+| /get-involved | mobile | 92 | 100 | 100 | 0.00013 |
+| /get-involved | desktop | 100 | 100 | 100 | 0.00075 |

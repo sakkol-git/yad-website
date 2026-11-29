@@ -32,7 +32,7 @@ export default function NewsPage() {
             Stories, program news and moments from our community.
           </p>
         </header>
-        <CommunityUpdates />
+        <CommunityUpdates headingLevel="h2" />
         <CambodiaImpactMap />
         <div className="mt-12 flex flex-wrap gap-6 border-t border-outline-variant/40 pt-8">
           <Link className="text-primary underline underline-offset-4" href="#footer-newsletter">

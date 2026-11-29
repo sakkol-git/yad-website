@@ -30,8 +30,7 @@ export function PhotoPrint({
   return (
     <figure
       className={cn(
-        "relative rounded-md border border-outline-variant/30 bg-white p-[3%] shadow-[0_18px_40px_-18px_rgb(17_20_19/0.4)]",
-        caption ? "pb-[12%]" : "pb-[3%]",
+        "relative rounded-md border border-outline-variant/30 bg-white p-2.5 shadow-[0_18px_40px_-18px_rgb(17_20_19/0.4)] sm:p-3",
         tilt === "left" && "md:-rotate-2",
         tilt === "right" && "md:rotate-2",
         className,
@@ -55,7 +54,7 @@ export function PhotoPrint({
         />
       </div>
       {caption && (
-        <figcaption className="absolute inset-x-0 bottom-[3%] text-center font-[family-name:var(--font-playfair-display)] text-[clamp(0.9rem,1.4vw,1.15rem)] italic text-on-surface">
+        <figcaption className="px-2 pb-1 pt-3 text-center font-[family-name:var(--font-playfair-display)] text-[clamp(0.9rem,1.4vw,1.15rem)] italic text-on-surface">
           {caption}
         </figcaption>
       )}

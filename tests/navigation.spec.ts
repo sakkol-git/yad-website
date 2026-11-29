@@ -63,3 +63,27 @@ test("phone navigation hides collapsed links and restores focus after Escape", a
   await expect(drawer).toHaveCount(0);
   await expect(toggle).toBeFocused();
 });
+
+test("program and involvement anchors reach their sections without tablet overflow", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.goto("/programs");
+  await page.getByRole("link", { name: "Explore The Framework" }).click();
+  await expect(page.locator("#programs-framework")).toBeInViewport();
+  await page.goto("/get-involved");
+  await page.getByRole("link", { name: "Explore ways to help" }).click();
+  await expect(page.locator("#pathways")).toBeInViewport();
+  await expect(
+    page.locator("#pathways").getByRole("link").filter({ hasText: "Apply to Mentor" }),
+  ).toHaveAttribute("href", "/get-involved/volunteer");
+  await expect(
+    page.locator("#pathways").getByRole("link").filter({ hasText: "Partner With Us" }),
+  ).toHaveAttribute("href", "/partner");
+  for (const route of ["/get-involved", "/impact"]) {
+    await page.goto(route);
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(1024);
+  }
+});

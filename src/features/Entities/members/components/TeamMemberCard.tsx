@@ -11,11 +11,22 @@ export function TeamMemberCard({
   image,
   extra,
   href,
+  headingLevel: Heading = "h3",
 }: TeamMemberCardProps) {
+  // A taped photo print. Neighbours lean opposite ways (set by position in the grid, so a card
+  // needs no index) and straighten when pointed at.
   const content = (
-    <div className={cn("relative w-full group", extra)}>
-      {/* Image Block */}
-      <div className="relative w-full aspect-[4/5] overflow-hidden mb-5">
+    <div
+      className={cn(
+        "group relative flex h-full w-full flex-col rounded-md border border-outline-variant/30 bg-surface p-3 pb-6 shadow-[0_18px_40px_-20px_rgb(17_20_19/0.4)] transition-[rotate,translate] duration-300 motion-safe:group-hover:-translate-y-1",
+        extra,
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className="krama absolute -top-3 left-1/2 z-10 h-6 w-24 -translate-x-1/2 -rotate-2 opacity-90"
+      />
+      <div className="relative mb-5 aspect-[4/5] w-full overflow-hidden rounded-sm bg-surface-container">
         <ImageRevealMask className="w-full h-full">
           <SafeImage
             fallbackInitials={name
@@ -34,13 +45,15 @@ export function TeamMemberCard({
       </div>
 
       {/* Text Content */}
-      <div className="flex flex-col items-start text-left">
-        <span className="kicker-label text-on-surface-variant mb-2">{role}</span>
-        <h3 className="text-2xl font-light text-on-surface tracking-tight mb-3 transition-colors group-hover:text-primary">
+      <div className="flex flex-col items-start px-2 text-left">
+        <span className="mb-3 rounded-full bg-secondary-container px-3 py-1 text-xs font-bold uppercase tracking-widest text-on-secondary-container">
+          {role}
+        </span>
+        <Heading className="mb-2 text-2xl font-medium tracking-tight text-on-surface transition-colors group-hover:text-primary">
           {name}
-        </h3>
+        </Heading>
         {description && (
-          <p className="text-sm text-on-surface-variant font-light line-clamp-3 leading-relaxed">
+          <p className="line-clamp-3 text-sm leading-relaxed text-on-surface-variant">
             {description}
           </p>
         )}
@@ -50,11 +63,14 @@ export function TeamMemberCard({
 
   if (href) {
     return (
-      <Link href={href} className="group cursor-pointer block h-full w-full">
+      <Link
+        href={href}
+        className="group block h-full w-full cursor-pointer rounded-md transition-[rotate] duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-8 focus-visible:ring-offset-background md:odd:-rotate-1 md:even:rotate-1 motion-safe:md:hover:rotate-0"
+      >
         {content}
       </Link>
     );
   }
 
-  return <div className="group h-full w-full">{content}</div>;
+  return <div className="group h-full w-full md:odd:-rotate-1 md:even:rotate-1">{content}</div>;
 }

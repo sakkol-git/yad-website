@@ -34,4 +34,5 @@ export interface TeamMember {
 
 export interface TeamMemberCardProps extends TeamMember {
   extra?: string;
+  headingLevel?: "h3" | "h4";
 }

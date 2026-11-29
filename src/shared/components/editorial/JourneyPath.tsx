@@ -11,7 +11,7 @@ export function JourneyPath({ className }: { className?: string }) {
       viewBox="0 0 1200 120"
       preserveAspectRatio="none"
       className={cn(
-        "pointer-events-none absolute inset-x-0 top-1/2 hidden h-28 -translate-y-1/2 text-primary/30 lg:block",
+        "pointer-events-none absolute inset-x-0 top-1/2 hidden h-28 w-full -translate-y-1/2 text-primary/30 lg:block",
         className,
       )}
     >

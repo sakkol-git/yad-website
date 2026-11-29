@@ -1,13 +1,22 @@
+import { PaperCard } from "@/shared/components/editorial";
 import Image from "next/image";
 import Link from "next/link";
 import { COMMUNITY_UPDATES } from "@/shared/constants/impact-updates";
 
-export function CommunityUpdates({ limit }: { limit?: number }) {
+export function CommunityUpdates({
+  limit,
+  headingLevel: Heading = "h3",
+}: {
+  limit?: number;
+  headingLevel?: "h2" | "h3";
+}) {
   const updates = limit ? COMMUNITY_UPDATES.slice(0, limit) : COMMUNITY_UPDATES;
   if (updates.length === 0) {
     return (
       <div className="rounded-control border border-outline-variant/40 p-8 md:p-12">
-        <h3 className="text-2xl font-light text-primary">New updates will appear here</h3>
+        <Heading className="text-2xl font-medium text-primary">
+          New updates will appear here
+        </Heading>
         <p className="mt-3 max-w-xl text-on-surface-variant">
           Explore our programs and upcoming events while we prepare our next community update.
         </p>
@@ -25,10 +34,7 @@ export function CommunityUpdates({ limit }: { limit?: number }) {
   return (
     <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
       {updates.map((update) => (
-        <article
-          key={update.id}
-          className="overflow-hidden rounded-control border border-outline-variant/40"
-        >
+        <PaperCard tone="paper" key={update.id} className="overflow-hidden [&>div]:p-0">
           {update.image && (
             <div className="relative aspect-[4/3]">
               <Image
@@ -49,7 +55,7 @@ export function CommunityUpdates({ limit }: { limit?: number }) {
             <p className="text-sm text-on-surface-variant">
               {update.category} · <time dateTime={update.date}>{update.date}</time>
             </p>
-            <h3 className="mt-3 text-2xl font-light text-primary">{update.title}</h3>
+            <Heading className="mt-3 text-2xl font-medium text-primary">{update.title}</Heading>
             <p className="mt-3 leading-relaxed text-on-surface-variant">{update.summary}</p>
             {update.href && (
               <Link
@@ -60,7 +66,7 @@ export function CommunityUpdates({ limit }: { limit?: number }) {
               </Link>
             )}
           </div>
-        </article>
+        </PaperCard>
       ))}
     </div>
   );

@@ -1,30 +1,33 @@
 import Link from "next/link";
 import { Button } from "@/shared/components/ui/Button";
 import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
-import { TextReveal } from "@/shared/components/animations/TextReveal";
-import { StaggerGroup } from "@/shared/components/animations/StaggerGroup";
+import { Mark, Statement } from "@/shared/components/editorial";
 
+/** The homepage's closing call: a taped forest card with the two ways to take part. */
 export function HomeCTA() {
   return (
-    <section className="py-section-gap px-margin-mobile md:px-margin-desktop mb-20">
-      <RevealOnScroll
-        y={36}
-        className="max-w-4xl mx-auto bg-primary text-white border border-outline-variant/30 rounded-md p-12 md:p-20 text-center relative overflow-hidden"
-      >
-        <div className="absolute inset-0 bg-primary opacity-90 z-0" />
-
-        <StaggerGroup y={20} className="relative z-10 flex flex-col items-center text-center">
-          <div className="w-6 h-[1px] bg-white mb-6" />
-          <TextReveal
-            as="h2"
-            text="Invest in Potential"
-            className="text-4xl md:text-5xl font-light tracking-tighter mb-6"
+    <section aria-labelledby="home-cta" className="bg-background px-4 pt-12 sm:px-6 lg:px-8">
+      <RevealOnScroll y={36} className="relative mx-auto max-w-5xl">
+        <span
+          aria-hidden="true"
+          className="krama absolute -top-3 left-1/2 z-10 h-7 w-32 -translate-x-1/2 -rotate-2 opacity-90 [--krama-ink:rgb(224_140_0/0.55)]"
+        />
+        <div className="relative overflow-hidden rounded-md bg-primary px-6 py-16 text-center text-on-primary shadow-[0_28px_60px_-28px_rgb(17_20_19/0.6)] md:px-16 md:py-24">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-20 -top-20 size-72 rounded-full bg-secondary-fixed/15 blur-3xl"
           />
-          <p className="text-sm font-light leading-relaxed text-white/90 max-w-2xl mb-10">
+          <Statement id="home-cta" className="relative mb-6 text-on-primary lg:text-7xl">
+            Invest in{" "}
+            <Mark variant="scribble" accent>
+              Potential
+            </Mark>
+          </Statement>
+          <p className="relative mx-auto mb-10 max-w-2xl text-base leading-relaxed text-on-primary/90">
             Whether you choose to fund a scholarship, mentor a student, or partner with our
             initiatives, your involvement is the catalyst for lasting change.
           </p>
-          <div className="flex flex-wrap justify-center gap-4">
+          <div className="relative flex flex-wrap justify-center gap-4">
             <Button variant="secondary" size="lg" asChild>
               <Link href="/donate">Fund a Future</Link>
             </Button>
@@ -37,7 +40,7 @@ export function HomeCTA() {
               <Link href="/get-involved">Get Involved</Link>
             </Button>
           </div>
-        </StaggerGroup>
+        </div>
       </RevealOnScroll>
     </section>
   );
