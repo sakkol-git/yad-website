@@ -1,3 +1,4 @@
+import { CommunityCards } from "@/features/Static/homepage/CommunityCards";
 import type { Metadata } from "next";
 import { OrganizationSchema } from "@/shared/components/seo/OrganizationSchema";
 import { WebSiteSchema } from "@/shared/components/seo/WebSiteSchema";
@@ -82,6 +83,7 @@ export default function Home() {
       <ProgramCards />
       <MeasurableImpactSection />
       <ImpactPreview />
+      <CommunityCards />
       <HomeCTA />
     </main>
   );
