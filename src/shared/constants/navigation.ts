@@ -27,6 +27,7 @@ export const NAV_LINKS: NavLink[] = [
     label: "Our Work",
     subLinks: [
       { href: "/programs", label: "Core Programs" },
+      { href: "/community-centers", label: "Community Centers" },
       { href: "/services", label: "Our Services" },
       { href: "/event", label: "Events" },
     ],
