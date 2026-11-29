@@ -35,6 +35,7 @@ declare module "react-simple-maps" {
   }
 
   export interface GeographyProps {
+    tabIndex?: number;
     geography: Geography;
     key?: string;
     fill?: string;

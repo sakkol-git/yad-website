@@ -1,3 +1,4 @@
+import { CambodiaImpactMap } from "@/features/Static/impact/CambodiaImpactMap/CambodiaImpactMap";
 import Link from "next/link";
 import { IMPACT_REPORTING } from "@/shared/constants/impact-updates";
 import { CommunityUpdates } from "./CommunityUpdates";
@@ -67,6 +68,7 @@ export function ImpactOverview() {
           <p className="mt-4 text-sm text-on-surface-variant">Source: {IMPACT_REPORTING.source}</p>
         )}
       </section>
+      <CambodiaImpactMap />
       <section aria-labelledby="impact-areas">
         <h2 id="impact-areas" className="mb-8 text-3xl font-light text-primary">
           How support becomes opportunity

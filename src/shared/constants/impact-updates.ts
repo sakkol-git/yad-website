@@ -80,3 +80,41 @@ export const COMMUNITY_UPDATES: CommunityUpdate[] = [
     },
   },
 ];
+
+// Province keys match the boundary names in public/assets/data/cambodia.topo.json.
+// Replace the example breakdown and its source together before publishing verified figures.
+export const PROVINCE_REPORTING = {
+  isSample: true,
+  period: "January–June 2026",
+  source: "Illustrative province breakdown",
+  provinces: [
+    {
+      boundary: "Phnom Penh",
+      name: "Phnom Penh",
+      children: 240,
+      activity: "Community education",
+      detail: "English lessons and reading activities for community children.",
+    },
+    {
+      boundary: "Siemréab",
+      name: "Siem Reap",
+      children: 160,
+      activity: "Digital literacy",
+      detail: "Computer practice and introductory digital skills sessions.",
+    },
+    {
+      boundary: "Batdâmbâng",
+      name: "Battambang",
+      children: 140,
+      activity: "Nutrition support",
+      detail: "Shared meals alongside activities on hygiene and healthy living.",
+    },
+    {
+      boundary: "Kâmpóng Cham",
+      name: "Kampong Cham",
+      children: 100,
+      activity: "Learning materials",
+      detail: "School supplies and learning materials for community classes.",
+    },
+  ],
+};

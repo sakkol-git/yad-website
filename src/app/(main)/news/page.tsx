@@ -1,3 +1,4 @@
+import { CambodiaImpactMap } from "@/features/Static/impact/CambodiaImpactMap/CambodiaImpactMap";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CommunityUpdates } from "@/features/Static/impact/CommunityUpdates";
@@ -32,6 +33,7 @@ export default function NewsPage() {
           </p>
         </header>
         <CommunityUpdates />
+        <CambodiaImpactMap />
         <div className="mt-12 flex flex-wrap gap-6 border-t border-outline-variant/40 pt-8">
           <Link className="text-primary underline underline-offset-4" href="#footer-newsletter">
             Subscribe for updates

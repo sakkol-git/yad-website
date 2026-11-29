@@ -1,83 +1,58 @@
 "use client";
 
-import { ComposableMap, Geographies, Geography, Marker, ZoomableGroup } from "react-simple-maps";
-import { MAP_TOKENS, type ImpactNode } from "@/shared/constants/infographic-tokens";
-import { ImpactNodeMarker } from "./ImpactNode";
-
-const GEO_URL = "/assets/data/cambodia.topo.json";
-
-interface CambodiaMapClientProps {
-  nodes: ImpactNode[];
-  activeProvinceNames: Set<string>;
-  activeNode: ImpactNode | null;
-  hoveredNode: ImpactNode | null;
-  maxStudents: number;
-  onHoverNode: (node: ImpactNode | null) => void;
-  onClickNode: (node: ImpactNode) => void;
-}
+import { ComposableMap, Geographies, Geography } from "react-simple-maps";
+import { PROVINCE_REPORTING } from "@/shared/constants/impact-updates";
 
 export default function CambodiaMapClient({
-  nodes,
-  activeProvinceNames,
-  activeNode,
-  hoveredNode,
-  maxStudents,
-  onHoverNode,
-  onClickNode,
-}: CambodiaMapClientProps) {
+  selected,
+  onSelect,
+}: {
+  selected: string;
+  onSelect: (boundary: string) => void;
+}) {
   return (
     <ComposableMap
       projection="geoMercator"
-      projectionConfig={{
-        center: [104.9, 12.6],
-        scale: 7000,
-      }}
-      width={800}
-      height={600}
+      projectionConfig={{ center: [104.9, 12.55], scale: 6100 }}
+      width={680}
+      height={490}
       style={{ width: "100%", height: "auto" }}
     >
-      <ZoomableGroup center={[104.9, 12.6]} zoom={1} minZoom={1} maxZoom={1}>
-        <Geographies geography={GEO_URL}>
-          {({ geographies }) =>
-            geographies.map((geo) => {
-              const provinceName = geo.properties.name;
-              const isActiveProvince = activeProvinceNames.has(provinceName);
-              return (
-                <Geography
-                  key={geo.rsmKey}
-                  geography={geo}
-                  fill={isActiveProvince ? MAP_TOKENS.cambodiaFillActive : MAP_TOKENS.cambodiaFill}
-                  stroke={MAP_TOKENS.cambodiaStroke}
-                  strokeWidth={0.8}
-                  style={{
-                    default: { outline: "none" },
-                    hover: {
-                      fill: isActiveProvince ? MAP_TOKENS.cambodiaFillActive : "#D5D7D3",
-                      outline: "none",
-                      cursor: "pointer",
-                    },
-                    pressed: { outline: "none" },
-                  }}
-                />
-              );
-            })
-          }
-        </Geographies>
-
-        {/* Impact Nodes */}
-        {nodes.map((node, i) => (
-          <Marker key={node.id} coordinates={node.coordinates}>
-            <ImpactNodeMarker
-              node={node}
-              index={i}
-              isActive={activeNode?.id === node.id || hoveredNode?.id === node.id}
-              onHover={onHoverNode}
-              onClick={onClickNode}
-              maxStudents={maxStudents}
-            />
-          </Marker>
-        ))}
-      </ZoomableGroup>
+      <Geographies geography="/assets/data/cambodia.topo.json">
+        {({ geographies }) =>
+          geographies.map((geo) => {
+            const boundary = geo.properties.name;
+            const province = PROVINCE_REPORTING.provinces.find(
+              (item) => item.boundary === boundary,
+            );
+            const fill = province
+              ? boundary === selected
+                ? "var(--color-primary)"
+                : "#81ad95"
+              : "#e2e3d8";
+            return (
+              <Geography
+                key={geo.rsmKey}
+                geography={geo}
+                tabIndex={-1}
+                aria-label={province?.name ?? boundary}
+                fill={fill}
+                stroke="var(--color-cream)"
+                strokeWidth={1.3}
+                onClick={province ? () => onSelect(boundary) : undefined}
+                style={{
+                  default: { outline: "none" },
+                  hover: {
+                    fill: province ? "var(--color-primary)" : fill,
+                    cursor: province ? "pointer" : "default",
+                  },
+                  pressed: { fill },
+                }}
+              />
+            );
+          })
+        }
+      </Geographies>
     </ComposableMap>
   );
 }
