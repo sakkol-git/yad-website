@@ -26,7 +26,7 @@ export function VisionSection() {
           {/* Left Column: Mission Statement */}
           <StaggerGroup
             y={24}
-            className="flex flex-col h-full bg-surface p-8 md:p-12 rounded-md border border-outline-variant/30 justify-center"
+            className="flex flex-col h-full bg-background p-8 md:p-12 rounded-md border border-outline-variant/30 justify-center"
           >
             <div className="inline-flex items-center gap-4 mb-8">
               <div className="w-6 h-[1px] bg-primary" />
