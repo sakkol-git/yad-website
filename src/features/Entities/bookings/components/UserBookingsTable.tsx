@@ -56,9 +56,7 @@ export function UserBookingsTable({ bookings }: UserBookingsTableProps) {
       id: "room",
       header: "Room",
       cell: (row) => (
-        <span className="font-headline-sm text-headline-sm text-on-surface">
-          {row.rooms?.name || "Any Room"}
-        </span>
+        <span className="text-headline-sm text-on-surface">{row.rooms?.name || "Any Room"}</span>
       ),
     },
     {

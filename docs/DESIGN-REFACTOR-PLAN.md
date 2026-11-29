@@ -327,7 +327,7 @@ Review screenshots are saved outside the repository in the shared session notes,
 donors-tablet-fixture.png. Member/donor/event data in these previews is synthetic local test data.
 
 
-### Phase 4 (built locally, awaiting owner review)
+### Phase 4 (pushed to main with phase 5)
 
 - Added `CalmHeading` for immediately visible page headings. Forms, donation, payment, accounts
   and reading pages use cream canvases and straight white panels with restrained shadows.
@@ -426,3 +426,38 @@ Review screenshots are outside the repository in the shared session notes under 
 contact-tablet.png, donate-phone.png, login-phone.png, register-phone.png, privacy-tablet.png,
 volunteer-tablet.png, financials-tablet-fixture.png, 404-phone.png and
 root-error-without-stylesheet-phone.png. Financial-report records in that preview are synthetic.
+
+
+### Phase 5 and final review (pushed to main)
+
+Review of phases 2–4 (Codex): checked the homepage, programs, Get Involved, donate, login and the
+restyled pages at phone and desktop widths, the content withdrawals against
+`docs/documents/CORE.md`, and reran every check. No regressions found.
+
+Member portal (tool level: colours and type only, no tilts, tape or marks):
+- Portal layout uses the public cream canvas and white surfaces, with a thin forest krama edge
+  under the header. Header shows the YAD logo; "Portal" uses `secondary-text` (the old saffron
+  text failed contrast).
+- `PortalPageHeader`: kicker "Member portal" and a forest headline. `PortalPageLayout` drops a
+  no-op entrance-animation class. `SummaryCard`: white paper card with a colour top edge and
+  tone icon; small accent text uses the darker ink of each colour (4.5:1).
+- Dashboard, volunteer and member bookings/donations tables: removed `font-light` and font-family
+  classes that had no effect; saffron and blue small text switched to the accessible inks.
+- Authenticated portal screens were checked through a temporary local preview with sample props
+  (removed before commit); real signed-in journeys still need operator testing.
+
+Clean-up of unused code (rendered nowhere; contained the old styling and the unverified "94%"
+figures flagged earlier):
+- Deleted 17 components: VoicesOfImpact, GlobalFootprint, DonorCalculator, StudentJourney
+  (section and card), homepage infographics (WaffleChart, EnhancedStatCard), financial charts
+  (AllocationDonut, GrowthBarChart, EfficiencyBars, CustomChartTooltip), unused map pieces
+  (ProvinceTooltip, ProvinceStatsPanel, ImpactNode and its CSS), PartnerLogos, DonationOptions,
+  DonationImpact, AnimatedCounter.
+- Removed their constants (`donations.ts`, homepage METRICS/VOICES_DATA/PARTNERS, chart data,
+  impact nodes and journey stages) and the `recharts` and `react-is` dependencies.
+
+Validation: TypeScript, lint (0 errors), 135 unit tests, production build, Playwright 66 passed /
+17 authenticated skipped. Lighthouse 13.6 (local): `/` 100/100 and `/impact` 92/100
+(mobile/desktop), Accessibility 100, Agentic Browsing 3/3, CLS ≤ 0.001. No high-severity
+production dependency advisories (moderate Sentry build-plugin advisories pre-exist on main).
+

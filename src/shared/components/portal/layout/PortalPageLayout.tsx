@@ -5,16 +5,7 @@ interface PortalPageLayoutProps {
   className?: string;
 }
 
-/**
- * A standardized layout wrapper for all User Portal pages.
- * Ensures consistent padding, max-width constraints, and stacking.
- */
+/** Spacing wrapper for member portal pages. Content shows at once, with no entrance animation. */
 export function PortalPageLayout({ children, className = "" }: PortalPageLayoutProps) {
-  return (
-    <div
-      className={`space-y-6 md:space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 ${className}`}
-    >
-      {children}
-    </div>
-  );
+  return <div className={`space-y-6 md:space-y-8 ${className}`}>{children}</div>;
 }

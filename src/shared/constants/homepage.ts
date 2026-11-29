@@ -27,45 +27,6 @@ export const HERO_STICKERS = [
   },
 ];
 
-export const METRICS = [
-  {
-    value: 500,
-    suffix: "+",
-    label: "Children Reached Weekly",
-    description: "Through nutrition and community education programs.",
-  },
-  {
-    value: 10,
-    suffix: "+",
-    label: "Years of Impact",
-    description: "Building youth leadership across Cambodia.",
-  },
-  {
-    value: 1.2,
-    suffix: "K+",
-    decimals: 1,
-    label: "Youth Empowered",
-    description: "With housing, scholarships, and life skills training.",
-  },
-];
-
-export const VOICES_DATA = [
-  {
-    quote:
-      "The digital literacy program completely changed my trajectory. I now have the skills to build websites and help local businesses transition online.",
-    initial: "S",
-    name: "Sokhem",
-    role: "Alumni, 2023 Cohort",
-  },
-  {
-    quote:
-      "Living in the YAD dormitory provided me the safe space and community I needed to focus entirely on my university studies.",
-    initial: "C",
-    name: "Charya",
-    role: "Current Resident",
-  },
-];
-
 export const PROGRAMS = [
   {
     id: "dormitory",
@@ -108,4 +69,3 @@ export const PROGRAMS = [
     href: "/programs/porridge-for-hope",
   },
 ];
-export const PARTNERS: { name: string; logo: string }[] = [];

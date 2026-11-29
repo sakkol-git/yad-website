@@ -1,4 +1,5 @@
 import React from "react";
+import { Kicker } from "@/shared/components/editorial";
 
 interface PortalPageHeaderProps {
   title: string;
@@ -12,9 +13,10 @@ interface PortalPageHeaderProps {
  */
 export function PortalPageHeader({ title, description, actions }: PortalPageHeaderProps) {
   return (
-    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-outline-variant/30 pb-6 mb-6">
+    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 border-b border-dashed border-primary/30 pb-6 mb-6">
       <div>
-        <h1 className="text-[28px] md:text-[36px] font-bold text-on-background leading-tight tracking-tight">
+        <Kicker className="mb-3">Member portal</Kicker>
+        <h1 className="text-[28px] md:text-[40px] font-extrabold text-primary leading-tight tracking-tighter">
           {title}
         </h1>
         {description && (

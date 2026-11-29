@@ -55,9 +55,7 @@ export function UserDonationsTable({ donations, totalDonated }: UserDonationsTab
         <span className="text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1">
           Total Contributed
         </span>
-        <span className="font-headline-md text-headline-md text-tertiary">
-          ${totalDonated.toFixed(2)}
-        </span>
+        <span className="text-headline-md text-tertiary">${totalDonated.toFixed(2)}</span>
       </div>
       <Button
         variant="default"
@@ -82,9 +80,7 @@ export function UserDonationsTable({ donations, totalDonated }: UserDonationsTab
     {
       id: "amount",
       header: "Amount",
-      cell: (row) => (
-        <span className="font-body-lg text-body-lg font-bold text-on-surface">${row.amount}</span>
-      ),
+      cell: (row) => <span className="text-body-lg font-bold text-on-surface">${row.amount}</span>,
     },
     {
       id: "method",
@@ -130,7 +126,7 @@ export function UserDonationsTable({ donations, totalDonated }: UserDonationsTab
               href={row.receipt_url}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 text-sm font-bold text-tertiary hover:text-tertiary/80 transition-colors p-2 rounded-md hover:bg-tertiary/10"
+              className="inline-flex items-center gap-1 text-sm font-bold text-on-tertiary-container hover:text-on-tertiary-container/80 transition-colors p-2 rounded-md hover:bg-tertiary/10"
             >
               <span className="material-symbols-outlined text-lg">download</span>
               Download

@@ -60,7 +60,7 @@ export function VolunteerPortal({
 
       {/* Discovery Section */}
       <div className="mb-16">
-        <h2 className="font-headline-lg text-headline-lg text-primary mb-8 border-b border-outline-variant/30 pb-4 tracking-tight">
+        <h2 className="text-headline-lg font-bold text-primary mb-8 border-b border-outline-variant/30 pb-4 tracking-tight">
           Active Opportunities
         </h2>
 
@@ -73,19 +73,19 @@ export function VolunteerPortal({
               >
                 <div className="flex-1 flex flex-col">
                   <div className="flex justify-between items-start mb-6">
-                    <span className="text-secondary font-label-bold text-xs uppercase tracking-widest">
+                    <span className="text-secondary-text text-xs uppercase tracking-widest">
                       Open Deployment
                     </span>
                   </div>
-                  <h3 className="font-headline-sm text-xl text-on-surface mb-3 tracking-wide">
+                  <h3 className="text-xl font-semibold text-on-surface mb-3 tracking-tight">
                     {event.name}
                   </h3>
-                  <p className="font-body-md text-on-surface-variant mb-8 line-clamp-3 flex-1 leading-relaxed">
+                  <p className="text-on-surface-variant mb-8 line-clamp-3 flex-1 leading-relaxed">
                     {event.description}
                   </p>
 
                   {event.venue && (
-                    <div className="flex items-center gap-3 text-xs font-label-bold text-on-surface-variant uppercase tracking-widest mb-8">
+                    <div className="flex items-center gap-3 text-xs text-on-surface-variant uppercase tracking-widest mb-8">
                       <span className="material-symbols-outlined text-base">location_on</span>
                       {event.venue}
                     </div>
@@ -107,7 +107,7 @@ export function VolunteerPortal({
               <span className="material-symbols-outlined text-3xl text-on-surface-variant/30 mb-4">
                 search_off
               </span>
-              <p className="font-headline-sm text-on-surface-variant">No active deployments.</p>
+              <p className="text-on-surface-variant">No active deployments.</p>
             </div>
           )}
         </div>
@@ -115,7 +115,7 @@ export function VolunteerPortal({
 
       {/* Tracking Section */}
       <div>
-        <h2 className="font-headline-lg text-headline-lg text-primary mb-8 border-b border-outline-variant/30 pb-4 tracking-tight">
+        <h2 className="text-headline-lg font-bold text-primary mb-8 border-b border-outline-variant/30 pb-4 tracking-tight">
           My Active Deployments
         </h2>
 
@@ -129,12 +129,12 @@ export function VolunteerPortal({
                 <div className="flex-1">
                   <div className="flex justify-between items-start mb-6">
                     <span
-                      className={`inline-flex items-center text-xs font-label-bold uppercase tracking-widest
+                      className={`inline-flex items-center text-xs uppercase tracking-widest
                       ${
                         vol.status === "Approved"
                           ? "text-primary"
                           : vol.status === "Pending"
-                            ? "text-secondary"
+                            ? "text-secondary-text"
                             : vol.status === "Completed"
                               ? "text-tertiary"
                               : "text-error"
@@ -144,15 +144,15 @@ export function VolunteerPortal({
                     </span>
                   </div>
 
-                  <h3 className="font-headline-sm text-xl text-on-surface mb-3 tracking-wide">
+                  <h3 className="text-xl font-semibold text-on-surface mb-3 tracking-tight">
                     {vol.events?.name}
                   </h3>
-                  <p className="font-body-md text-sm text-on-surface-variant line-clamp-2 mb-6 leading-relaxed">
+                  <p className="text-sm text-on-surface-variant line-clamp-2 mb-6 leading-relaxed">
                     {vol.events?.description}
                   </p>
 
                   {vol.events?.venue && (
-                    <div className="flex items-center gap-3 text-xs font-label-bold text-on-surface-variant uppercase tracking-widest">
+                    <div className="flex items-center gap-3 text-xs text-on-surface-variant uppercase tracking-widest">
                       <span className="material-symbols-outlined text-base">location_on</span>
                       {vol.events.venue}
                     </div>
@@ -162,9 +162,7 @@ export function VolunteerPortal({
             ))
           ) : (
             <div className="col-span-full py-16 rounded-md bg-surface-container border border-outline-variant/30 text-center flex flex-col items-center justify-center">
-              <p className="font-headline-sm text-on-surface-variant">
-                You have no active deployment records.
-              </p>
+              <p className="text-on-surface-variant">You have no active deployment records.</p>
             </div>
           )}
         </div>

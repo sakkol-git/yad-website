@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/shared/lib/supabase/client";
@@ -20,16 +21,23 @@ export function PortalHeader() {
   };
 
   return (
-    <header className="bg-surface-container-lowest border-b border-outline-variant/30 sticky top-0 z-40">
+    <header className="bg-surface sticky top-0 z-40">
       <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">
         <div className="flex justify-between items-center h-16">
           <div className="flex items-center gap-4 md:gap-8">
             <Link href="/portal/dashboard" className="flex items-center gap-2 group">
-              <div className="w-8 h-8 bg-secondary rounded-sm flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform duration-300">
-                <span className="material-symbols-outlined text-on-secondary text-xl">group</span>
-              </div>
-              <span className="font-bold text-xl tracking-tight text-on-surface group-hover:text-secondary transition-colors duration-300">
-                YAD<span className="text-secondary">Portal</span>
+              <Image
+                src="/assets/images/yad_logo.png"
+                alt=""
+                width={36}
+                height={36}
+                className="size-9 object-contain"
+              />
+              <span className="text-xl font-extrabold uppercase tracking-widest text-primary">
+                YAD{" "}
+                <span className="font-semibold normal-case tracking-normal text-secondary-text">
+                  Portal
+                </span>
               </span>
             </Link>
 
@@ -75,7 +83,6 @@ export function PortalHeader() {
               <span className="material-symbols-outlined text-lg">public</span>
               <span className="hidden lg:inline">Website</span>
             </Link>
-
 
             <button
               title="Sign Out"

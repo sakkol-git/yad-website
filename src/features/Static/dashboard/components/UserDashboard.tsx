@@ -26,10 +26,10 @@ export function UserDashboard({
         <div className="absolute top-0 left-0 w-1 h-full bg-primary" />
 
         <div className="relative z-10 max-w-3xl">
-          <h1 className="font-headline-lg text-headline-lg text-on-surface mb-6">
+          <h1 className="text-headline-lg font-bold tracking-tight text-primary mb-6">
             {greeting}, {user.user_metadata?.first_name || "Friend"}!
           </h1>
-          <p className="font-body-md text-body-md text-on-surface-variant max-w-2xl">
+          <p className="text-body-md text-on-surface-variant max-w-2xl">
             Welcome to your personal YAD Cambodia portal. Manage your homestay bookings, track your
             donation history, and find new opportunities to volunteer with our community.
           </p>
@@ -64,20 +64,18 @@ export function UserDashboard({
         >
           {upcomingBooking ? (
             <div className="bg-surface-container p-4 rounded-sm border border-outline-variant/10">
-              <p className="font-label-md text-label-md text-primary uppercase tracking-[0.2em] mb-2">
+              <p className="text-xs font-bold text-primary uppercase tracking-[0.2em] mb-2">
                 Upcoming Stay
               </p>
-              <p className="font-body-lg text-body-lg text-on-surface mb-1">
-                {upcomingBooking.rooms?.name}
-              </p>
-              <p className="text-sm font-light text-on-surface-variant flex items-center gap-1">
+              <p className="text-body-lg text-on-surface mb-1">{upcomingBooking.rooms?.name}</p>
+              <p className="text-sm text-on-surface-variant flex items-center gap-1">
                 <span className="material-symbols-outlined text-base">calendar_today</span>
                 {new Date(upcomingBooking.check_in).toLocaleDateString()}
               </p>
             </div>
           ) : (
             <div className="h-full flex flex-col justify-center">
-              <p className="font-body-md text-body-md text-on-surface-variant">
+              <p className="text-body-md text-on-surface-variant">
                 You don't have any upcoming bookings. Plan your next stay with us!
               </p>
             </div>
@@ -93,23 +91,23 @@ export function UserDashboard({
         >
           {recentDonation ? (
             <div className="bg-surface-container p-4 rounded-sm border border-outline-variant/10">
-              <p className="font-label-md text-label-md text-tertiary uppercase tracking-[0.2em] mb-2">
+              <p className="text-xs font-bold text-on-tertiary-container uppercase tracking-[0.2em] mb-2">
                 Recent Contribution
               </p>
-              <p className="font-headline-md text-headline-md text-on-surface mb-1">
+              <p className="text-headline-md text-on-surface mb-1">
                 {recentDonation.amount.toLocaleString("en-US", {
                   style: "currency",
                   currency: "USD",
                 })}
               </p>
-              <p className="text-sm font-light text-on-surface-variant flex items-center gap-1">
+              <p className="text-sm text-on-surface-variant flex items-center gap-1">
                 <span className="material-symbols-outlined text-base">info</span>
                 Status: {recentDonation.status}
               </p>
             </div>
           ) : (
             <div className="h-full flex flex-col justify-center">
-              <p className="font-body-md text-body-md text-on-surface-variant">
+              <p className="text-body-md text-on-surface-variant">
                 You haven't made any donations yet. Your support helps empower the youth of
                 Cambodia.
               </p>
@@ -126,23 +124,23 @@ export function UserDashboard({
         >
           {recentVolunteer ? (
             <div className="bg-surface-container p-4 rounded-sm border border-outline-variant/10">
-              <p className="font-label-md text-label-md text-secondary uppercase tracking-[0.2em] mb-2">
+              <p className="text-xs font-bold text-secondary-text uppercase tracking-[0.2em] mb-2">
                 Latest Engagement
               </p>
               <p
-                className="font-body-lg text-body-lg text-on-surface mb-1 truncate"
+                className="text-body-lg text-on-surface mb-1 truncate"
                 title={recentVolunteer.events?.name || ""}
               >
                 {recentVolunteer.events?.name}
               </p>
-              <p className="text-sm font-light text-on-surface-variant flex items-center gap-1">
+              <p className="text-sm text-on-surface-variant flex items-center gap-1">
                 <span className="material-symbols-outlined text-base">check_circle</span>
                 Status: {recentVolunteer.status}
               </p>
             </div>
           ) : (
             <div className="h-full flex flex-col justify-center">
-              <p className="font-body-md text-body-md text-on-surface-variant">
+              <p className="text-body-md text-on-surface-variant">
                 Join our volunteer network and make a direct impact in the community.
               </p>
             </div>
