@@ -31,6 +31,12 @@ export function ImpactOverview() {
         <h2 id="impact-reporting" className="text-3xl font-light text-primary">
           Our work in numbers
         </h2>
+        {IMPACT_REPORTING.isSample && (
+          <p className="mt-4 rounded-control border border-primary/30 bg-primary/5 p-4 text-primary">
+            <strong>Sample data — design preview.</strong> These figures and the reporting period
+            are illustrative.
+          </p>
+        )}
         <p className="mt-3 text-on-surface-variant">
           {reportingReady
             ? `Reporting period: ${IMPACT_REPORTING.period}`
@@ -42,7 +48,12 @@ export function ImpactOverview() {
               key={metric.label}
               className="rounded-control border border-outline-variant/40 p-6"
             >
-              <dt className="text-lg text-primary">{metric.label}</dt>
+              <dt className="text-lg text-primary">
+                {metric.label}
+                {IMPACT_REPORTING.isSample && (
+                  <span className="ml-2 text-xs uppercase tracking-wide">(sample)</span>
+                )}
+              </dt>
               <dd className="mt-4 text-3xl font-light">
                 {reportingReady && metric.value ? metric.value : "To be updated"}
               </dd>

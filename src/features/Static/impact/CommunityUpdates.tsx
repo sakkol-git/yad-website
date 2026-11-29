@@ -41,6 +41,11 @@ export function CommunityUpdates({ limit }: { limit?: number }) {
             </div>
           )}
           <div className="p-6">
+            {update.isSample && (
+              <p className="mb-4 inline-block rounded-control border border-primary/30 bg-primary/5 px-3 py-1 text-sm text-primary">
+                Sample story · Illustrative photo and date
+              </p>
+            )}
             <p className="text-sm text-on-surface-variant">
               {update.category} · <time dateTime={update.date}>{update.date}</time>
             </p>
