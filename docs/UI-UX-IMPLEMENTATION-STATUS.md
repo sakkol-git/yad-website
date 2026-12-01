@@ -201,3 +201,17 @@ The responsibilities below are proposed review roles. Named owners and sign-off 
 | Accessibility and task completion | Accessibility reviewer and participant coordinator | Record keyboard, VoiceOver and moderated journey results. Track completion and abandonment against the baseline with sample counts. |
 
 Release decision remains pending. Retain the previous deployment identifier and use the staged journey results to make the release decision. A broken critical journey blocks rollout.
+
+## Program pages: pending approvals
+
+Released to `main` in `2be3474` on 2026-12-01 as a static design. CI and deployment were not monitored. Rows 026 and 027 above describe the earlier three program pages. The four current pages share [one layout](../src/features/Static/programs/detail/ProgramDetailPage.tsx), and their text and photos are in [the program content file](../src/shared/constants/programs.ts).
+
+| Item | Status | What remains |
+|---|---|---|
+| Program photos | Pending | The pages and the homepage program rows reuse a few general YAD photos as temporary images. Replace them with 4–6 photos per program, with permission to show the children (the project owner has said YAD can provide these). Confirm the source and any editing of the current photos. |
+| Impact photo description | Pending | The update using `donation-classroom.webp` describes it as "Students in a classroom". The image shows a group holding certificates. |
+| Wording not taken directly from the brochures | Pending approval | Review the service-learning step titles and sentences ("Supported", "Trained", "Serving"), the headings "How the programs connect", "Growing through ACTIONS", "Growing leaders", "Rooted in", "Equal opportunities", "Learning, play and care", "More than porridge" and "Moments from YAD", the shortened core value descriptions, the program summaries and the shortened brochure tagline on `/programs`. |
+| Claims to check against `CORE.md` | Pending correction | The digital page says "Mentorship for each student"; the brochures name mentorship without promising it to each student. The porridge page's "Each gathering" list and four steps present every food and activity as part of each gathering; the brochures do not say that. |
+| Staff program management | Pending founder decision | **Admin > Programs** saves records that no public page reads, and its delete message says the program is removed from the website. Decide whether staff manage program content. |
+| Unknown program addresses | Known limitation | An address such as `/programs/not-a-program` shows "Page Not Found" with HTTP status 200. |
+| Human testing | Pending | With reduced motion, the pages showed no sideways scrolling at 390px and 1440px. Screenshots were reviewed by eye at 1440px, and at 390px for `/programs` only. Review of the other phone layouts and keyboard, screen reader, motion and real device checks remain. |
