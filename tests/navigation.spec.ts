@@ -151,22 +151,25 @@ test("an unknown program address shows the not-found page", async ({ page }) => 
   await expect(page.getByRole("heading", { level: 1, name: "Page Not Found" })).toBeVisible();
 });
 
-test("community centers overview links both center pages and alternates sides", async ({
-  page,
-}) => {
+test("community centers overview links both centers and opens a door", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/community-centers");
-  for (const [slug, photoOnLeft] of [
-    ["ponlok-tompeang", true],
-    ["ylc-7ng", false],
-  ] as const) {
-    const block = page.locator(`#${slug}`);
-    await expect(block.locator(`a[href="/community-centers/${slug}"]`)).toBeVisible();
-    const photo = await block.getByRole("img").first().boundingBox();
-    const heading = await block.getByRole("heading", { level: 2 }).boundingBox();
-    expect(photo!.x < heading!.x).toBe(photoOnLeft);
+  for (const slug of ["ponlok-tompeang", "ylc-7ng"]) {
+    await expect(page.locator(`#${slug} a[href="/community-centers/${slug}"]`)).toBeVisible();
   }
+  const peek = page.getByRole("button", { name: "Peek inside Ponlok Tompeang Center" });
+  await peek.click();
+  await expect(
+    page.getByRole("button", { name: "Close the door Ponlok Tompeang Center" }),
+  ).toHaveAttribute("aria-pressed", "true");
+});
+
+test("activity finder highlights one group at a time", async ({ page }) => {
+  await page.goto("/community-centers");
+  await page.getByRole("button", { name: "Play", exact: true }).click();
+  await expect(page.getByText("2 play activities highlighted")).toBeVisible();
+  await page.getByRole("button", { name: "Everything" }).click();
+  await expect(page.getByText("All 8 activities")).toBeVisible();
 });
 
 for (const center of ["ponlok-tompeang", "ylc-7ng"]) {

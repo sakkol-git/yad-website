@@ -106,3 +106,17 @@ export const CENTERS: Center[] = [
 export function getCenter(slug: string) {
   return CENTERS.find((center) => center.slug === slug);
 }
+
+export type ActivityGroup = "learn" | "play" | "care";
+
+/** The brochure's community center activities, grouped for the activity finder. */
+export const CENTER_ACTIVITIES: (ProgramItem & { group: ActivityGroup })[] = [
+  { icon: "translate", text: "English classes", group: "learn" },
+  { icon: "computer", text: "Computer classes", group: "learn" },
+  { icon: "local_library", text: "Library & school trips", group: "learn" },
+  { icon: "palette", text: "Art & crafts class", group: "play" },
+  { icon: "sports_soccer", text: "Sport and recreation for children and youth", group: "play" },
+  { icon: "restaurant", text: "Food donation", group: "care" },
+  { icon: "clean_hands", text: "Basic health & hygiene", group: "care" },
+  { icon: "family_restroom", text: "Parent engagement & teaching and support", group: "care" },
+];
