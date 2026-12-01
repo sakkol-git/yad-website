@@ -3,6 +3,21 @@
 This repository serves the YAD Cambodia public website and staff administration. The member portal
 is retired; its records remain available to staff. Visitors can apply, volunteer, inquire about homestays and donate. Changes to those journeys can affect private records, payment state and public claims.
 
+## Official NGO source documents
+
+The project owner designates the following brochures as YAD Cambodia's official, final legal and organizational source documents for program information and the NGO's core purpose.
+
+- [Brochure WHAT-WE-DO YAD-FinalA.pdf](<docs/documents/Brochure WHAT-WE-DO YAD-FinalA.pdf>)
+- [Brochure WHAT-WE-DO YAD-FinalB.pdf](<docs/documents/Brochure WHAT-WE-DO YAD-FinalB.pdf>)
+
+Start with [the full readable core reference](docs/documents/CORE.md), which transcribes both brochures with source locations and extraction notes. Consult the original PDF whenever wording or visual details need verification.
+
+Read both documents before creating or changing content about YAD's mission, purpose, programs, beneficiaries, activities or organizational identity. Together they are the controlling source for those facts. Their stated information takes precedence over conflicting website copy, older project documents, implementation assumptions and generated drafts.
+
+Preserve the meaning, names, scope and commitments stated in these documents when writing, translating or designing content. Claims must be supported by the documents or by an explicit subsequent correction from the project owner. If the documents conflict with each other or omit a required fact, ask the project owner to resolve that specific point before publishing it.
+
+Keep the original PDFs intact in `docs/documents/`. Replacement or revision requires an explicit instruction from the project owner. Record any approved replacement and update these references so future work uses the current authoritative material.
+
 ## Work in the right checkout
 
 Start with `git status -sb`, `git worktree list` and the diff for the affected paths. Check which checkout serves the local preview. Preserve existing staged, unstaged and untracked work. Follow the request through its route, form, action, permission check, persistence and visible result before editing. Use the smallest complete change and stage only its files or hunks.
