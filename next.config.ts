@@ -58,6 +58,18 @@ const nextConfig: NextConfig = {
         destination: "/services",
         permanent: true,
       },
+      // Program pages moved to names that match the brochures.
+      { source: "/programs/dltc", destination: "/programs/dytp", permanent: true },
+      {
+        source: "/programs/community-schools",
+        destination: "/programs/community-education",
+        permanent: true,
+      },
+      {
+        source: "/programs/porridge-for-hope",
+        destination: "/programs/porridge-nutrition",
+        permanent: true,
+      },
       {
         source: "/about/governace",
         destination: "/about/governance",

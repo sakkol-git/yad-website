@@ -18,7 +18,7 @@ test("homepage program discovery opens the programs overview", async ({ page }) 
   await expect(page).toHaveURL(/\/programs$/);
 });
 
-for (const program of ["dltc", "community-schools", "porridge-for-hope"]) {
+for (const program of ["dytp", "digital-literacy", "community-education", "porridge-nutrition"]) {
   test(`${program} keeps its heading inside the reading column`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     for (const width of [390, 768, 1440]) {
@@ -70,8 +70,11 @@ test("program and involvement anchors reach their sections without tablet overfl
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 1024, height: 900 });
   await page.goto("/programs");
-  await page.getByRole("link", { name: "Explore The Framework" }).click();
-  await expect(page.locator("#programs-framework")).toBeInViewport();
+  await page
+    .getByRole("navigation", { name: "Programs on this page" })
+    .getByRole("link", { name: "Porridge" })
+    .click();
+  await expect(page.locator("#porridge-nutrition")).toBeInViewport();
   await page.goto("/get-involved");
   await page.getByRole("link", { name: "Explore ways to help" }).click();
   await expect(page.locator("#pathways")).toBeInViewport();
@@ -113,3 +116,37 @@ for (const route of [
     }
   });
 }
+
+test("old program addresses redirect to the renamed pages", async ({ page }) => {
+  for (const [from, to] of [
+    ["/programs/dltc", "/programs/dytp"],
+    ["/programs/community-schools", "/programs/community-education"],
+    ["/programs/porridge-for-hope", "/programs/porridge-nutrition"],
+  ]) {
+    await page.goto(from);
+    await expect(page).toHaveURL(new RegExp(`${to}$`));
+  }
+});
+
+test("programs overview links every program page and alternates sides", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/programs");
+  for (const slug of ["dytp", "digital-literacy", "community-education", "porridge-nutrition"]) {
+    await expect(page.locator(`#${slug} a[href="/programs/${slug}"]`)).toBeVisible();
+  }
+  const photoLeft = async (slug: string) => {
+    const block = page.locator(`#${slug}`);
+    const photo = await block.getByRole("img").first().boundingBox();
+    const heading = await block.getByRole("heading", { level: 2 }).boundingBox();
+    return photo!.x < heading!.x;
+  };
+  expect(await photoLeft("dytp")).toBe(true);
+  expect(await photoLeft("digital-literacy")).toBe(false);
+  expect(await photoLeft("community-education")).toBe(true);
+  expect(await photoLeft("porridge-nutrition")).toBe(false);
+});
+
+test("an unknown program address shows the not-found page", async ({ page }) => {
+  await page.goto("/programs/not-a-program");
+  await expect(page.getByRole("heading", { level: 1, name: "Page Not Found" })).toBeVisible();
+});

@@ -59,7 +59,7 @@ export default function CommunityCentersPage() {
               supported by YAD.
             </p>
             <Link
-              href="/programs/porridge-for-hope"
+              href="/programs/porridge-nutrition"
               className="mt-5 inline-block underline underline-offset-4"
             >
               Explore the nutrition program

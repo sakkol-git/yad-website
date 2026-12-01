@@ -47,15 +47,15 @@ export function OrganizationSchema() {
           itemOffered: {
             "@type": "Service",
             name: "Dormitory and Youth Training Program",
-            url: "https://yadkh.org/programs",
+            url: "https://yadkh.org/programs/dytp",
           },
         },
         {
           "@type": "Offer",
           itemOffered: {
             "@type": "Service",
-            name: "Digital Innovation",
-            url: "https://yadkh.org/programs",
+            name: "Empowering Youth Through Digital Innovation & IT Literacy/Skills",
+            url: "https://yadkh.org/programs/digital-literacy",
           },
         },
         {
@@ -63,7 +63,7 @@ export function OrganizationSchema() {
           itemOffered: {
             "@type": "Service",
             name: "Community Children & Youth Education and Enrichment Initiative",
-            url: "https://yadkh.org/programs",
+            url: "https://yadkh.org/programs/community-education",
           },
         },
       ],

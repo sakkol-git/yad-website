@@ -9,19 +9,19 @@ const AREAS = [
     title: "A place to learn",
     icon: "home",
     text: "Safe housing and academic resources help rural students pursue university education in Phnom Penh.",
-    href: "/programs/dltc",
+    href: "/programs/dytp",
   },
   {
     title: "Skills for the future",
     icon: "computer",
     text: "Computer access, digital literacy and mentorship support high school students, particularly grades 10–12.",
-    href: "/programs#digital-literacy",
+    href: "/programs/digital-literacy",
   },
   {
     title: "Learning through service",
     icon: "groups",
     text: "Dormitory residents gain leadership experience as teaching assistants in local communities.",
-    href: "/programs/community-schools",
+    href: "/programs/community-education",
   },
 ];
 

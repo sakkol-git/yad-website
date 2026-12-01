@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { PROGRAMS } from "@/shared/constants/programs";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://yadkh.org").replace(/\/+$/, "");
@@ -10,9 +11,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/about/governance", priority: 0.6, changeFrequency: "monthly" as const },
     { path: "/about/team/resident", priority: 0.5, changeFrequency: "monthly" as const },
     { path: "/about/team/alumni", priority: 0.5, changeFrequency: "monthly" as const },
-    { path: "/programs/dltc", priority: 0.7, changeFrequency: "monthly" as const },
-    { path: "/programs/community-schools", priority: 0.7, changeFrequency: "monthly" as const },
-    { path: "/programs/porridge-for-hope", priority: 0.7, changeFrequency: "monthly" as const },
+    ...PROGRAMS.map((program) => ({
+      path: program.href,
+      priority: 0.7,
+      changeFrequency: "monthly" as const,
+    })),
     { path: "/news", priority: 0.6, changeFrequency: "weekly" as const },
     { path: "/report", priority: 0.6, changeFrequency: "monthly" as const },
     { path: "/get-involved/volunteer", priority: 0.6, changeFrequency: "monthly" as const },

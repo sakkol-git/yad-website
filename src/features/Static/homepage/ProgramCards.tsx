@@ -9,10 +9,8 @@ import {
   PhotoPrint,
   Statement,
 } from "@/shared/components/editorial";
-import { PROGRAMS } from "@/shared/constants/homepage";
+import { PROGRAMS } from "@/shared/constants/programs";
 import { cn } from "@/shared/lib/utils";
-
-const ROW_TONES = ["forest", "butter", "sky", "paper"] as const;
 
 /** Homepage programs: each one a taped photo print beside its colour card, alternating sides. */
 export function ProgramCards() {
@@ -21,51 +19,44 @@ export function ProgramCards() {
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <RevealOnScroll className="mb-16 grid grid-cols-1 gap-8 md:grid-cols-12 md:items-end lg:mb-24">
           <div className="md:col-span-7">
-            <Kicker>Strategic interventions</Kicker>
+            <Kicker>Three objectives and one other initiative</Kicker>
             <Statement id="home-programs">
-              Three Pillars of{" "}
+              Our{" "}
               <Mark variant="scribble" accent className="text-primary">
-                Lasting Change
+                Programs
               </Mark>
-              .
             </Statement>
           </div>
-          <p className="text-base leading-relaxed text-on-surface-variant md:col-span-4 md:col-start-9">
-            Each program is meticulously designed to dismantle a specific systemic barrier
-            preventing Cambodia&apos;s youth from reaching their absolute potential.
-          </p>
         </RevealOnScroll>
 
         <ul className="flex flex-col gap-20 lg:gap-28">
           {PROGRAMS.map((program, i) => {
-            const tone = ROW_TONES[i % ROW_TONES.length];
+            const tone = program.tone;
             const flip = i % 2 !== 0;
             return (
               <li
-                key={program.id}
+                key={program.slug}
                 className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10"
               >
                 <RevealOnScroll className={cn("lg:col-span-7", flip && "lg:order-last")}>
                   <PhotoPrint
-                    src={program.imageSrc}
-                    alt={program.imageAlt}
+                    src={program.photo.src}
+                    alt={program.photo.alt}
                     ratio="aspect-[3/2]"
                     sizes="(min-width: 1024px) 56vw, 100vw"
                     tilt={flip ? "right" : "left"}
                   />
                 </RevealOnScroll>
                 <RevealOnScroll delay={0.15} className="lg:col-span-5">
-                  <PaperCard tone={tone} tilt={flip ? "left" : "right"} number={program.index}>
+                  <PaperCard tone={tone} tilt={flip ? "left" : "right"} number={program.number}>
                     <div className="mb-5">
-                      <PaperChip tone={tone}>
-                        {program.index ? `Program ${program.index}` : "Additional initiative"}
-                      </PaperChip>
+                      <PaperChip tone={tone}>{program.label}</PaperChip>
                     </div>
                     <h3 className="mb-4 text-3xl font-medium leading-tight tracking-tight">
                       {program.title}
                     </h3>
                     <p className={cn("mb-8 text-base leading-relaxed", PAPER_TONES[tone].muted)}>
-                      {program.description}
+                      {program.summary}
                     </p>
                     <Link
                       href={program.href}

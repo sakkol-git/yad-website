@@ -9,47 +9,15 @@ import {
   PaperChip,
   PAPER_TONES,
 } from "@/shared/components/editorial";
+import { CORE_PROGRAMS } from "@/shared/constants/programs";
 import { cn } from "@/shared/lib/utils";
 
-/** The three core initiatives, worded as in the brochures (docs/documents/CORE.md). */
-const INITIATIVES = [
-  {
-    number: "01",
-    icon: "apartment",
-    title: "Dormitory and Youth Training Program",
-    short: "DYTP",
-    description:
-      "Safe housing, scholarships and extensive life skills training for promising and talented university students from remote provinces.",
-    audience: "University students",
-    href: "/programs/dltc",
-    tone: "forest",
-    tilt: "left",
-  },
-  {
-    number: "02",
-    icon: "computer",
-    title: "Digital Innovation & IT Literacy",
-    short: "Digital",
-    description:
-      "Computer access, digital literacy, mentorship and life skills for high school students.",
-    audience: "High school students",
-    href: "/programs",
-    tone: "butter",
-    tilt: "right",
-  },
-  {
-    number: "03",
-    icon: "diversity_3",
-    title: "Community Children & Youth Education",
-    short: "Community",
-    description:
-      "English, computer classes, library activities, basic health education and recreation for community children and youth.",
-    audience: "Community children & youth",
-    href: "/programs/community-schools",
-    tone: "sky",
-    tilt: "slight",
-  },
-] as const;
+/** The home page's first look at the programs: a short hook; ProgramCards below tells the story. */
+const TILTS = ["left", "right", "slight"] as const;
+const INITIATIVES = CORE_PROGRAMS.map((program, i) => ({
+  ...program,
+  tilt: TILTS[i % TILTS.length],
+}));
 
 /**
  * Homepage mission: one oversized statement with hand-drawn marks, the story in two short
@@ -133,7 +101,7 @@ export function VisionSection() {
             >
               {INITIATIVES.map((item, i) => (
                 <PaperCard
-                  key={item.number}
+                  key={item.slug}
                   tone={item.tone}
                   tilt={item.tilt}
                   tape
@@ -154,12 +122,9 @@ export function VisionSection() {
                     <PaperChip tone={item.tone}>{item.audience}</PaperChip>
                   </div>
 
-                  <h4 className="mb-3 text-2xl font-medium leading-tight tracking-tight">
+                  <h4 className="mb-10 text-2xl font-medium leading-tight tracking-tight">
                     {item.title}
                   </h4>
-                  <p className={cn("mb-8 text-sm leading-relaxed", PAPER_TONES[item.tone].muted)}>
-                    {item.description}
-                  </p>
 
                   <span className="mt-auto inline-flex items-center gap-2 text-base font-semibold">
                     Explore {item.short}
