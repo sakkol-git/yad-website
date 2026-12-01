@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { StaggerGroup } from "@/shared/components/animations/StaggerGroup";
 import { Kicker, Mark, Statement } from "@/shared/components/editorial";
-import type { Program } from "@/shared/constants/programs";
+import type { Program, ProgramItem } from "@/shared/constants/programs";
 import { cn } from "@/shared/lib/utils";
 
 /** The section that is different on each program page. */
@@ -13,13 +13,36 @@ export function ProgramSpecial({ program }: { program: Program }) {
     case "digital-literacy":
       return <DigitalBridge />;
     case "community-education":
-      return <ActivityWall program={program} />;
+      return (
+        <ActivityWall
+          kicker="Each of our community centers offers"
+          heading={
+            <>
+              Learning, play and <Mark accent>care.</Mark>
+            </>
+          }
+          items={program.offers}
+          footer={
+            <p className="mt-12">
+              <Link
+                href="/community-centers"
+                className="inline-flex min-h-11 items-center gap-2 font-bold text-primary underline underline-offset-4"
+              >
+                Visit our community centers
+                <span aria-hidden="true" className="material-symbols-outlined text-lg">
+                  arrow_forward
+                </span>
+              </Link>
+            </p>
+          }
+        />
+      );
     case "porridge-nutrition":
       return <NutritionSteps />;
   }
 }
 
-function SpecialSection({
+export function SpecialSection({
   id,
   kicker,
   heading,
@@ -267,20 +290,24 @@ const WALL_TONES = [
 ];
 const WALL_TILTS = ["md:-rotate-2", "md:rotate-1", "md:rotate-2", "md:-rotate-1"];
 
-/** Community education as a wall of pinned activity notes, one per activity in the brochure. */
-function ActivityWall({ program }: { program: Program }) {
+/** A wall of pinned activity notes, one per activity. */
+export function ActivityWall({
+  kicker,
+  heading,
+  intro,
+  items,
+  footer,
+}: {
+  kicker: string;
+  heading: ReactNode;
+  intro?: string;
+  items: ProgramItem[];
+  footer?: ReactNode;
+}) {
   return (
-    <SpecialSection
-      id="activity-wall"
-      kicker="Each of our community centers offers"
-      heading={
-        <>
-          Learning, play and <Mark accent>care.</Mark>
-        </>
-      }
-    >
+    <SpecialSection id="activity-wall" kicker={kicker} heading={heading} intro={intro}>
       <StaggerGroup className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {program.offers.map((offer, i) => {
+        {items.map((offer, i) => {
           const tone = WALL_TONES[i % WALL_TONES.length];
           return (
             <div
@@ -309,17 +336,7 @@ function ActivityWall({ program }: { program: Program }) {
           );
         })}
       </StaggerGroup>
-      <p className="mt-12">
-        <Link
-          href="/community-centers"
-          className="inline-flex min-h-11 items-center gap-2 font-bold text-primary underline underline-offset-4"
-        >
-          Visit our community centers
-          <span aria-hidden="true" className="material-symbols-outlined text-lg">
-            arrow_forward
-          </span>
-        </Link>
-      </p>
+      {footer}
     </SpecialSection>
   );
 }

@@ -150,3 +150,34 @@ test("an unknown program address shows the not-found page", async ({ page }) => 
   await page.goto("/programs/not-a-program");
   await expect(page.getByRole("heading", { level: 1, name: "Page Not Found" })).toBeVisible();
 });
+
+test("community centers overview links both center pages and alternates sides", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/community-centers");
+  for (const [slug, photoOnLeft] of [
+    ["ponlok-tompeang", true],
+    ["ylc-7ng", false],
+  ] as const) {
+    const block = page.locator(`#${slug}`);
+    await expect(block.locator(`a[href="/community-centers/${slug}"]`)).toBeVisible();
+    const photo = await block.getByRole("img").first().boundingBox();
+    const heading = await block.getByRole("heading", { level: 2 }).boundingBox();
+    expect(photo!.x < heading!.x).toBe(photoOnLeft);
+  }
+});
+
+for (const center of ["ponlok-tompeang", "ylc-7ng"]) {
+  test(`${center} center page fits every width and marks temporary photos`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    for (const width of [390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`/community-centers/${center}`);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(page.getByText("Temporary photo").first()).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+  });
+}

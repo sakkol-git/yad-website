@@ -22,6 +22,7 @@ export const MATERIAL_ICONS = [
   "auto_stories",
   "bed",
   "book_online",
+  "calculate",
   "calendar_today",
   "card_membership",
   "check",

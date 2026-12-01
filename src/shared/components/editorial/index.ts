@@ -7,3 +7,4 @@ export { PhotoPrint } from "./PhotoPrint";
 export { PageHero } from "./PageHero";
 export { Statement } from "./Statement";
 export { CalmHeading } from "./CalmHeading";
+export { ZigzagPath } from "./ZigzagPath";

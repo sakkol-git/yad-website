@@ -8,7 +8,7 @@ import { CORE_VALUES } from "@/shared/constants/programs";
  * How the programs feed each other: the brochure's service-learning model, where dormitory
  * residents teach in local communities. Shown on /programs and on every program page.
  */
-export function ServiceLearning() {
+export function ServiceLearning({ kicker = "How the programs connect" }: { kicker?: string }) {
   return (
     <section
       aria-labelledby="service-learning"
@@ -20,7 +20,7 @@ export function ServiceLearning() {
         className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-secondary-fixed/15 blur-3xl"
       />
       <div className="container relative mx-auto max-w-container-max px-4 sm:px-6 lg:px-8">
-        <Kicker tone="light">How the programs connect</Kicker>
+        <Kicker tone="light">{kicker}</Kicker>
         <Statement id="service-learning" className="max-w-4xl text-on-primary">
           Our unique{" "}
           <Mark variant="scribble" accent>
