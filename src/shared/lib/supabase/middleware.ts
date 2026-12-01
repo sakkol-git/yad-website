@@ -1,6 +1,7 @@
 import { STAFF_LOGIN_PATH, staffRedirectPath } from "@/lib/staff-access";
 import { isStaff } from "@/server/permissions/roles";
 import { createServerClient } from "@supabase/ssr";
+import { sessionCookieOptions } from "./session-cookies";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function updateSession(request: NextRequest) {
@@ -17,6 +18,7 @@ export async function updateSession(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
+      cookieOptions: sessionCookieOptions(),
       cookies: {
         getAll() {
           return request.cookies.getAll();
@@ -29,13 +31,7 @@ export async function updateSession(request: NextRequest) {
             request,
           });
           cookiesToSet.forEach(({ name, value, options }) => {
-            const secureOptions = {
-              ...options,
-              secure: process.env.NODE_ENV === "production",
-              sameSite: "lax" as const,
-              httpOnly: true,
-            };
-            supabaseResponse.cookies.set(name, value, secureOptions);
+            supabaseResponse.cookies.set(name, value, options);
           });
         },
       },

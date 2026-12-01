@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useFocusTrap } from "@/shared/hooks/useFocusTrap";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { createClient } from "@/shared/lib/supabase/client";
+import { unstable_rethrow, usePathname } from "next/navigation";
+import { logout } from "@/server/actions/auth.actions";
 import { Button } from "@/shared/components/ui/Button";
 import { IconButton } from "./ui/IconButton";
 import { navGroupsFor, type AttentionCounts } from "./nav";
@@ -23,7 +23,8 @@ export function AdminSidebar({ role, email, counts, isOpen = false, onClose }: A
   const groups = navGroupsFor(role);
   const accessLabel = role === "admin" ? "Administrator" : "Manager";
   const pathname = usePathname();
-  const router = useRouter();
+  const [isSigningOut, startSignOut] = useTransition();
+  const [signOutFailed, setSignOutFailed] = useState(false);
   const sidebarRef = useRef<HTMLElement>(null);
   useFocusTrap(sidebarRef, isOpen);
 
@@ -41,11 +42,16 @@ export function AdminSidebar({ role, email, counts, isOpen = false, onClose }: A
     };
   }, [isOpen, onClose]);
 
-  const handleLogout = async () => {
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    router.push("/");
-    router.refresh();
+  const handleLogout = () => {
+    setSignOutFailed(false);
+    startSignOut(async () => {
+      try {
+        await logout();
+      } catch (error) {
+        unstable_rethrow(error); // The action's redirect to the home page.
+        setSignOutFailed(true);
+      }
+    });
   };
 
   return (
@@ -141,12 +147,29 @@ export function AdminSidebar({ role, email, counts, isOpen = false, onClose }: A
             <p className="text-sm font-semibold text-on-surface">{accessLabel}</p>
             {email && <p className="truncate text-xs text-on-surface-variant">{email}</p>}
           </div>
-          <Button size="md" variant="neutral" className="w-full" onClick={handleLogout}>
-            <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
-              logout
-            </span>
-            Sign out
-          </Button>
+          <div>
+            {/* Always present, so screen readers announce the message when it appears. */}
+            <div role="alert">
+              {signOutFailed && (
+                <p className="mb-2 px-1 text-sm font-medium text-error">
+                  You&apos;re still signed in. Check your connection, then try signing out again.
+                </p>
+              )}
+            </div>
+            <Button
+              size="md"
+              variant="neutral"
+              className="w-full"
+              onClick={handleLogout}
+              disabled={isSigningOut}
+              aria-busy={isSigningOut}
+            >
+              <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
+                logout
+              </span>
+              {isSigningOut ? "Signing out…" : "Sign out"}
+            </Button>
+          </div>
         </div>
       </aside>
     </>

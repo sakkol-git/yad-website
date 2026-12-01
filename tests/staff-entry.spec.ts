@@ -65,7 +65,8 @@ test("staff Google sign-in starts PKCE with an admin return path", async ({ page
   expect(authorizationUrl?.searchParams.get("code_challenge_method")).toBe("s256");
   expect(authorizationUrl?.searchParams.get("code_challenge")).toBeTruthy();
   const cookies = await page.context().cookies();
-  expect(cookies.some((cookie) => cookie.name.includes("code-verifier"))).toBe(true);
+  const verifier = cookies.find((cookie) => cookie.name.includes("code-verifier"));
+  expect(verifier).toMatchObject({ httpOnly: true, secure: true, sameSite: "Lax" });
 });
 
 test("an account without staff access is told what to do", async ({ page }) => {

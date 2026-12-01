@@ -1,9 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/shared/lib/supabase/server";
+import { clearSessionCookies } from "@/shared/lib/supabase/session-cookies";
 import { authService } from "../services/auth.service";
 import { getClientIp, rateLimitByIP } from "@/lib/rateLimit";
 import { staffRedirectPath } from "@/lib/staff-access";
@@ -17,15 +17,19 @@ async function allow(key: string, limit: number, window: string) {
   return (await rateLimitByIP(`${key}:${ip}`, limit, window)).success;
 }
 
+/**
+ * Signing out runs on the server because only the server can read the session cookie. This browser
+ * is signed out even if the provider can't be reached.
+ */
 export async function logout() {
   const supabase = await createClient();
   try {
     await authService.logout(supabase);
   } catch (error) {
     logger.error("Logout failed", error);
+    clearSessionCookies(await cookies());
   }
 
-  revalidatePath("/", "layout");
   redirect("/");
 }
 

@@ -35,6 +35,18 @@ Administrators use **Admin > Users**.
 - Administrators cannot remove their own access, and the last administrator cannot be removed. Keep at
   least two administrators who have signed in successfully.
 
+## Sessions and sign out
+
+- Session cookies are `HttpOnly`, `SameSite=Lax` and, in production, `Secure` from the first sign-in.
+  Every server-side Supabase client takes these settings from
+  `src/shared/lib/supabase/session-cookies.ts`.
+- Browser code cannot read the session. Anything that needs it, including **Sign out**, runs on the
+  server. The browser Supabase client is used only for one-time upload links.
+- **Sign out** ends the person's sessions on every device. If Supabase can't be reached, this browser
+  is still signed out and the failure is logged. If the website itself can't be reached, the sidebar
+  says the person is still signed in.
+- There is no inactivity or maximum session length yet.
+
 ## Supabase settings and release order
 
 The website hides password sign-in, but only Supabase settings can switch it off for direct API calls.
@@ -88,6 +100,13 @@ TypeScript, lint, 185 unit tests, a production build with placeholder provider s
 production dependency audit at the high threshold passed. The browser suite passed 66 checks and
 skipped 17 that need a saved staff session. The sign-in page was reviewed at 375px and 1440px.
 
-Still pending operator verification: a real Google sign-in, adding and removing a real staff account
+Session cookie and sign-out fix (Node 26): unit tests run the real Supabase libraries with stand-in
+provider replies. Route type generation, TypeScript, lint, 189 unit tests, the dependency audit, the
+production build and the browser suite (66 passed, 17 skipped) passed. Sign out was also exercised in
+a browser against a local stand-in provider: after sign-in, after a token refresh, with an expired
+token, during a provider failure, while offline and from the phone menu.
+
+Still pending operator verification: a real sign-out after more than an hour signed in, a photo upload
+by signed-in staff, a real Google sign-in, adding and removing a real staff account
 (including an address with an older account), the Supabase settings above, and a signed-in walkthrough
 of Admin > Users. No database migration was needed and no production data was changed.
