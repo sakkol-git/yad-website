@@ -157,6 +157,12 @@ test("community centers overview links both centers and opens a door", async ({ 
   for (const slug of ["ponlok-tompeang", "ylc-7ng"]) {
     await expect(page.locator(`#${slug} a[href="/community-centers/${slug}"]`)).toBeVisible();
   }
+  await expect(page.getByText("Temporary photo", { exact: true })).toHaveCount(0);
+  const firstPhoto = await page.locator("#ponlok-tompeang img").getAttribute("src");
+  const secondPhoto = await page.locator("#ylc-7ng img").getAttribute("src");
+  expect(firstPhoto).toBeTruthy();
+  expect(secondPhoto).toBeTruthy();
+  expect(firstPhoto).not.toBe(secondPhoto);
   const peek = page.getByRole("button", { name: "Peek inside Ponlok Tompeang Center" });
   await peek.click();
   await expect(
@@ -173,13 +179,15 @@ test("activity finder highlights one group at a time", async ({ page }) => {
 });
 
 for (const center of ["ponlok-tompeang", "ylc-7ng"]) {
-  test(`${center} center page fits every width and marks temporary photos`, async ({ page }) => {
+  test(`${center} center page fits every width without temporary photo labels`, async ({
+    page,
+  }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     for (const width of [390, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`/community-centers/${center}`);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      await expect(page.getByText("Temporary photo").first()).toBeVisible();
+      await expect(page.getByText("Temporary photo", { exact: true })).toHaveCount(0);
       await expect(page.locator('section[aria-labelledby="center-photos"] img')).toHaveCount(3);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     }

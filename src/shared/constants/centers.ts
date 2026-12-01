@@ -5,8 +5,9 @@ import { PROGRAM_PHOTOS, type ProgramItem, type ProgramPhoto } from "./programs"
 /**
  * YAD's community centers. The two center names come from the project owner, and the details
  * from the earlier Ponlok Tompeang page. At the owner's request, both centers use the same details
- * and photos for now; give a center its own values in its entry when they are known. A fact
- * without a value shows as "To be confirmed"; do not fill one in without YAD's confirmation.
+ * for now, with different general YAD photos for the building UI. Give a center its own values
+ * when they are known. A fact without a value shows as "To be confirmed"; do not fill one in
+ * without YAD's confirmation.
  * The overview and both center pages read from here.
  */
 
@@ -74,7 +75,6 @@ function sharedDetails(name: string) {
       { icon: "schedule", label: "Class days and times" },
       { icon: "diversity_3", label: "Children at the center" },
     ],
-    photo: SHARED_PHOTOS[0],
     gallery: SHARED_PHOTOS,
   } satisfies Partial<Center>;
 }
@@ -90,6 +90,7 @@ export const CENTERS: Center[] = [
     short: "PTC",
     tone: "forest",
     ...sharedDetails("Ponlok Tompeang Center"),
+    photo: PROGRAM_PHOTOS.handsInCircle,
   },
   {
     slug: "ylc-7ng",
@@ -101,6 +102,7 @@ export const CENTERS: Center[] = [
     short: "YLC",
     tone: "butter",
     ...sharedDetails("YLC New Center (7NG)"),
+    photo: PROGRAM_PHOTOS.childrenTogether,
   },
 ];
 

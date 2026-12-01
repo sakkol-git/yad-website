@@ -261,9 +261,6 @@ export function PhotoLine({ photos }: { photos: ProgramPhoto[] }) {
                         sizes="(min-width: 768px) 30vw, 100vw"
                         className="object-cover"
                       />
-                      <span className="absolute bottom-2 left-2 rounded-full bg-surface/95 px-2 py-0.5 text-xs font-bold text-on-surface">
-                        Temporary photo
-                      </span>
                     </div>
                   ) : (
                     <div className="flex aspect-square flex-col items-center justify-center gap-3 rounded-sm border-2 border-dashed border-primary/30 bg-background">

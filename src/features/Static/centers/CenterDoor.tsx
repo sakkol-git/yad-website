@@ -64,9 +64,6 @@ export function CenterDoor({
               className="object-cover"
               {...(preload ? { preload: true } : {})}
             />
-            <span className="absolute bottom-2 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-surface/95 px-2 py-0.5 text-xs font-bold text-on-surface">
-              Temporary photo
-            </span>
             <span
               aria-hidden="true"
               className={cn(
