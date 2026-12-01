@@ -98,7 +98,7 @@ function LeadershipTree() {
             aria-hidden="true"
             className="flex size-20 items-center justify-center rounded-full bg-primary text-4xl text-on-primary shadow-lg"
           >
-            <span className="material-symbols-outlined icon-fill">emoji_events</span>
+            <span className="material-symbols-outlined icon-fill text-[44px]!">emoji_events</span>
           </span>
           <p className="mt-3 text-center font-[family-name:var(--font-playfair-display)] text-2xl italic text-primary">
             Confident, capable leaders
@@ -229,7 +229,7 @@ function DigitalBridge() {
               key={pillar.title}
               className="relative rounded-md bg-secondary-container p-6 text-on-secondary-container shadow-[0_14px_30px_-20px_rgb(17_20_19/0.5)] lg:before:absolute lg:before:-top-6 lg:before:left-1/2 lg:before:h-6 lg:before:w-3 lg:before:-translate-x-1/2 lg:before:rounded-t-sm lg:before:bg-primary"
             >
-              <span aria-hidden="true" className="material-symbols-outlined text-3xl">
+              <span aria-hidden="true" className="material-symbols-outlined text-[44px]!">
                 {pillar.icon}
               </span>
               <h3 className="mt-3 text-xl font-semibold">{pillar.title}</h3>
@@ -245,7 +245,7 @@ function DigitalBridge() {
 function BridgeBank({ label, icon }: { label: string; icon: string }) {
   return (
     <div className="flex w-44 shrink-0 flex-col items-center gap-2 rounded-md bg-background p-5 text-center shadow-sm">
-      <span aria-hidden="true" className="material-symbols-outlined text-4xl text-primary">
+      <span aria-hidden="true" className="material-symbols-outlined text-[44px]! text-primary">
         {icon}
       </span>
       <span className="font-semibold text-on-surface">{label}</span>
@@ -255,11 +255,15 @@ function BridgeBank({ label, icon }: { label: string; icon: string }) {
 
 /* ---------------------------------------------------------------- Community */
 
+/** Each note's paper colour, and the colour of the circle that holds its icon. */
 const WALL_TONES = [
-  "bg-tertiary-container text-on-tertiary-container",
-  "bg-secondary-container text-on-secondary-container",
-  "bg-primary text-on-primary",
-  "bg-surface text-on-surface",
+  { card: "bg-tertiary-container text-on-tertiary-container", badge: "bg-white/70" },
+  { card: "bg-secondary-container text-on-secondary-container", badge: "bg-white/70" },
+  { card: "bg-primary text-on-primary", badge: "bg-white/15" },
+  {
+    card: "border border-outline-variant/50 bg-surface text-on-surface",
+    badge: "bg-surface-container text-primary",
+  },
 ];
 const WALL_TILTS = ["md:-rotate-2", "md:rotate-1", "md:rotate-2", "md:-rotate-1"];
 
@@ -276,27 +280,34 @@ function ActivityWall({ program }: { program: Program }) {
       }
     >
       <StaggerGroup className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {program.offers.map((offer, i) => (
-          <div
-            key={offer.text}
-            className={cn(
-              "relative flex min-h-44 flex-col justify-between rounded-md p-6 shadow-[0_18px_36px_-22px_rgb(17_20_19/0.55)] transition-[rotate,translate] duration-300 motion-safe:md:hover:-translate-y-1 motion-safe:md:hover:rotate-0",
-              WALL_TONES[i % WALL_TONES.length],
-              WALL_TILTS[i % WALL_TILTS.length],
-              WALL_TONES[i % WALL_TONES.length].startsWith("bg-surface") &&
-                "border border-outline-variant/50",
-            )}
-          >
-            <span
-              aria-hidden="true"
-              className="absolute -top-2 left-1/2 size-4 -translate-x-1/2 rounded-full bg-coral shadow"
-            />
-            <span aria-hidden="true" className="material-symbols-outlined text-4xl">
-              {offer.icon}
-            </span>
-            <span className="mt-6 text-lg font-semibold leading-snug">{offer.text}</span>
-          </div>
-        ))}
+        {program.offers.map((offer, i) => {
+          const tone = WALL_TONES[i % WALL_TONES.length];
+          return (
+            <div
+              key={offer.text}
+              className={cn(
+                "relative flex min-h-56 flex-col items-center gap-5 rounded-md px-6 pb-7 pt-9 text-center shadow-[0_18px_36px_-22px_rgb(17_20_19/0.55)] transition-[rotate,translate] duration-300 motion-safe:md:hover:-translate-y-1 motion-safe:md:hover:rotate-0",
+                tone.card,
+                WALL_TILTS[i % WALL_TILTS.length],
+              )}
+            >
+              <span
+                aria-hidden="true"
+                className="absolute -top-2 left-1/2 size-4 -translate-x-1/2 rounded-full bg-coral shadow"
+              />
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "flex size-24 shrink-0 items-center justify-center rounded-full",
+                  tone.badge,
+                )}
+              >
+                <span className="material-symbols-outlined text-[56px]!">{offer.icon}</span>
+              </span>
+              <span className="text-balance text-lg font-semibold leading-snug">{offer.text}</span>
+            </div>
+          );
+        })}
       </StaggerGroup>
       <p className="mt-12">
         <Link
@@ -365,7 +376,7 @@ function NutritionSteps() {
                 aria-hidden="true"
                 className="flex size-14 items-center justify-center rounded-full bg-secondary-container text-3xl text-on-secondary-container"
               >
-                <span className="material-symbols-outlined">{step.icon}</span>
+                <span className="material-symbols-outlined text-[32px]!">{step.icon}</span>
               </span>
             </div>
             <h3 className="mt-6 text-2xl font-semibold">{step.title}</h3>

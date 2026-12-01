@@ -70,7 +70,7 @@ export function ProgramDetailPage({ program }: { program: Program }) {
             </div>
             {program.figure && (
               <p className="mt-10 flex items-center gap-5 border-l-4 border-secondary pl-5">
-                <span className="font-[family-name:var(--font-playfair-display)] text-5xl italic leading-none text-primary sm:text-6xl">
+                <span className="shrink-0 whitespace-nowrap font-[family-name:var(--font-playfair-display)] text-5xl italic leading-none text-primary sm:text-6xl">
                   {program.figure.value}
                 </span>
                 <span className="max-w-xs text-sm leading-snug text-on-surface-variant">
