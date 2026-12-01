@@ -46,7 +46,7 @@ home and public registration stays disabled. See [STAFF_ACCESS.md](docs/STAFF_AC
 
 ## Verify the change
 
-Use the commands in the target branch’s `package.json` and `.github/workflows/ci.yml`. Choose local checks for the behavior changed and run the release workflow for a major change.
+Use the commands in the target branch’s `package.json` and `.github/workflows/ci.yml`. Choose local checks for the behavior changed and complete the applicable local release checks for a major change.
 
 | Change | Verification |
 | --- | --- |
@@ -56,7 +56,7 @@ Use the commands in the target branch’s `package.json` and `.github/workflows/
 | Dependency or integration | Review the lockfile, run `npm audit --omit=dev --audit-level=high`, and check the affected provider contract using its test environment. |
 | Documentation | Check paths, commands and claims against the target revision. Preserve framework-managed instructions below. |
 
-CI uses placeholder provider settings for the build and public browser tests. Report sandbox payment settlement, authenticated walkthroughs and deployed database behavior as verified only when those checks actually ran.
+Push CI runs typecheck and lint only; full build, tests, dependency audit and database checks run on pull requests or manual dispatch. Complete applicable local checks before pushing; reduced CI does not replace them. See [CI.md](docs/CI.md). CI uses placeholder provider settings for the build and public browser tests. Report sandbox payment settlement, authenticated walkthroughs and deployed database behavior as verified only when those checks actually ran.
 
 ## Ship every major change
 
