@@ -10,18 +10,18 @@ const LESSONS = [
   { icon: "computer", title: "Computer skills", chalk: "</>" },
 ] as const;
 
-/** Ponlok Tompeang's own section: a classroom chalkboard, then the support around the lessons. */
-export function PonlokClassroom() {
+/** Inside a center: a classroom chalkboard, then the support around the lessons. */
+export function CenterClassroom({ name }: { name: string }) {
   return (
     <SpecialSection
-      id="ponlok-classroom"
+      id="center-classroom"
       kicker="Classes with YAD residents"
       heading={
         <>
           Inside the <Mark accent>classroom.</Mark>
         </>
       }
-      intro="YAD dormitory residents teach children at Ponlok Tompeang Center, helping them practice math, English and computer skills."
+      intro={`YAD dormitory residents teach children at ${name}, helping them practice math, English and computer skills.`}
       tone="surface"
     >
       <div className="relative mt-16 rounded-xl border-[10px] border-[#7a5a3a] bg-primary p-5 text-on-primary shadow-[0_28px_60px_-30px_rgb(17_20_19/0.7)] sm:p-8">

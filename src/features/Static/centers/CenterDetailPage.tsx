@@ -4,10 +4,9 @@ import { BreadcrumbSchema } from "@/shared/components/seo/BreadcrumbSchema";
 import { CENTERS, type Center } from "@/shared/constants/centers";
 import { cn } from "@/shared/lib/utils";
 import { ProgramsGetInvolved } from "@/features/Static/programs/components/ProgramsConnection";
-import { ActivityFinder } from "./ActivityFinder";
+import { CenterClassroom } from "./CenterClassroom";
 import { CenterDoor } from "./CenterDoor";
 import { CenterIdCard, LearnTeachLoop, PhotoLine } from "./CenterParts";
-import { PonlokClassroom } from "./PonlokClassroom";
 
 /** A community center's own page: the building, its ID card, what happens inside and photos. */
 export function CenterDetailPage({ center }: { center: Center }) {
@@ -77,25 +76,7 @@ export function CenterDetailPage({ center }: { center: Center }) {
         </div>
       </section>
 
-      {center.slug === "ponlok-tompeang" ? (
-        <PonlokClassroom />
-      ) : (
-        <section aria-labelledby="center-activities" className="bg-surface py-24 lg:py-32">
-          <div className="container mx-auto max-w-container-max px-4 sm:px-6 lg:px-8">
-            <div className="max-w-3xl">
-              <Kicker>From YAD’s brochure</Kicker>
-              <Statement id="center-activities">
-                What our centers <Mark accent>offer.</Mark>
-              </Statement>
-              <p className="mt-6 text-lg leading-relaxed text-on-surface-variant">
-                These are the activities YAD’s community centers offer. Which of them run at the new
-                center is still to be confirmed.
-              </p>
-            </div>
-            <ActivityFinder />
-          </div>
-        </section>
-      )}
+      <CenterClassroom name={center.name} />
 
       <PhotoLine photos={center.gallery} />
 

@@ -3,10 +3,11 @@ import type { MaterialIcon } from "./material-icons";
 import { PROGRAM_PHOTOS, type ProgramItem, type ProgramPhoto } from "./programs";
 
 /**
- * YAD's community centers. This is a first draft built from what is known today: the two center
- * names come from the project owner, and the Ponlok Tompeang details from the earlier website
- * page. A fact without a value shows as "To be confirmed"; do not fill one in without YAD's
- * confirmation. The overview and both center pages read from here.
+ * YAD's community centers. The two center names come from the project owner, and the details
+ * from the earlier Ponlok Tompeang page. At the owner's request, both centers use the same details
+ * and photos for now; give a center its own values in its entry when they are known. A fact
+ * without a value shows as "To be confirmed"; do not fill one in without YAD's confirmation.
+ * The overview and both center pages read from here.
  */
 
 export type CenterSlug = "ponlok-tompeang" | "ylc-7ng";
@@ -38,20 +39,20 @@ export interface Center {
   gallery: ProgramPhoto[];
 }
 
-export const CENTERS: Center[] = [
-  {
-    slug: "ponlok-tompeang",
-    href: "/community-centers/ponlok-tompeang",
-    number: "01",
-    label: "Community center",
-    name: "Ponlok Tompeang Center",
-    nameParts: ["", "Ponlok Tompeang", " Center"],
-    short: "PTC",
-    tone: "forest",
+/** Temporary general YAD photos, not photos of either center. */
+const SHARED_PHOTOS = [
+  PROGRAM_PHOTOS.handsInCircle,
+  PROGRAM_PHOTOS.childrenTogether,
+  PROGRAM_PHOTOS.supplies,
+];
+
+/** What both centers show until each has its own details. */
+function sharedDetails(name: string) {
+  return {
     summary:
       "YAD dormitory residents teach math, English and computer skills, and YAD supports community meals and learning materials.",
     story: [
-      "YAD dormitory residents teach children at Ponlok Tompeang Center, helping them practice math, English and computer skills.",
+      `YAD dormitory residents teach children at ${name}, helping them practice math, English and computer skills.`,
       "YAD regularly provides food and supplies for lessons at the center. This support often arrives monthly. Children at the center also take part in the Porridge & Nutrition Support Program and other community events supported by YAD.",
     ],
     highlights: [
@@ -73,8 +74,22 @@ export const CENTERS: Center[] = [
       { icon: "schedule", label: "Class days and times" },
       { icon: "diversity_3", label: "Children at the center" },
     ],
-    photo: PROGRAM_PHOTOS.handsInCircle,
-    gallery: [PROGRAM_PHOTOS.childrenTogether, PROGRAM_PHOTOS.supplies],
+    photo: SHARED_PHOTOS[0],
+    gallery: SHARED_PHOTOS,
+  } satisfies Partial<Center>;
+}
+
+export const CENTERS: Center[] = [
+  {
+    slug: "ponlok-tompeang",
+    href: "/community-centers/ponlok-tompeang",
+    number: "01",
+    label: "Community center",
+    name: "Ponlok Tompeang Center",
+    nameParts: ["", "Ponlok Tompeang", " Center"],
+    short: "PTC",
+    tone: "forest",
+    ...sharedDetails("Ponlok Tompeang Center"),
   },
   {
     slug: "ylc-7ng",
@@ -85,21 +100,7 @@ export const CENTERS: Center[] = [
     nameParts: ["YLC ", "New Center", " (7NG)"],
     short: "YLC",
     tone: "butter",
-    summary: "YAD’s new community center. More details are coming soon.",
-    story: [
-      "YLC New Center (7NG) is one of YAD’s community centers. Its location, lessons and class days will be added here once they are confirmed.",
-    ],
-    highlights: [],
-    facts: [
-      { icon: "school", label: "Lessons" },
-      { icon: "group", label: "Teaching support" },
-      { icon: "restaurant", label: "YAD support" },
-      { icon: "location_on", label: "Location" },
-      { icon: "schedule", label: "Class days and times" },
-      { icon: "diversity_3", label: "Children at the center" },
-    ],
-    photo: PROGRAM_PHOTOS.childrenTogether,
-    gallery: [],
+    ...sharedDetails("YLC New Center (7NG)"),
   },
 ];
 

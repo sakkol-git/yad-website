@@ -215,3 +215,16 @@ Released to `main` in `2be3474` on 2026-12-01 as a static design. CI and deploym
 | Staff program management | Pending founder decision | **Admin > Programs** saves records that no public page reads, and its delete message says the program is removed from the website. Decide whether staff manage program content. |
 | Unknown program addresses | Known limitation | An address such as `/programs/not-a-program` shows "Page Not Found" with HTTP status 200. |
 | Human testing | Pending | With reduced motion, the pages showed no sideways scrolling at 390px and 1440px. Screenshots were reviewed by eye at 1440px, and at 390px for `/programs` only. Review of the other phone layouts and keyboard, screen reader, motion and real device checks remain. |
+
+## Community center pages: pending approvals
+
+The center pages are built from [the center content file](../src/shared/constants/centers.ts). CI and deployment were not monitored.
+
+| Item | Status | What remains |
+|---|---|---|
+| Shared center details | Temporary, at the project owner's request | Ponlok Tompeang Center and YLC New Center (7NG) show the same summary, lessons, teaching support, YAD support, meals and events, and the same three photos. The details came from the earlier Ponlok Tompeang page. Confirm each for the new center and give it its own values. |
+| Missing facts | Pending | Location, class days and times, and number of children show "To be confirmed" for both centers. Confirm what YLC and 7NG mean. |
+| Spelling | Pending | The site shows "Ponlok Tompeang"; the owner has also written "Ponlork". |
+| Photos | Pending | All center photos are general YAD photos marked "Temporary photo". Supply photos of each center, with permission to show the children, and confirm the source and any editing of the current ones. |
+| Wording and grouping | Pending approval | Review "Two generations, one center", "Learn, play and care", "Center at a glance", "Inside the classroom", the learn and teach loop text, and the Learn, Play and Care grouping of the brochure activities. |
+| Human testing | Pending | Keyboard, screen reader, motion and real device checks remain. |

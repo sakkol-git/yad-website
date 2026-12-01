@@ -180,6 +180,7 @@ for (const center of ["ponlok-tompeang", "ylc-7ng"]) {
       await page.goto(`/community-centers/${center}`);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(page.getByText("Temporary photo").first()).toBeVisible();
+      await expect(page.locator('section[aria-labelledby="center-photos"] img')).toHaveCount(3);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     }
   });
