@@ -58,9 +58,9 @@ Use the commands in the target branch’s `package.json` and `.github/workflows/
 
 Push CI runs typecheck and lint only; full build, tests, dependency audit and database checks run on pull requests or manual dispatch. Complete applicable local checks before pushing; reduced CI does not replace them. See [CI.md](docs/CI.md). CI uses placeholder provider settings for the build and public browser tests. Report sandbox payment settlement, authenticated walkthroughs and deployed database behavior as verified only when those checks actually ran.
 
-## Ship every major change
+## Ship every change
 
-Every major change must be merged into `main` and pushed to `origin/main`. This includes a user-visible feature or redesign, a material workflow fix, and changes to access control, payments, schema contracts or release behavior. A task explicitly limited to local work, planning or review follows that narrower scope. Complete relevant local checks before pushing; waiting for remote CI or deployment completion is not part of the default workflow.
+**Absolute rule from the project owner: commit and push every change.** After any adjustment to this project, however small, complete the relevant local checks, commit it, push it to `origin/main` and confirm the remote SHA. Do not wait to be asked. This covers code, content, design, configuration and documentation. A task the owner explicitly limits to discussion, planning, review or local work follows that narrower scope. Never push a change whose relevant checks fail; fix it or report the blocker. Waiting for remote CI or deployment completion is not part of this workflow.
 
 1. Commit the intended changes and fetch the latest `origin/main`. Integrate against that revision in the existing workspace checkout, following the no-new-worktree rule above. Preserve unrelated edits. Resolve conflicts and rerun affected checks on the integrated candidate.
 2. Merge through the repository’s permitted workflow. A fast-forward is sufficient when the candidate already contains the latest main. Honor required PR reviews and branch protections. Push the integrated commit to `origin/main` and confirm the remote SHA. Never force-push shared history.
