@@ -202,7 +202,7 @@ export const PROGRAMS: Program[] = [
       value: "80–150",
       unit: "children each time",
       label:
-        "community children at each meal, once or twice monthly, as described in YAD’s brochure",
+        "community children at each porridge meal, once or twice monthly, as described in YAD’s brochure",
     },
     photo: PROGRAM_PHOTOS.supplies,
     gallery: [PROGRAM_PHOTOS.handsInCircle, PROGRAM_PHOTOS.childrenTogether],

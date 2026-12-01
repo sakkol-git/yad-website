@@ -83,7 +83,9 @@ export function ProgramDetailPage({ program }: { program: Program }) {
           <RevealOnScroll className="lg:col-span-5">
             <PaperCard tone={program.tone} tilt="slight" tape>
               <h3 className="text-2xl font-semibold">
-                {program.slug === "porridge-nutrition" ? "Each gathering" : "Participants receive"}
+                {program.slug === "porridge-nutrition"
+                  ? "What the program includes"
+                  : "Participants receive"}
               </h3>
               <ul className="mt-6 space-y-4">
                 {program.offers.map((offer) => (

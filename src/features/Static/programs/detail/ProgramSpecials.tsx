@@ -164,7 +164,7 @@ function LeadershipTree() {
 const BRIDGE_PILLARS = [
   { icon: "devices", title: "Technology", text: "Digital tools like computer labs." },
   { icon: "groups", title: "Community engagement", text: "Leadership and soft/life skills." },
-  { icon: "handshake", title: "Personal guidance", text: "Mentorship for each student." },
+  { icon: "handshake", title: "Personal guidance", text: "Mentorship." },
 ] as const;
 
 /** Digital Innovation as a bridge between rural and urban students, held up by three pillars. */
@@ -319,26 +319,26 @@ const NUTRITION_STEPS = [
   {
     icon: "soup_kitchen",
     title: "Cook",
-    text: "Our YAD team and partners cook enriched porridge with vegetables, chicken, pork and other ingredients, and other food like fried noodles, curry and bread.",
+    text: "Our YAD team and partners cook enriched porridge with vegetables, chicken, pork and other ingredients. We also cook other food like fried noodles, curry and bread.",
   },
   {
     icon: "restaurant",
     title: "Share",
-    text: "Once or twice monthly, for 80 to 150 community children each time.",
+    text: "The enriched porridge is cooked once or twice monthly, for 80 to 150 community children each time.",
   },
   {
     icon: "auto_stories",
     title: "Learn",
-    text: "Children learn hygiene, ethics and reading, and the importance of healthy living.",
+    text: "We also teach hygiene, ethics and reading, so children understand the importance of healthy living.",
   },
   {
     icon: "cleaning_services",
     title: "Clean up",
-    text: "Together we hold a community cleanup to keep the environment and communities clean.",
+    text: "We also lead children in a community cleanup to keep the environment and communities clean.",
   },
 ] as const;
 
-/** One gathering of the nutrition program as a four-frame storyboard. */
+/** The nutrition program's activities as a four-frame storyboard. */
 function NutritionSteps() {
   return (
     <SpecialSection
