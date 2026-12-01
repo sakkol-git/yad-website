@@ -43,7 +43,7 @@ Staff changes are recorded in `audit_logs` and shown under Admin > Audit Log.
 
 - Sentry starts from `src/instrumentation.ts` and `src/instrumentation-client.ts` when `NEXT_PUBLIC_SENTRY_DSN` is set. Session replay runs only after cookie consent.
 - Set `RESEND_API_KEY`, `EMAIL_FROM` (a verified domain) and `STAFF_NOTIFICATION_EMAIL`.
-- Password reset needs `<site>/auth/callback` in the Supabase Auth redirect allow list.
+- Staff Google sign-in needs `<site>/auth/callback` in the Supabase Auth redirect allow list. See [STAFF_ACCESS.md](STAFF_ACCESS.md).
 - Set `UPSTASH_REDIS_REST_URL` and token so rate limits are shared between instances.
 
 ## 7. Cached public data

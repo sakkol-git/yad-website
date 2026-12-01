@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { UserFormModal } from "./UserFormModal";
-import { deleteUser } from "@/server/actions/user.actions";
+import { removeStaffAccess } from "@/server/actions/user.actions";
 import { DataTable, ColumnDef } from "@/shared/components/ui/DataTable";
 import { ConfirmationDialog } from "@/shared/components/admin/feedback/ConfirmationDialog";
 import { FilterBar } from "@/shared/components/admin/data/FilterBar";
@@ -25,7 +25,6 @@ interface User {
 const ROLE_NAMES: Record<string, string> = {
   admin: "Administrator",
   manager: "Manager",
-  user: "User",
 };
 
 export function UsersTable({
@@ -44,25 +43,25 @@ export function UsersTable({
   const router = useRouter();
   const create = useCreateParam();
   const [editing, setEditing] = useState<User | null>(null);
-  const [deleting, setDeleting] = useState<User | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [removing, setRemoving] = useState<User | null>(null);
+  const [isRemoving, setIsRemoving] = useState(false);
 
-  async function handleDelete() {
-    if (!deleting) return;
-    setIsDeleting(true);
+  async function handleRemove() {
+    if (!removing) return;
+    setIsRemoving(true);
     try {
-      const result = await deleteUser({ userId: deleting.id });
+      const result = await removeStaffAccess({ userId: removing.id });
       if (!result.success) {
-        toast.error(result.error || "Couldn't delete this user. Refresh the page and try again.");
+        toast.error(result.error || "Couldn't remove access. Refresh the page and try again.");
         return;
       }
-      toast.success("User deleted");
-      setDeleting(null);
+      toast.success("Access removed");
+      setRemoving(null);
       router.refresh();
     } catch {
-      toast.error("Couldn't delete this user. Check your connection and try again.");
+      toast.error("Couldn't remove access. Check your connection and try again.");
     } finally {
-      setIsDeleting(false);
+      setIsRemoving(false);
     }
   }
 
@@ -79,11 +78,11 @@ export function UsersTable({
         <StatusBadge domain="role" value={user.role} label={ROLE_NAMES[user.role] ?? user.role} />
       ),
     },
-    { id: "created", header: "Added", cell: (user) => formatDate(user.created_at) },
+    { id: "created", header: "Account created", cell: (user) => formatDate(user.created_at) },
     {
       id: "last_signin",
       header: "Last signed in",
-      cell: (user) => formatDateTime(user.last_sign_in_at, "Never"),
+      cell: (user) => formatDateTime(user.last_sign_in_at, "Never signed in"),
     },
     {
       id: "actions",
@@ -98,7 +97,7 @@ export function UsersTable({
             onClick: () => setEditing(user),
             ariaLabel: `Change access for ${user.email}`,
           }}
-          items={[{ label: "Delete user", tone: "danger", onSelect: () => setDeleting(user) }]}
+          items={[{ label: "Remove access", tone: "danger", onSelect: () => setRemoving(user) }]}
         />
       ),
     },
@@ -137,15 +136,15 @@ export function UsersTable({
       />
 
       <ConfirmationDialog
-        isOpen={!!deleting}
-        onClose={() => setDeleting(null)}
-        onConfirm={handleDelete}
-        title={`Delete ${deleting?.email ?? "this user"}?`}
-        description="The account is removed and the person can no longer sign in. This can't be undone."
-        confirmText="Delete user"
-        pendingText="Deleting…"
+        isOpen={!!removing}
+        onClose={() => setRemoving(null)}
+        onConfirm={handleRemove}
+        title={`Remove access for ${removing?.email ?? "this user"}?`}
+        description="They can no longer use the staff pages. Their account and activity history are kept. Add the same email again to restore access."
+        confirmText="Remove access"
+        pendingText="Removing…"
         isDestructive
-        isLoading={isDeleting}
+        isLoading={isRemoving}
       />
     </>
   );

@@ -7,6 +7,5 @@ test("Admin dashboard requires authentication", async ({ page }) => {
   await expect(page).toHaveURL(/\/login\?/);
 
   // Verify login form is visible
-  const emailInput = page.locator('input[type="email"]');
-  await expect(emailInput).toBeVisible();
+  await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
 });

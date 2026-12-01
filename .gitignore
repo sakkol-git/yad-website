@@ -31,5 +31,7 @@ ui_image/*
 # Generated reports
 eslint-report.json
 playwright-report/
+# Saved staff sessions for browser tests
+playwright/.auth/
 test-results/
 *.tsbuildinfo

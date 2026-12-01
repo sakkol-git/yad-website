@@ -37,6 +37,17 @@ const nextConfig: NextConfig = {
         destination: "/login",
         permanent: true,
       },
+      // Password sign-in is retired; staff use Google on the one sign-in page.
+      {
+        source: "/auth/forgot-password",
+        destination: "/login",
+        permanent: false,
+      },
+      {
+        source: "/auth/reset-password",
+        destination: "/login",
+        permanent: false,
+      },
       {
         source: "/about/financials",
         destination: "/report",

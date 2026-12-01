@@ -2,6 +2,8 @@
 -- Seed script for creating an initial Admin User
 -- No default password: see the note beside the password below.
 -- You can run this in the Supabase SQL Editor or via `supabase db reset`
+-- The website signs staff in with Google only, so this password account cannot sign in there.
+-- Grant a Google account access instead: see "Restoring administrator access" in docs/STAFF_ACCESS.md.
 
 -- 1. Insert admin user into auth.users
 INSERT INTO auth.users (

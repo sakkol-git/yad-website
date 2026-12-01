@@ -41,7 +41,7 @@ export const getDashboardMetrics = createSafeAction(
     if (failed?.error) throw failed.error;
 
     // Account emails are for administrators only.
-    const users = isAdmin ? (await usersService.getAllUsersWithRoles(supabase, 1, 3)).data : [];
+    const users = isAdmin ? (await usersService.getStaffAccounts(supabase, 1, 3)).data : [];
 
     const activity: DashboardActivity[] = [
       ...users.map((user) => ({

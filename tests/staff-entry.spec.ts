@@ -21,20 +21,28 @@ test("only the staff entry renders a sign-in form", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Staff sign in" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Register", exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
+  await expect(page.locator("main input")).toHaveCount(0);
   await page.goto("/loing");
   await expect(page).toHaveURL(/\/login$/);
   await page.goto("/auth/login");
   await expect(page).toHaveURL(/\/login$/);
-  for (const path of [
-    "/auth/register",
-    "/portal",
-    "/portal/dashboard",
-    "/portal/bookings",
-    "/portal/donations",
-    "/portal/volunteer",
+});
+
+// Checked as HTTP redirects: loading the destination page for each one makes the test time out.
+test("retired account pages redirect away", async ({ request }) => {
+  for (const [path, destination] of [
+    ["/auth/register", "/"],
+    ["/portal", "/"],
+    ["/portal/dashboard", "/"],
+    ["/portal/donations", "/"],
+    ["/portal/bookings", "/"],
+    ["/portal/volunteer", "/"],
+    ["/auth/forgot-password", "/login"],
+    ["/auth/reset-password", "/login"],
   ]) {
-    await page.goto(path);
-    await expect(page).toHaveURL(/\/$/);
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status(), path).toBe(307);
+    expect(new URL(response.headers().location, response.url()).pathname, path).toBe(destination);
   }
 });
 
@@ -58,4 +66,12 @@ test("staff Google sign-in starts PKCE with an admin return path", async ({ page
   expect(authorizationUrl?.searchParams.get("code_challenge")).toBeTruthy();
   const cookies = await page.context().cookies();
   expect(cookies.some((cookie) => cookie.name.includes("code-verifier"))).toBe(true);
+});
+
+test("an account without staff access is told what to do", async ({ page }) => {
+  await page.goto("/login?error=staff_only");
+  await expect(page.getByRole("alert").filter({ hasText: "staff access" })).toContainText(
+    "ask an administrator to add your email address",
+  );
+  await expect(page.getByRole("button", { name: "Continue with Google" })).toBeEnabled();
 });

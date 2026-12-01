@@ -24,7 +24,7 @@ export default async function UsersPage(props: {
     <AdminPageLayout>
       <AdminPageHeader
         title="Users"
-        description="Accounts that can sign in, and what each one can reach."
+        description="People who can sign in to the staff pages with Google, and what each one can reach."
         actions={<AddRecordButton label="Add user" />}
       />
       {result.success && result.data ? (

@@ -1,19 +1,25 @@
 import { z } from "zod";
 import { paginationShape } from "./pagination.schema";
+import { STAFF_ROLES } from "../permissions/roles";
 
 export const getUsersSchema = z.object(paginationShape);
 
-export const createUserSchema = z.object({
-  email: z.string().email("Invalid email address"),
-  password: z.string().min(8, "Password must be at least 8 characters"),
-  role: z.enum(["admin", "manager", "user"]).default("user"),
-});
+const email = z.string().trim().toLowerCase().email("Invalid email address");
+const role = z.enum(STAFF_ROLES, { message: "Choose Administrator or Manager" });
 
-export const updateUserRoleSchema = z.object({
+/** Typed twice: a mistyped address would give a stranger staff access. */
+export const addStaffSchema = z
+  .object({ email, confirmEmail: z.string().trim().toLowerCase(), role })
+  .refine((data) => data.email === data.confirmEmail, {
+    message: "The email addresses don't match",
+    path: ["confirmEmail"],
+  });
+
+export const changeStaffRoleSchema = z.object({
   userId: z.string().uuid("Invalid user ID"),
-  role: z.enum(["admin", "manager", "user"]),
+  role,
 });
 
-export const deleteUserSchema = z.object({
+export const removeStaffAccessSchema = z.object({
   userId: z.string().uuid("Invalid user ID"),
 });

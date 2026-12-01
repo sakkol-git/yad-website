@@ -1,12 +1,12 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 /**
- * Staff portal checks from docs/ADMIN_UI.md. They need a test staff account:
- *   E2E_STAFF_EMAIL=… E2E_STAFF_PASSWORD=… npm run test:e2e -- admin-pages
+ * Staff portal checks from docs/ADMIN_UI.md. Staff sign in with Google, so these reuse a saved
+ * session of a test staff account (see docs/STAFF_ACCESS.md):
+ *   E2E_STAFF_STORAGE_STATE=playwright/.auth/staff.json npm run test:e2e -- admin-pages
  * Run once with an administrator and once with a manager; pages a manager cannot open are skipped.
  */
-const email = process.env.E2E_STAFF_EMAIL;
-const password = process.env.E2E_STAFF_PASSWORD;
+const storageState = process.env.E2E_STAFF_STORAGE_STATE;
 
 const PAGES: [route: string, title: string][] = [
   ["/admin/dashboard", "Dashboard"],
@@ -26,24 +26,9 @@ const PAGES: [route: string, title: string][] = [
   ["/admin/audit", "Audit log"],
 ];
 
-async function signIn(page: Page) {
-  await page.goto("/login");
-  await page.locator('input[type="email"]').fill(email!);
-  await page.locator('input[type="password"]').fill(password!);
-  await page.locator('button[type="submit"]').click();
-  await page.waitForURL(/\/admin\//);
-}
-
 test.describe("staff portal standard", () => {
-  test.skip(
-    !email || !password,
-    "Set E2E_STAFF_EMAIL and E2E_STAFF_PASSWORD for a test staff account.",
-  );
-  test.use({ contextOptions: { reducedMotion: "reduce" } });
-
-  test.beforeEach(async ({ page }) => {
-    await signIn(page);
-  });
+  test.skip(!storageState, "Set E2E_STAFF_STORAGE_STATE to a saved test staff session.");
+  test.use({ storageState, contextOptions: { reducedMotion: "reduce" } });
 
   for (const [route, title] of PAGES) {
     test(`${route} keeps to the page standard`, async ({ page }, testInfo) => {
