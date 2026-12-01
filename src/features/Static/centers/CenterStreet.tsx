@@ -3,6 +3,7 @@ import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
 import type { Center } from "@/shared/constants/centers";
 import { cn } from "@/shared/lib/utils";
 import { CenterDoor } from "./CenterDoor";
+import { Button } from "@/shared/components/ui/Button";
 
 /** The centers side by side as buildings on one street, each with its story underneath. */
 export function CenterStreet({ centers }: { centers: Center[] }) {
@@ -32,7 +33,7 @@ export function CenterStreet({ centers }: { centers: Center[] }) {
               </p>
               <h2
                 id={`${center.slug}-title`}
-                className="mt-3 text-balance text-3xl font-semibold leading-tight tracking-tight text-on-surface sm:text-4xl"
+                className="mt-3 text-balance text-3xl font-medium leading-tight tracking-tight text-on-surface sm:text-4xl"
               >
                 {center.name}
               </h2>
@@ -59,23 +60,17 @@ export function CenterStreet({ centers }: { centers: Center[] }) {
                   Lessons and activities to be confirmed
                 </p>
               )}
-              <Link
-                href={center.href}
-                className={cn(
-                  "group mt-8 inline-flex min-h-12 items-center gap-3 rounded-full px-6 text-base font-bold shadow-[0_12px_24px_-14px_rgb(17_20_19/0.6)] transition-[translate] duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 motion-safe:hover:-translate-y-0.5",
-                  center.tone === "forest"
-                    ? "bg-primary text-on-primary"
-                    : "bg-secondary-container text-on-secondary-container",
-                )}
-              >
-                Visit {center.short}
-                <span
-                  aria-hidden="true"
-                  className="material-symbols-outlined text-[22px]! transition-[translate] motion-safe:group-hover:translate-x-1"
-                >
-                  arrow_forward
-                </span>
-              </Link>
+              <Button className="group mt-8" asChild>
+                <Link href={center.href}>
+                  Visit {center.short}
+                  <span
+                    aria-hidden="true"
+                    className="material-symbols-outlined text-[20px]! transition-[translate] motion-safe:group-hover:translate-x-1"
+                  >
+                    arrow_forward
+                  </span>
+                </Link>
+              </Button>
             </article>
           </li>
         ))}
@@ -87,7 +82,15 @@ export function CenterStreet({ centers }: { centers: Center[] }) {
 function Tree({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 60 90" className={cn("h-24 w-16 text-primary/25", className)}>
-      <rect x="27" y="55" width="6" height="35" rx="2" fill="#7a5a3a" opacity="0.45" />
+      <rect
+        x="27"
+        y="55"
+        width="6"
+        height="35"
+        rx="2"
+        className="fill-secondary-text"
+        opacity="0.45"
+      />
       <circle cx="30" cy="35" r="24" fill="currentColor" />
       <circle cx="18" cy="48" r="14" fill="currentColor" />
       <circle cx="43" cy="47" r="14" fill="currentColor" />

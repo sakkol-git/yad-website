@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CENTER_ACTIVITIES, type ActivityGroup } from "@/shared/constants/centers";
 import { cn } from "@/shared/lib/utils";
+import { Button } from "@/shared/components/ui/Button";
 
 const GROUPS: { id: ActivityGroup; label: string; icon: string; tone: string }[] = [
   {
@@ -20,7 +21,7 @@ const GROUPS: { id: ActivityGroup; label: string; icon: string; tone: string }[]
   { id: "care", label: "Care", icon: "favorite", tone: "bg-primary text-on-primary" },
 ];
 
-const TILTS = ["md:-rotate-3", "md:rotate-2", "md:-rotate-1", "md:rotate-3"];
+const TILTS = ["md:-rotate-2", "md:rotate-[1.5deg]", "md:-rotate-1", "md:rotate-[1.5deg]"];
 
 /**
  * The center activities as stickers, with buttons that pick out what children learn, play or
@@ -61,7 +62,7 @@ export function ActivityFinder() {
             <li
               key={activity.text}
               className={cn(
-                "relative flex aspect-square flex-col items-center justify-center gap-3 rounded-[2rem] p-4 text-center shadow-[0_18px_36px_-24px_rgb(17_20_19/0.6)] transition-[opacity,scale,rotate] duration-300 motion-reduce:transition-none sm:p-6",
+                "relative flex aspect-square flex-col items-center justify-center gap-3 rounded-md p-4 text-center shadow-[0_18px_40px_-20px_rgb(17_20_19/0.45)] transition-[opacity,scale,rotate] duration-300 motion-reduce:transition-none sm:p-6",
                 tone,
                 TILTS[i % TILTS.length],
                 dim ? "scale-90 opacity-40" : "motion-safe:md:hover:rotate-0",
@@ -69,7 +70,7 @@ export function ActivityFinder() {
             >
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-2 rounded-[1.6rem] border-2 border-dashed border-current opacity-25"
+                className="pointer-events-none absolute inset-2 rounded-sm border-2 border-dashed border-current opacity-25"
               />
               <span
                 aria-hidden="true"
@@ -79,7 +80,7 @@ export function ActivityFinder() {
                   {activity.icon}
                 </span>
               </span>
-              <span className="text-balance text-sm font-semibold leading-snug sm:text-base">
+              <span className="text-balance text-sm font-medium leading-snug sm:text-base">
                 {activity.text}
               </span>
             </li>
@@ -102,21 +103,17 @@ function FilterButton({
   children: React.ReactNode;
 }) {
   return (
-    <button
+    <Button
       type="button"
+      variant={active ? "default" : "outline"}
+      size="sm"
       aria-pressed={active}
       onClick={onClick}
-      className={cn(
-        "inline-flex min-h-11 items-center gap-2 rounded-full border-2 px-5 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
-        active
-          ? "border-primary bg-primary text-on-primary"
-          : "border-primary/25 bg-surface text-primary hover:border-primary",
-      )}
     >
       <span aria-hidden="true" className="material-symbols-outlined text-[20px]!">
         {icon}
       </span>
       {children}
-    </button>
+    </Button>
   );
 }

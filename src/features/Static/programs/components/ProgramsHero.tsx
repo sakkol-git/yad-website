@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Mark, PageHero } from "@/shared/components/editorial";
 import { PROGRAM_PHOTOS, PROGRAMS } from "@/shared/constants/programs";
+import { Button } from "@/shared/components/ui/Button";
 
 /** /programs opening: the brochure's tagline, its vision and a shortcut to each program. */
 export function ProgramsHero() {
@@ -19,15 +20,14 @@ export function ProgramsHero() {
         <ul className="flex flex-wrap gap-2">
           {PROGRAMS.map((program) => (
             <li key={program.slug}>
-              <Link
-                href={`#${program.slug}`}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-primary/25 bg-surface px-4 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              >
-                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
-                  {program.icon}
-                </span>
-                {program.short === "DYTP" ? "Dormitory (DYTP)" : program.short}
-              </Link>
+              <Button variant="secondary-container" size="sm" asChild>
+                <Link href={`#${program.slug}`}>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[20px]!">
+                    {program.icon}
+                  </span>
+                  {program.short === "DYTP" ? "Dormitory (DYTP)" : program.short}
+                </Link>
+              </Button>
             </li>
           ))}
         </ul>

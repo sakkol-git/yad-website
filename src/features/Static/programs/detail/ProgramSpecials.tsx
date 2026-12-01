@@ -119,7 +119,7 @@ function LeadershipTree() {
         <div className="relative z-10 mx-auto flex w-fit flex-col items-center">
           <span
             aria-hidden="true"
-            className="flex size-20 items-center justify-center rounded-full bg-primary text-4xl text-on-primary shadow-lg"
+            className="flex size-20 items-center justify-center rounded-full bg-primary text-4xl text-on-primary shadow-[0_18px_40px_-20px_rgb(17_20_19/0.45)]"
           >
             <span className="material-symbols-outlined icon-fill text-[44px]!">emoji_events</span>
           </span>
@@ -132,7 +132,7 @@ function LeadershipTree() {
         <div className="relative mt-8">
           <span
             aria-hidden="true"
-            className="absolute bottom-0 left-5 top-0 w-2 rounded-full bg-[#7a5a3a] md:left-1/2 md:-translate-x-1/2"
+            className="absolute bottom-0 left-5 top-0 w-2 rounded-full bg-secondary-text md:left-1/2 md:-translate-x-1/2"
           />
           <h3 className="sr-only">Leadership training</h3>
           <StaggerGroup className="relative grid gap-4 pl-14 md:grid-cols-2 md:gap-x-24 md:gap-y-6 md:pl-0">
@@ -140,7 +140,7 @@ function LeadershipTree() {
               <div
                 key={topic}
                 className={cn(
-                  "relative flex items-center gap-3 rounded-bl-[2rem] rounded-tr-[2rem] bg-primary-fixed/50 px-5 py-4 text-on-surface shadow-[0_10px_24px_-18px_rgb(17_20_19/0.6)]",
+                  "relative flex items-center gap-3 rounded-md bg-primary-fixed/50 px-5 py-4 text-on-surface shadow-[0_10px_30px_-12px_rgb(17_20_19/0.35)]",
                   i % 2 === 0 ? "md:mr-4 md:justify-end md:text-right" : "md:ml-4 md:mt-10",
                 )}
               >
@@ -148,7 +148,7 @@ function LeadershipTree() {
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "absolute top-1/2 h-1 w-9 -translate-y-1/2 rounded-full bg-[#7a5a3a] -left-9",
+                    "absolute top-1/2 h-1 w-9 -translate-y-1/2 rounded-full bg-secondary-text -left-9",
                     i % 2 === 0 ? "md:-right-16 md:left-auto md:w-16" : "md:-left-16 md:w-16",
                   )}
                 />
@@ -162,7 +162,7 @@ function LeadershipTree() {
         </div>
 
         {/* Roots */}
-        <div className="relative mt-10 rounded-md border-t-4 border-[#7a5a3a] bg-background p-6 md:p-8">
+        <div className="relative mt-10 rounded-md border-t-4 border-secondary-text bg-background p-6 md:p-8">
           <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-on-surface-variant">
             Rooted in
           </h3>
@@ -250,12 +250,14 @@ function DigitalBridge() {
           {BRIDGE_PILLARS.map((pillar) => (
             <div
               key={pillar.title}
-              className="relative rounded-md bg-secondary-container p-6 text-on-secondary-container shadow-[0_14px_30px_-20px_rgb(17_20_19/0.5)] lg:before:absolute lg:before:-top-6 lg:before:left-1/2 lg:before:h-6 lg:before:w-3 lg:before:-translate-x-1/2 lg:before:rounded-t-sm lg:before:bg-primary"
+              className="relative rounded-md bg-secondary-container p-6 text-on-secondary-container shadow-[0_18px_40px_-20px_rgb(17_20_19/0.45)] lg:before:absolute lg:before:-top-6 lg:before:left-1/2 lg:before:h-6 lg:before:w-3 lg:before:-translate-x-1/2 lg:before:rounded-t-sm lg:before:bg-primary"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-[44px]!">
                 {pillar.icon}
               </span>
-              <h3 className="mt-3 text-xl font-semibold">{pillar.title}</h3>
+              <h3 className="mt-3 text-xl font-medium leading-tight tracking-tight">
+                {pillar.title}
+              </h3>
               <p className="mt-1 text-sm leading-relaxed">{pillar.text}</p>
             </div>
           ))}
@@ -288,7 +290,7 @@ const WALL_TONES = [
     badge: "bg-surface-container text-primary",
   },
 ];
-const WALL_TILTS = ["md:-rotate-2", "md:rotate-1", "md:rotate-2", "md:-rotate-1"];
+const WALL_TILTS = ["md:-rotate-2", "md:rotate-[1.5deg]", "md:-rotate-1", "md:rotate-[1.5deg]"];
 
 /** A wall of pinned activity notes, one per activity. */
 export function ActivityWall({
@@ -313,14 +315,14 @@ export function ActivityWall({
             <div
               key={offer.text}
               className={cn(
-                "relative flex min-h-56 flex-col items-center gap-5 rounded-md px-6 pb-7 pt-9 text-center shadow-[0_18px_36px_-22px_rgb(17_20_19/0.55)] transition-[rotate,translate] duration-300 motion-safe:md:hover:-translate-y-1 motion-safe:md:hover:rotate-0",
+                "relative flex min-h-56 flex-col items-center gap-5 rounded-md px-6 pb-7 pt-9 text-center shadow-[0_18px_40px_-20px_rgb(17_20_19/0.45)] transition-[rotate,translate] duration-300 motion-safe:md:hover:-translate-y-1 motion-safe:md:hover:rotate-0",
                 tone.card,
                 WALL_TILTS[i % WALL_TILTS.length],
               )}
             >
               <span
                 aria-hidden="true"
-                className="absolute -top-2 left-1/2 size-4 -translate-x-1/2 rounded-full bg-coral shadow"
+                className="absolute -top-2 left-1/2 size-4 -translate-x-1/2 rounded-full bg-coral shadow-sm"
               />
               <span
                 aria-hidden="true"
@@ -331,7 +333,7 @@ export function ActivityWall({
               >
                 <span className="material-symbols-outlined text-[56px]!">{offer.icon}</span>
               </span>
-              <span className="text-balance text-lg font-semibold leading-snug">{offer.text}</span>
+              <span className="text-balance text-lg font-medium leading-snug">{offer.text}</span>
             </div>
           );
         })}
@@ -383,7 +385,7 @@ function NutritionSteps() {
         {NUTRITION_STEPS.map((step, i) => (
           <li
             key={step.title}
-            className="relative flex flex-col rounded-md border-2 border-on-surface bg-background p-6 shadow-[6px_6px_0_0_rgb(15_76_58)]"
+            className="relative flex flex-col rounded-md border border-outline-variant/40 bg-background p-6 shadow-[0_18px_40px_-20px_rgb(17_20_19/0.45)]"
           >
             <div className="flex items-center justify-between">
               <span className="font-[family-name:var(--font-playfair-display)] text-5xl italic leading-none text-primary">
@@ -396,7 +398,7 @@ function NutritionSteps() {
                 <span className="material-symbols-outlined text-[32px]!">{step.icon}</span>
               </span>
             </div>
-            <h3 className="mt-6 text-2xl font-semibold">{step.title}</h3>
+            <h3 className="mt-6 text-2xl font-medium leading-tight tracking-tight">{step.title}</h3>
             <p className="mt-2 leading-relaxed text-on-surface-variant">{step.text}</p>
           </li>
         ))}

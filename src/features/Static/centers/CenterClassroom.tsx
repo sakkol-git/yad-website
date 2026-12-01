@@ -24,7 +24,7 @@ export function CenterClassroom({ name }: { name: string }) {
       intro={`YAD dormitory residents teach children at ${name}, helping them practice math, English and computer skills.`}
       tone="surface"
     >
-      <div className="relative mt-16 rounded-xl border-[10px] border-[#7a5a3a] bg-primary p-5 text-on-primary shadow-[0_28px_60px_-30px_rgb(17_20_19/0.7)] sm:p-8">
+      <div className="relative mt-16 rounded-md border-[10px] border-secondary-text bg-primary p-5 text-on-primary shadow-[0_28px_60px_-28px_rgb(17_20_19/0.6)] sm:p-8">
         <StaggerGroup className="grid gap-5 md:grid-cols-3">
           {LESSONS.map((lesson) => (
             <div
@@ -37,7 +37,7 @@ export function CenterClassroom({ name }: { name: string }) {
               >
                 <span className="material-symbols-outlined text-[56px]!">{lesson.icon}</span>
               </span>
-              <h3 className="text-2xl font-semibold">{lesson.title}</h3>
+              <h3 className="text-2xl font-medium leading-tight tracking-tight">{lesson.title}</h3>
               <p
                 aria-hidden="true"
                 className="whitespace-pre font-[family-name:var(--font-playfair-display)] text-2xl italic text-secondary-fixed"
@@ -51,14 +51,18 @@ export function CenterClassroom({ name }: { name: string }) {
 
       <div className="mt-14 grid gap-8 md:grid-cols-2">
         <PaperCard tone="butter" tilt="left" tape>
-          <h3 className="text-2xl font-semibold">Food and learning materials</h3>
+          <h3 className="text-2xl font-medium leading-tight tracking-tight">
+            Food and learning materials
+          </h3>
           <p className="mt-4 leading-relaxed">
             YAD regularly provides food and supplies for lessons at the center. This support often
             arrives monthly.
           </p>
         </PaperCard>
         <PaperCard tone="sky" tilt="right" tape>
-          <h3 className="text-2xl font-semibold">Meals and community events</h3>
+          <h3 className="text-2xl font-medium leading-tight tracking-tight">
+            Meals and community events
+          </h3>
           <p className="mt-4 leading-relaxed">
             Children at the center take part in the Porridge &amp; Nutrition Support Program and
             other community events supported by YAD.

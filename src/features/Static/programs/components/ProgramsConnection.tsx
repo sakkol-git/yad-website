@@ -12,7 +12,7 @@ export function ServiceLearning({ kicker = "How the programs connect" }: { kicke
   return (
     <section
       aria-labelledby="service-learning"
-      className="relative overflow-hidden bg-primary py-20 text-on-primary lg:py-28"
+      className="relative overflow-hidden bg-primary py-24 text-on-primary lg:py-32"
     >
       <KramaBand tone="saffron" className="absolute inset-x-0 top-0" />
       <div
@@ -73,7 +73,9 @@ export function ServiceLearning({ kicker = "How the programs connect" }: { kicke
                 >
                   <span className="material-symbols-outlined">{step.icon}</span>
                 </span>
-                <h3 className="mt-5 text-2xl font-semibold">{step.title}</h3>
+                <h3 className="mt-5 text-2xl font-medium leading-tight tracking-tight">
+                  {step.title}
+                </h3>
                 <p className="mt-2 leading-relaxed text-on-primary/85">{step.text}</p>
                 <Link
                   href={step.href}
@@ -117,7 +119,7 @@ export function CoreValues() {
                   "bg-secondary-container text-on-secondary-container",
                   "bg-tertiary-container text-on-tertiary-container",
                 ][i % 3] +
-                " flex h-full flex-col rounded-md p-5 shadow-[0_14px_30px_-20px_rgb(17_20_19/0.5)] transition-[rotate] duration-300 md:odd:-rotate-2 md:even:rotate-2 motion-safe:md:hover:rotate-0"
+                " flex h-full flex-col rounded-md p-5 shadow-[0_18px_40px_-20px_rgb(17_20_19/0.45)] transition-[rotate] duration-300 md:odd:-rotate-2 md:even:rotate-2 motion-safe:md:hover:rotate-0"
               }
             >
               <span
@@ -144,12 +146,15 @@ export function ProgramsGetInvolved() {
       className="bg-background px-4 pb-8 sm:px-6 lg:px-8"
     >
       <div className="relative mx-auto grid max-w-5xl gap-6 md:grid-cols-2">
-        <div className="relative rounded-md bg-secondary-container p-8 text-on-secondary-container shadow-[0_18px_40px_-22px_rgb(17_20_19/0.5)] md:-rotate-1 md:p-10">
+        <div className="relative rounded-md bg-secondary-container p-8 text-on-secondary-container shadow-[0_18px_40px_-20px_rgb(17_20_19/0.45)] md:-rotate-1 md:p-10">
           <span
             aria-hidden="true"
             className="krama absolute -top-3 left-1/2 z-10 h-6 w-24 -translate-x-1/2 rotate-2 opacity-90"
           />
-          <h2 id="programs-get-involved" className="text-3xl font-semibold tracking-tight">
+          <h2
+            id="programs-get-involved"
+            className="text-3xl font-medium leading-tight tracking-tight"
+          >
             Volunteer
           </h2>
           <p className="mt-4 leading-relaxed">
@@ -160,8 +165,8 @@ export function ProgramsGetInvolved() {
             <Link href="/get-involved/volunteer">Volunteer</Link>
           </Button>
         </div>
-        <div className="relative rounded-md bg-surface p-8 text-on-surface shadow-[0_18px_40px_-22px_rgb(17_20_19/0.5)] md:rotate-1 md:p-10">
-          <h2 className="text-3xl font-semibold tracking-tight">Donate</h2>
+        <div className="relative rounded-md bg-surface p-8 text-on-surface shadow-[0_18px_40px_-20px_rgb(17_20_19/0.45)] md:rotate-1 md:p-10">
+          <h2 className="text-3xl font-medium leading-tight tracking-tight">Donate</h2>
           <p className="mt-4 leading-relaxed text-on-surface-variant">
             Any size and legal forms of donations will be deeply appreciated and will go directly to
             the people whom your kind support is intended.

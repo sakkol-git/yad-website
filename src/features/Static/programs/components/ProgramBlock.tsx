@@ -3,6 +3,7 @@ import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
 import { Kicker, PAPER_TONES, PhotoPrint } from "@/shared/components/editorial";
 import type { Program } from "@/shared/constants/programs";
 import { cn } from "@/shared/lib/utils";
+import { Button } from "@/shared/components/ui/Button";
 
 /** Accent colour of each program's small details (badges, tiles, path) on the cream page. */
 export const PROGRAM_ACCENT: Record<Program["tone"], string> = {
@@ -17,7 +18,6 @@ export const PROGRAM_ACCENT: Record<Program["tone"], string> = {
  * block, with a detail that suits the program under the story.
  */
 export function ProgramBlock({ program, flip }: { program: Program; flip: boolean }) {
-  const accent = PROGRAM_ACCENT[program.tone];
   return (
     <article
       id={program.slug}
@@ -45,7 +45,7 @@ export function ProgramBlock({ program, flip }: { program: Program; flip: boolea
         </Kicker>
         <h2
           id={`${program.slug}-title`}
-          className="text-balance text-[2.25rem] font-semibold leading-[1.05] tracking-tighter text-on-surface sm:text-5xl"
+          className="text-balance text-[2.25rem] font-medium leading-[1.04] tracking-tighter text-on-surface sm:text-5xl"
         >
           {program.title}
         </h2>
@@ -55,21 +55,17 @@ export function ProgramBlock({ program, flip }: { program: Program; flip: boolea
 
         <ProgramDetail program={program} />
 
-        <Link
-          href={program.href}
-          className={cn(
-            "group mt-10 inline-flex min-h-12 items-center gap-3 rounded-full px-6 text-base font-bold shadow-[0_12px_24px_-14px_rgb(17_20_19/0.6)] transition-[translate,box-shadow] duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-background motion-safe:hover:-translate-y-0.5",
-            program.tone === "paper" ? "bg-primary text-on-primary" : accent,
-          )}
-        >
-          Explore {program.short}
-          <span
-            aria-hidden="true"
-            className="material-symbols-outlined text-xl transition-[translate] motion-safe:group-hover:translate-x-1"
-          >
-            arrow_forward
-          </span>
-        </Link>
+        <Button className="group mt-10" asChild>
+          <Link href={program.href}>
+            Explore {program.short}
+            <span
+              aria-hidden="true"
+              className="material-symbols-outlined text-[20px]! transition-[translate] motion-safe:group-hover:translate-x-1"
+            >
+              arrow_forward
+            </span>
+          </Link>
+        </Button>
       </div>
     </article>
   );
@@ -92,10 +88,10 @@ function ProgramVisual({ program, flip }: { program: Program; flip: boolean }) {
     // A laptop-style frame: the program is about screens.
     return (
       <div className="relative">
-        <div className="relative rounded-xl bg-on-surface p-2 shadow-[0_24px_48px_-24px_rgb(17_20_19/0.7)] md:rotate-1 sm:p-3">
+        <div className="relative rounded-md bg-on-surface p-2 shadow-[0_28px_60px_-28px_rgb(17_20_19/0.6)] md:rotate-1 sm:p-3">
           <div aria-hidden="true" className="mb-2 flex items-center gap-1.5 px-1 sm:mb-3">
             <span className="size-2.5 rounded-full bg-coral" />
-            <span className="size-2.5 rounded-full bg-secondary" />
+            <span className="size-2.5 rounded-full bg-secondary-container" />
             <span className="size-2.5 rounded-full bg-primary-fixed" />
           </div>
           <PhotoPrint
@@ -110,7 +106,7 @@ function ProgramVisual({ program, flip }: { program: Program; flip: boolean }) {
         </div>
         <div
           aria-hidden="true"
-          className="absolute -bottom-6 -right-3 flex size-28 rotate-6 flex-col items-center justify-center rounded-full bg-secondary-container text-center text-on-secondary-container shadow-lg sm:size-32"
+          className="absolute -bottom-6 -right-3 flex size-28 md:rotate-3 flex-col items-center justify-center rounded-full bg-secondary-container text-center text-on-secondary-container shadow-[0_18px_40px_-20px_rgb(17_20_19/0.45)] sm:size-32"
         >
           <span className="text-xs font-bold uppercase tracking-widest">Grades</span>
           <span className="text-3xl font-extrabold tracking-tight">10–12</span>
@@ -133,7 +129,7 @@ function ProgramVisual({ program, flip }: { program: Program; flip: boolean }) {
       {program.figure && (
         <p
           className={cn(
-            "absolute -bottom-6 hidden max-w-[12rem] rotate-[-4deg] rounded-md px-5 py-3 shadow-lg sm:block",
+            "absolute -bottom-6 hidden max-w-[12rem] rounded-md px-5 py-3 shadow-[0_18px_40px_-20px_rgb(17_20_19/0.45)] md:-rotate-2 sm:block",
             flip ? "left-4" : "right-4",
             program.tone === "paper" ? "bg-primary text-on-primary" : PROGRAM_ACCENT[program.tone],
           )}

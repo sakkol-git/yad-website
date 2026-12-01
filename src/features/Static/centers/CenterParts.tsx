@@ -15,9 +15,9 @@ export function CenterIdCard({ center }: { center: Center }) {
     <div className="relative mx-auto max-w-3xl">
       <span
         aria-hidden="true"
-        className="absolute -top-4 left-1/2 z-10 h-8 w-16 -translate-x-1/2 rounded-b-xl rounded-t-sm bg-on-surface/80"
+        className="absolute -top-4 left-1/2 z-10 h-8 w-16 -translate-x-1/2 rounded-b-md rounded-t-sm bg-on-surface/80"
       />
-      <div className="overflow-hidden rounded-2xl bg-surface shadow-[0_30px_60px_-34px_rgb(17_20_19/0.7)] md:-rotate-1">
+      <div className="overflow-hidden rounded-md bg-surface shadow-[0_28px_60px_-28px_rgb(17_20_19/0.6)] md:-rotate-1">
         <div className="krama h-4 [--krama-ink:rgb(15_76_58/0.55)]" aria-hidden="true" />
         <div className="grid gap-0 md:grid-cols-[13rem_1fr]">
           <div
@@ -85,7 +85,7 @@ export function CenterIdCard({ center }: { center: Center }) {
               >
                 eco
               </span>
-              <span className="h-5 w-9 rounded-b-lg rounded-t-sm bg-[#b8643c] shadow-inner sm:w-11" />
+              <span className="h-5 w-9 rounded-b-md rounded-t-sm bg-secondary-text sm:w-11" />
             </span>
           ))}
         </div>
@@ -189,7 +189,7 @@ function LoopNode({
   return (
     <div
       className={cn(
-        "flex flex-col items-center rounded-[2.5rem] px-6 py-10 text-center shadow-[0_24px_48px_-30px_rgb(17_20_19/0.6)]",
+        "flex flex-col items-center rounded-md px-6 py-10 text-center shadow-[0_18px_40px_-20px_rgb(17_20_19/0.45)]",
         tone,
       )}
     >
@@ -199,7 +199,7 @@ function LoopNode({
       >
         <span className="material-symbols-outlined text-[44px]!">{icon}</span>
       </span>
-      <h3 className="mt-5 text-2xl font-semibold">{title}</h3>
+      <h3 className="mt-5 text-2xl font-medium leading-tight tracking-tight">{title}</h3>
       <p className="mt-2 max-w-xs leading-relaxed opacity-90">{text}</p>
       <Link
         href={href}
@@ -242,16 +242,16 @@ export function PhotoLine({ photos }: { photos: ProgramPhoto[] }) {
                 key={photo?.alt ?? i}
                 className={cn(
                   "relative",
-                  i === 0 && "md:-rotate-3",
+                  i === 0 && "md:-rotate-2",
                   i === 1 && "md:mt-10 md:rotate-1",
-                  i === 2 && "md:rotate-3",
+                  i === 2 && "md:rotate-[1.5deg]",
                 )}
               >
                 <span
                   aria-hidden="true"
-                  className="absolute -top-4 left-1/2 z-10 h-9 w-4 -translate-x-1/2 rounded-sm bg-secondary shadow"
+                  className="absolute -top-4 left-1/2 z-10 h-9 w-4 -translate-x-1/2 rounded-sm bg-coral shadow-sm"
                 />
-                <figure className="rounded-sm bg-white p-3 pb-10 shadow-[0_18px_36px_-20px_rgb(17_20_19/0.5)]">
+                <figure className="rounded-md border border-outline-variant/30 bg-white p-3 pb-10 shadow-[0_18px_40px_-18px_rgb(17_20_19/0.4)]">
                   {photo ? (
                     <div className="relative aspect-square overflow-hidden rounded-sm bg-primary">
                       <Image
@@ -261,7 +261,7 @@ export function PhotoLine({ photos }: { photos: ProgramPhoto[] }) {
                         sizes="(min-width: 768px) 30vw, 100vw"
                         className="object-cover"
                       />
-                      <span className="absolute bottom-2 left-2 rounded-full bg-surface/95 px-2 py-0.5 text-[11px] font-bold text-on-surface">
+                      <span className="absolute bottom-2 left-2 rounded-full bg-surface/95 px-2 py-0.5 text-xs font-bold text-on-surface">
                         Temporary photo
                       </span>
                     </div>

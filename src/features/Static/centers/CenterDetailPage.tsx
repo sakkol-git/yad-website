@@ -28,12 +28,12 @@ export function CenterDetailPage({ center }: { center: Center }) {
       <section className="relative overflow-hidden bg-cream pb-20 pt-32 lg:pb-24 lg:pt-40">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-24 top-20 size-96 rounded-full bg-secondary-fixed/25 blur-3xl"
+          className="pointer-events-none absolute -right-24 top-20 size-80 rounded-full bg-secondary-fixed/25 blur-3xl"
         />
         <div className="container relative mx-auto grid max-w-container-max items-center gap-14 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-7">
             <Kicker>{center.label}</Kicker>
-            <h1 className="text-balance text-[2.75rem] font-extrabold leading-[0.98] tracking-tighter text-primary sm:text-6xl xl:text-[5rem]">
+            <h1 className="text-balance text-[2.75rem] font-extrabold leading-[0.98] tracking-tighter text-primary sm:text-6xl xl:text-[5.25rem]">
               {before}
               <Mark>{marked}</Mark>
               {after}
@@ -91,7 +91,7 @@ export function CenterDetailPage({ center }: { center: Center }) {
         <Link
           href={next.href}
           className={cn(
-            "group mx-auto flex max-w-3xl items-center gap-5 rounded-full p-3 pr-8 shadow-[0_18px_36px_-22px_rgb(17_20_19/0.6)] transition-[translate] duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 motion-safe:hover:-translate-y-1",
+            "group mx-auto flex max-w-3xl items-center gap-5 rounded-md p-4 pr-8 shadow-[0_18px_40px_-20px_rgb(17_20_19/0.45)] transition-[translate] duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 motion-safe:hover:-translate-y-1",
             next.tone === "forest"
               ? "bg-primary text-on-primary"
               : "bg-secondary-container text-on-secondary-container",
@@ -107,7 +107,7 @@ export function CenterDetailPage({ center }: { center: Center }) {
             <span className="block text-xs font-bold uppercase tracking-[0.2em] opacity-80">
               Next center
             </span>
-            <span className="block text-xl font-semibold leading-tight sm:text-2xl">
+            <span className="block text-xl font-medium leading-tight tracking-tight sm:text-2xl">
               {next.name}
             </span>
           </span>

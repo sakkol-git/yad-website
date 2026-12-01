@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import type { Center } from "@/shared/constants/centers";
 import { cn } from "@/shared/lib/utils";
+import { Button } from "@/shared/components/ui/Button";
 
 const WALLS: Record<Center["tone"], string> = {
   forest: "bg-primary",
@@ -33,20 +34,20 @@ export function CenterDoor({
       {/* Awning */}
       <div
         aria-hidden="true"
-        className="krama relative z-10 -mx-[5%] h-9 rounded-t-lg bg-surface shadow-[0_10px_18px_-12px_rgb(17_20_19/0.6)] [--krama-ink:rgb(232_104_74/0.65)]"
+        className="krama relative z-10 -mx-[5%] h-9 rounded-t-md bg-surface shadow-[0_12px_24px_-12px_rgb(17_20_19/0.5)] [--krama-ink:rgb(232_104_74/0.65)]"
       />
       <div
         className={cn(
-          "relative rounded-b-md px-5 pt-6 shadow-[0_28px_50px_-30px_rgb(17_20_19/0.7)] sm:px-7",
+          "relative rounded-b-md px-5 pt-6 shadow-[0_28px_60px_-28px_rgb(17_20_19/0.6)] sm:px-7",
           WALLS[center.tone],
         )}
       >
         {/* Sign */}
-        <p className="mx-auto w-fit max-w-full rounded-md bg-surface px-5 py-2 text-center text-on-surface shadow-md">
+        <p className="mx-auto w-fit max-w-full rounded-md bg-surface px-5 py-2 text-center text-on-surface shadow-[0_10px_30px_-12px_rgb(17_20_19/0.35)]">
           <span className="block text-3xl font-extrabold leading-none tracking-tight text-primary">
             {center.short}
           </span>
-          <span className="mt-1 block text-[11px] font-bold uppercase tracking-widest">
+          <span className="mt-1 block text-xs font-bold uppercase tracking-widest">
             {center.name}
           </span>
         </p>
@@ -63,13 +64,13 @@ export function CenterDoor({
               className="object-cover"
               {...(preload ? { preload: true } : {})}
             />
-            <span className="absolute bottom-2 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-surface/95 px-2 py-0.5 text-[10px] font-bold text-on-surface">
+            <span className="absolute bottom-2 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-surface/95 px-2 py-0.5 text-xs font-bold text-on-surface">
               Temporary photo
             </span>
             <span
               aria-hidden="true"
               className={cn(
-                "absolute inset-0 origin-left rounded-t-full bg-[#7a5a3a] shadow-[inset_0_0_0_3px_rgb(0_0_0/0.12)] transition-transform duration-700 ease-out motion-reduce:transition-none",
+                "absolute inset-0 origin-left rounded-t-full bg-secondary-text shadow-[inset_0_0_0_3px_rgb(0_0_0/0.12)] transition-transform duration-700 ease-out motion-reduce:transition-none",
                 open
                   ? "[transform:rotateY(-82deg)]"
                   : "[transform:rotateY(-24deg)] group-hover/door:[transform:rotateY(-82deg)]",
@@ -77,7 +78,7 @@ export function CenterDoor({
             >
               <span className="absolute inset-x-[18%] top-[22%] h-[30%] rounded-t-full border-2 border-black/15" />
               <span className="absolute inset-x-[18%] bottom-[10%] h-[30%] rounded-sm border-2 border-black/15" />
-              <span className="absolute right-[12%] top-[58%] size-3 rounded-full bg-secondary shadow" />
+              <span className="absolute right-[12%] top-[58%] size-3 rounded-full bg-secondary-container shadow-sm" />
             </span>
           </div>
           <Window />
@@ -86,18 +87,20 @@ export function CenterDoor({
       {/* Step */}
       <div aria-hidden="true" className="-mx-[5%] h-3 rounded-sm bg-on-surface/15" />
 
-      <button
+      <Button
         type="button"
+        variant="secondary-container"
+        size="sm"
         aria-pressed={open}
         onClick={() => setOpen((value) => !value)}
-        className="mx-auto mt-4 flex min-h-11 items-center gap-2 rounded-full border border-primary/30 bg-surface px-4 text-sm font-bold text-primary transition-colors hover:bg-primary hover:text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="mx-auto mt-4 flex"
       >
         <span aria-hidden="true" className="material-symbols-outlined text-[20px]!">
           {open ? "door_front" : "door_open"}
         </span>
         {open ? "Close the door" : "Peek inside"}
         <span className="sr-only"> {center.name}</span>
-      </button>
+      </Button>
     </div>
   );
 }

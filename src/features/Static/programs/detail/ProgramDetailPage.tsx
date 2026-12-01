@@ -59,7 +59,7 @@ export function ProgramDetailPage({ program }: { program: Program }) {
             <Kicker>About the program</Kicker>
             <h2
               id="program-about"
-              className="text-balance text-3xl font-semibold leading-tight tracking-tight text-on-surface sm:text-4xl"
+              className="text-balance text-3xl font-medium leading-tight tracking-tight text-on-surface sm:text-4xl"
             >
               {program.officialName}
             </h2>
@@ -82,7 +82,7 @@ export function ProgramDetailPage({ program }: { program: Program }) {
 
           <RevealOnScroll className="lg:col-span-5">
             <PaperCard tone={program.tone} tilt="slight" tape>
-              <h3 className="text-2xl font-semibold">
+              <h3 className="text-2xl font-medium leading-tight tracking-tight">
                 {program.slug === "porridge-nutrition"
                   ? "What the program includes"
                   : "Participants receive"}
@@ -148,7 +148,7 @@ export function ProgramDetailPage({ program }: { program: Program }) {
               Next program
             </span>
             <span className="mt-3 flex items-center justify-between gap-6">
-              <span className="text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">
+              <span className="text-2xl font-medium leading-tight tracking-tight sm:text-3xl">
                 {next.title}
               </span>
               <span
