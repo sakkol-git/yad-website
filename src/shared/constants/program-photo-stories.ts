@@ -137,7 +137,7 @@ export const REMAINING_HOME_PHOTOS: Partial<Record<ProgramSlug, ProgramPhoto[]>>
 };
 
 export const PROGRAM_OVERVIEW_PHOTOS: Record<ProgramSlug, ProgramPhoto> = {
-  dytp: PHOTOS[205],
+  dytp: PHOTOS[204],
   "digital-literacy": PHOTOS[193],
   "community-education": PUBLIC_PHOTOS.communityDiscussion,
   "porridge-nutrition": PUBLIC_PHOTOS.nutritionPreparation,
