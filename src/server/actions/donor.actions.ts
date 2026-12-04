@@ -6,7 +6,6 @@ import { recordAudit } from "../services/audit.service";
 import { CACHE_TAGS } from "@/server/cache-tags";
 import { donorsService } from "../services/donors.service";
 import { planImage, saveWithMedia } from "../media/apply";
-import { deleteImages } from "../media/storage";
 import { UserFacingError } from "../errors";
 import {
   getDonorsSchema,
@@ -33,7 +32,8 @@ export const getDonors = createSafeAction(
 export const createDonor = createSafeAction(
   { schema: donorDataSchema, role: "admin" },
   async (parsedData, { sessionClient, adminClient, user }) => {
-    const photo = await planImage(adminClient, parsedData.photo, null, "donor", user!.id);
+    const media = { admin: adminClient, session: sessionClient, userId: user!.id };
+    const photo = await planImage(media, parsedData.photo, null, "donor", parsedData.name);
     const dataToSubmit = {
       name: parsedData.name,
       email: parsedData.email || null,
@@ -65,12 +65,13 @@ export const updateDonor = createSafeAction(
       .eq("id", id)
       .maybeSingle();
     if (!current) throw new UserFacingError("This donor no longer exists.");
+    const media = { admin: adminClient, session: sessionClient, userId: user!.id };
     const photo = await planImage(
-      adminClient,
+      media,
       parsedData.photo,
       current.avatar_url,
       "donor",
-      user!.id,
+      parsedData.name,
     );
     const dataToSubmit = {
       name: parsedData.name,
@@ -94,14 +95,9 @@ export const updateDonor = createSafeAction(
 
 export const deleteDonor = createSafeAction(
   { schema: deleteDonorSchema, role: "admin" },
-  async ({ id }, { sessionClient, adminClient, user }) => {
-    const { data: current } = await adminClient
-      .from("donors")
-      .select("avatar_url")
-      .eq("id", id)
-      .maybeSingle();
+  async ({ id }, { sessionClient, user }) => {
+    // The photo stays in the media library.
     await donorsService.delete(sessionClient, id);
-    await deleteImages(adminClient, [current?.avatar_url]);
     await recordAudit(user!.id, "DELETE", "donors", id);
     revalidatePath("/admin/donors");
     updateTag(CACHE_TAGS.donors);

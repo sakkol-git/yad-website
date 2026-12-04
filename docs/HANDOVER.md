@@ -49,3 +49,8 @@ Staff changes are recorded in `audit_logs` and shown under Admin > Audit Log.
 ## 7. Cached public data
 
 Public reads go through `src/server/public-data.ts`. Admin actions expire the matching tag; edits made directly in the database appear within an hour.
+
+## 8. Media library
+
+Website images are managed at `/admin/media`. Types, permissions, limits, replacement and clean-up
+rules, and the Supabase setup steps are in [MEDIA_LIBRARY.md](MEDIA_LIBRARY.md).

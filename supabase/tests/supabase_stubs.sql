@@ -12,7 +12,8 @@ CREATE TABLE storage.buckets (
   id text PRIMARY KEY, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]
 );
 CREATE TABLE storage.objects (
-  id uuid DEFAULT gen_random_uuid(), bucket_id text, name text, created_at timestamptz DEFAULT now()
+  id uuid DEFAULT gen_random_uuid(), bucket_id text, name text, created_at timestamptz DEFAULT now(),
+  metadata jsonb
 );
 ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
 -- As on Supabase: table access is granted and row-level security decides.

@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/shared/lib/supabase/admin";
-import { UPLOAD_BUCKET } from "@/server/media/storage";
+import { MEDIA_BUCKET, UPLOAD_BUCKET } from "@/server/media/storage";
 import { logger } from "@/lib/logger";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Daily clean-up of uploads that were never saved (a form closed after choosing a file).
+ * Daily clean-up of uploads that were never saved (a form closed after choosing a file), and of
+ * stored images left without a media library record (for example after an interrupted save).
+ * Images any record still shows are never removed.
  * Called by Vercel Cron, which sends `Authorization: Bearer $CRON_SECRET`.
  */
 export async function GET(req: Request) {
@@ -30,5 +32,25 @@ export async function GET(req: Request) {
     if (removeError) logger.error("Removing abandoned uploads failed", removeError);
     else removed += batch.length;
   }
-  return NextResponse.json({ removed });
+
+  // Images are only removed when no record shows them and no library record names them.
+  const { data: orphans, error: orphanError } = await admin.rpc("orphan_media", {
+    min_age: "24 hours",
+  });
+  if (orphanError) {
+    logger.error("Listing orphaned images failed", orphanError);
+    return NextResponse.json(
+      { removed, orphansRemoved: 0, error: "Orphan listing failed" },
+      { status: 500 },
+    );
+  }
+  const orphanPaths = (orphans ?? []) as string[];
+  let orphansRemoved = 0;
+  for (let i = 0; i < orphanPaths.length; i += 100) {
+    const batch = orphanPaths.slice(i, i + 100);
+    const { error: removeError } = await admin.storage.from(MEDIA_BUCKET).remove(batch);
+    if (removeError) logger.error("Removing orphaned images failed", removeError);
+    else orphansRemoved += batch.length;
+  }
+  return NextResponse.json({ removed, orphansRemoved });
 }

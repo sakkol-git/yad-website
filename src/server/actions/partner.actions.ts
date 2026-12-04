@@ -3,7 +3,6 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { createSafeAction } from "@/shared/lib/safe-action";
 import { planImage, saveWithMedia } from "../media/apply";
-import { deleteImages } from "../media/storage";
 import { UserFacingError } from "../errors";
 import { partnersService } from "../services/partners.service";
 import { recordAudit } from "../services/audit.service";
@@ -39,7 +38,8 @@ export const createPartner = createSafeAction(
   { schema: partnerDataSchema, role: "manager" },
   async ({ logo, ...data }, { sessionClient, adminClient, user }) => {
     assertPartnershipType(data.partnership_type);
-    const logoPlan = await planImage(adminClient, logo, null, "partner", user!.id);
+    const media = { admin: adminClient, session: sessionClient, userId: user!.id };
+    const logoPlan = await planImage(media, logo, null, "partner", data.name);
     const created = await saveWithMedia([logoPlan], () =>
       partnersService.create(sessionClient, { ...data, logo_url: logoPlan.value }),
     );
@@ -59,7 +59,8 @@ export const updatePartner = createSafeAction(
       .maybeSingle();
     if (!current) throw new UserFacingError("This partner no longer exists.");
     assertPartnershipType(data.partnership_type, current.partnership_type);
-    const logoPlan = await planImage(adminClient, logo, current.logo_url, "partner", user!.id);
+    const media = { admin: adminClient, session: sessionClient, userId: user!.id };
+    const logoPlan = await planImage(media, logo, current.logo_url, "partner", data.name);
     await saveWithMedia([logoPlan], () =>
       partnersService.update(sessionClient, id, { ...data, logo_url: logoPlan.value }),
     );
@@ -71,14 +72,9 @@ export const updatePartner = createSafeAction(
 
 export const deletePartner = createSafeAction(
   { schema: deletePartnerSchema, role: "manager" },
-  async ({ id }, { sessionClient, adminClient, user }) => {
-    const { data: current } = await adminClient
-      .from("partners")
-      .select("logo_url")
-      .eq("id", id)
-      .maybeSingle();
+  async ({ id }, { sessionClient, user }) => {
+    // The logo stays in the media library.
     await partnersService.delete(sessionClient, id);
-    await deleteImages(adminClient, [current?.logo_url]);
     await recordAudit(user!.id, "DELETE", "partners", id);
     refresh();
     return true;

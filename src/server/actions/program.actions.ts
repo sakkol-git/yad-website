@@ -12,7 +12,6 @@ import { z } from "zod";
 import { sanitizeSearch } from "@/lib/query";
 import { recordAudit } from "../services/audit.service";
 import { planImage, saveWithMedia } from "../media/apply";
-import { deleteImages } from "../media/storage";
 import { UserFacingError } from "../errors";
 
 export type ProgramFormData = z.input<typeof programDataSchema>;
@@ -48,8 +47,9 @@ export const getProgramsAction = createSafeAction(
 
 export const createProgramAction = createSafeAction(
   { schema: programDataSchema, role: "manager" },
-  async ({ image, ...data }, { adminClient: supabaseAdmin, user }) => {
-    const imagePlan = await planImage(supabaseAdmin, image, null, "program", user!.id);
+  async ({ image, ...data }, { adminClient: supabaseAdmin, sessionClient, user }) => {
+    const media = { admin: supabaseAdmin, session: sessionClient, userId: user!.id };
+    const imagePlan = await planImage(media, image, null, "program", data.title);
     const created = await saveWithMedia([imagePlan], async () => {
       const { data: row, error } = await supabaseAdmin
         .from("programs")
@@ -70,14 +70,15 @@ export const createProgramAction = createSafeAction(
 
 export const updateProgramAction = createSafeAction(
   { schema: updateProgramSchema, role: "manager" },
-  async ({ id, data: { image, ...data } }, { adminClient: supabaseAdmin, user }) => {
+  async ({ id, data: { image, ...data } }, { adminClient: supabaseAdmin, sessionClient, user }) => {
     const { data: current } = await supabaseAdmin
       .from("programs")
       .select("image_url")
       .eq("id", id)
       .maybeSingle();
     if (!current) throw new UserFacingError("This program no longer exists.");
-    const imagePlan = await planImage(supabaseAdmin, image, current.image_url, "program", user!.id);
+    const media = { admin: supabaseAdmin, session: sessionClient, userId: user!.id };
+    const imagePlan = await planImage(media, image, current.image_url, "program", data.title);
     await saveWithMedia([imagePlan], async () => {
       const { error } = await supabaseAdmin
         .from("programs")
@@ -97,17 +98,12 @@ export const updateProgramAction = createSafeAction(
 export const deleteProgramAction = createSafeAction(
   { schema: deleteProgramSchema, role: "manager" },
   async ({ id }, { adminClient: supabaseAdmin, user }) => {
-    const { data: current } = await supabaseAdmin
-      .from("programs")
-      .select("image_url")
-      .eq("id", id)
-      .maybeSingle();
+    // The image stays in the media library.
     const { error } = await supabaseAdmin.from("programs").delete().eq("id", id);
 
     if (error) {
       throw error;
     }
-    await deleteImages(supabaseAdmin, [current?.image_url]);
 
     await recordAudit(user!.id, "DELETE", "programs", id);
     revalidatePath("/admin/programs");

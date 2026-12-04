@@ -1,6 +1,19 @@
 import sharp from "sharp";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { checkFileForKind } from "@/shared/constants/media";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import {
+  canManageCategory,
+  categoryForKind,
+  categoryLabel,
+  checkFileForKind,
+  MEDIA_CATEGORIES,
+  MEDIA_CATEGORY_VALUES,
+  nameFromFileName,
+} from "@/shared/constants/media";
+import { PROGRAMS } from "@/shared/constants/programs";
+import { CENTERS } from "@/shared/constants/centers";
+import { uploadMediaSchema } from "@/server/validators/media-library.schema";
 import { detectType, processImage, checkPdf } from "@/server/media/process";
 import { isOwnIncomingPath, mediaPathFromUrl } from "@/server/media/storage";
 import { imageChangeField, photoListField, readPhotos } from "@/server/validators/media.schema";
@@ -179,44 +192,191 @@ describe("copying old linked images", () => {
 
 describe("saving photo lists", () => {
   const remove = vi.fn(async () => ({ error: null }));
-  const admin = { storage: { from: () => ({ remove }) } } as never;
+  const admin = {
+    storage: {
+      from: () => ({
+        remove,
+        getPublicUrl: (path: string) => ({
+          data: { publicUrl: `https://proj.supabase.co/storage/v1/object/public/media/${path}` },
+        }),
+      }),
+    },
+  };
+  /** A session client whose library holds the given rows (what row-level security lets through). */
+  const sessionWith = (rows: { id: string; path: string; width: number; height: number }[]) => ({
+    from: () => ({
+      select: () => ({
+        in: async (_column: string, ids: string[]) => ({
+          data: rows.filter((row) => ids.includes(row.id)),
+          error: null,
+        }),
+      }),
+    }),
+  });
+  const ctx = (rows: Parameters<typeof sessionWith>[0] = []) =>
+    ({ admin, session: sessionWith(rows), userId: USER }) as never;
   beforeEach(() => remove.mockClear());
 
   it("refuses links that the record didn't already have", async () => {
     const { planPhotos } = await import("@/server/media/apply");
     await expect(
-      planPhotos(admin, [{ url: "https://evil.example/a.jpg", alt: "" }], [], "member", USER),
-    ).rejects.toThrow(/uploaded, not linked/);
+      planPhotos(ctx(), [{ url: "https://evil.example/a.jpg", alt: "" }], [], "member", "A"),
+    ).rejects.toThrow(/uploaded or chosen from the media library/);
   });
 
-  it("keeps, reorders and drops existing photos, deleting only after saving", async () => {
+  it("keeps, reorders and drops existing photos without deleting any file", async () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://proj.supabase.co");
     const { planPhotos, saveWithMedia } = await import("@/server/media/apply");
     const url = (n: number) =>
       `https://proj.supabase.co/storage/v1/object/public/media/member/${FILE.slice(0, -1)}${n}.webp`;
     const current = [1, 2, 3].map((n) => ({ url: url(n), alt: `p${n}` }));
     const plan = await planPhotos(
-      admin,
+      ctx(),
       [
         { url: url(3), alt: "now first" },
         { url: url(1), alt: "p1" },
       ],
       current,
       "member",
-      USER,
+      "A",
     );
     expect(plan.value.map((p) => p.url)).toEqual([url(3), url(1)]);
-    expect(remove).not.toHaveBeenCalled();
 
     await expect(
       saveWithMedia([plan], async () => {
         throw new Error("db down");
       }),
     ).rejects.toThrow("db down");
-    expect(remove).not.toHaveBeenCalled(); // nothing new was uploaded, nothing to roll back
-
     await saveWithMedia([plan], async () => true);
-    expect(remove).toHaveBeenCalledWith([`member/${FILE.slice(0, -1)}2.webp`]);
+    // The dropped photo stays in the media library; staff delete it there.
+    expect(remove).not.toHaveBeenCalled();
     vi.unstubAllEnvs();
+  });
+
+  it("adds library images with their stored size", async () => {
+    const { planPhotos } = await import("@/server/media/apply");
+    const id = "cccccccc-0000-4000-8000-000000000001";
+    const plan = await planPhotos(
+      ctx([{ id, path: `general/${FILE}.webp`, width: 800, height: 600 }]),
+      [{ asset: id, alt: "Children reading" }],
+      [],
+      "member",
+      "A",
+    );
+    expect(plan.value).toEqual([
+      {
+        url: `https://proj.supabase.co/storage/v1/object/public/media/general/${FILE}.webp`,
+        alt: "Children reading",
+        width: 800,
+        height: 600,
+      },
+    ]);
+  });
+
+  it("refuses library images the person can't see or that were deleted", async () => {
+    const { planImage } = await import("@/server/media/apply");
+    await expect(
+      planImage(
+        ctx(),
+        { type: "asset", id: "cccccccc-0000-4000-8000-000000000009" },
+        null,
+        "partner",
+        "A",
+      ),
+    ).rejects.toThrow(/no longer exists/);
+  });
+
+  it("removing or replacing a single image never deletes the old file", async () => {
+    const { planImage, saveWithMedia } = await import("@/server/media/apply");
+    const old = `https://proj.supabase.co/storage/v1/object/public/media/partner/${FILE}.webp`;
+    const removal = await planImage(ctx(), { type: "remove" }, old, "partner", "A");
+    expect(removal.value).toBeNull();
+    const id = "cccccccc-0000-4000-8000-000000000002";
+    const swap = await planImage(
+      ctx([{ id, path: `partner/${OTHER}.webp`, width: 10, height: 10 }]),
+      { type: "asset", id },
+      old,
+      "partner",
+      "A",
+    );
+    expect(swap.value).toContain(`partner/${OTHER}.webp`);
+    await saveWithMedia([removal, swap], async () => true);
+    expect(remove).not.toHaveBeenCalled();
+  });
+});
+
+describe("media library rules", () => {
+  it("has one type per core program and community center", () => {
+    const programs = MEDIA_CATEGORIES.filter((c) => c.group === "Core programs");
+    const centers = MEDIA_CATEGORIES.filter((c) => c.group === "Community centers");
+    expect(programs.map((c) => c.value)).toEqual(PROGRAMS.map((p) => `program-${p.slug}`));
+    expect(programs.map((c) => c.label)).toEqual(PROGRAMS.map((p) => p.title));
+    expect(centers.map((c) => c.value)).toEqual(CENTERS.map((c) => `center-${c.slug}`));
+    expect(centers.map((c) => c.label)).toEqual(CENTERS.map((c) => c.name));
+  });
+
+  it("accepts exactly the types the database accepts", () => {
+    const sql = readFileSync(
+      join(__dirname, "../../supabase/migrations/20261204000000_media_library.sql"),
+      "utf8",
+    );
+    const list = sql.match(/media_assets_category_check CHECK \(category IN \(([\s\S]*?)\)\)/)![1];
+    const values = [...list.matchAll(/'([a-z0-9-]+)'/g)].map((m) => m[1]).sort();
+    expect(values).toEqual([...MEDIA_CATEGORY_VALUES].sort());
+  });
+
+  it("lets managers manage only the types they may upload", () => {
+    expect(canManageCategory("admin", "donor")).toBe(true);
+    expect(canManageCategory("manager", "donor")).toBe(false);
+    expect(canManageCategory("manager", "room")).toBe(false);
+    expect(canManageCategory("manager", "program-dytp")).toBe(true);
+    expect(canManageCategory("manager", "center-ylc-7ng")).toBe(true);
+    expect(canManageCategory("manager", "general")).toBe(true);
+    expect(canManageCategory("user", "general")).toBe(false);
+    expect(canManageCategory(null, "general")).toBe(false);
+  });
+
+  it("reads library choices from forms", () => {
+    const id = "cccccccc-0000-4000-8000-000000000001";
+    expect(imageChangeField.parse(`asset:${id}`)).toEqual({ type: "asset", id });
+    expect(imageChangeField.safeParse("asset:../../etc").success).toBe(false);
+    expect(photoListField(5).parse(JSON.stringify([{ asset: id, alt: "" }]))).toEqual([
+      { asset: id, alt: "" },
+    ]);
+  });
+
+  it("checks library names and types on the server", () => {
+    expect(
+      uploadMediaSchema.safeParse({
+        path: `incoming/library/${USER}/${FILE}`,
+        name: "  ",
+        category: "general",
+      }).success,
+    ).toBe(false);
+    expect(
+      uploadMediaSchema.safeParse({
+        path: `incoming/library/${USER}/${FILE}`,
+        name: "Porridge day",
+        category: "poster",
+      }).success,
+    ).toBe(false);
+    expect(
+      uploadMediaSchema.parse({
+        path: `incoming/library/${USER}/${FILE}`,
+        name: " Porridge day ",
+        category: "program-porridge-nutrition",
+      }).name,
+    ).toBe("Porridge day");
+  });
+
+  it("suggests a name from the file name", () => {
+    expect(nameFromFileName("IMG_2041 copy.jpg")).toBe("IMG 2041 copy");
+    expect(nameFromFileName(".jpg")).toBe("Image");
+  });
+
+  it("files form uploads under the record's type", () => {
+    expect(categoryForKind("partner")).toBe("partner");
+    expect(categoryForKind("library")).toBe("general");
+    expect(categoryLabel("center-ponlok-tompeang")).toBe("Ponlok Tompeang Center");
   });
 });

@@ -6,7 +6,6 @@ import { recordAudit } from "../services/audit.service";
 import { CACHE_TAGS } from "@/server/cache-tags";
 import { membersService } from "../services/members.service";
 import { planPhotos, saveWithMedia } from "../media/apply";
-import { deleteImages } from "../media/storage";
 import { readPhotos } from "../validators/media.schema";
 import { UserFacingError } from "../errors";
 import {
@@ -62,7 +61,9 @@ export const createMember = createSafeAction(
   { schema: memberDataSchema, role: "manager" },
   async (parsedData, { sessionClient, adminClient, user }) => {
     const profile = extractProfileData(parsedData);
-    const photos = await planPhotos(adminClient, parsedData.photos, [], "member", user!.id);
+    const media = { admin: adminClient, session: sessionClient, userId: user!.id };
+    const memberName = `${parsedData.first_name} ${parsedData.last_name}`.trim();
+    const photos = await planPhotos(media, parsedData.photos, [], "member", memberName);
 
     const randomSuffix = Math.random().toString(36).substring(2, 6);
     const slug = `${parsedData.first_name}-${parsedData.last_name}-${randomSuffix}`
@@ -109,12 +110,13 @@ export const updateMember = createSafeAction(
       .eq("id", id)
       .maybeSingle();
     if (!current) throw new UserFacingError("This member no longer exists.");
+    const media = { admin: adminClient, session: sessionClient, userId: user!.id };
     const photos = await planPhotos(
-      adminClient,
+      media,
       parsedData.photos,
       readPhotos(current.photos),
       "member",
-      user!.id,
+      `${parsedData.first_name} ${parsedData.last_name}`.trim(),
     );
 
     const dataToSubmit = {
@@ -144,17 +146,9 @@ export const updateMember = createSafeAction(
 
 export const deleteMember = createSafeAction(
   { schema: deleteMemberSchema, role: "manager" },
-  async ({ id }, { sessionClient, adminClient, user }) => {
-    const { data: current } = await adminClient
-      .from("members")
-      .select("photos, avatar_url")
-      .eq("id", id)
-      .maybeSingle();
+  async ({ id }, { sessionClient, user }) => {
+    // The photos stay in the media library.
     await membersService.delete(sessionClient, id);
-    await deleteImages(adminClient, [
-      current?.avatar_url,
-      ...readPhotos(current?.photos).map((p) => p.url),
-    ]);
     await recordAudit(user!.id, "DELETE", "members", id);
     updateTag(CACHE_TAGS.members);
     revalidatePath("/admin/members");

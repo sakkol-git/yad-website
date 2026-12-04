@@ -1,28 +1,22 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type DragEvent } from "react";
-import { requestUploadAction } from "@/server/actions/media.actions";
-import { createClient } from "@/shared/lib/supabase/client";
 import { Button } from "@/shared/components/ui/Button";
 import { FormInput } from "@/shared/components/ui/FormInput";
-import { checkFileForKind, MEDIA_KINDS, type MediaKind } from "@/shared/constants/media";
+import {
+  MediaPickerDialog,
+  type PickedImage,
+} from "@/shared/components/admin/media/MediaPickerDialog";
+import { UPLOAD_FAILED, uploadFile } from "@/shared/components/admin/media/upload";
+import {
+  categoryForKind,
+  checkFileForKind,
+  MEDIA_KINDS,
+  type ImageKind,
+  type MediaKind,
+} from "@/shared/constants/media";
 import { formatFileSize } from "@/shared/lib/format";
 import { cn } from "@/shared/lib/utils";
-
-const UPLOAD_FAILED = "The upload didn't finish. Check your connection and try again.";
-
-/** Sends one file straight to private storage and returns its pending path. */
-async function uploadFile(kind: MediaKind, file: File): Promise<string> {
-  const problem = checkFileForKind(kind, file);
-  if (problem) throw new Error(problem);
-  const result = await requestUploadAction({ kind, type: file.type, size: file.size });
-  if (!result.success || !result.data) throw new Error(result.error || UPLOAD_FAILED);
-  const { error } = await createClient()
-    .storage.from("uploads")
-    .uploadToSignedUrl(result.data.path, result.data.token, file, { contentType: file.type });
-  if (error) throw new Error(UPLOAD_FAILED);
-  return result.data.path;
-}
 
 function acceptFor(kind: MediaKind) {
   return MEDIA_KINDS[kind].types.join(",");
@@ -59,7 +53,7 @@ function dropProps(onFiles: (files: File[]) => void, disabled: boolean) {
 interface SingleFieldProps {
   /** Hidden field name read by the save action. */
   name: string;
-  kind: MediaKind;
+  kind: ImageKind;
   /** The image already saved, if any. */
   currentUrl?: string | null;
   /** Set by FormField: the id, description and error state go on the main button. */
@@ -69,22 +63,26 @@ interface SingleFieldProps {
 }
 
 /**
- * One image: choose or drop a file, see it, replace or remove it. The file is uploaded as soon as
- * it is chosen; the form saves only a reference to it.
+ * One image: upload or drop a file, or choose one from the media library; see it, replace or
+ * remove it. A file is uploaded as soon as it is chosen; the form saves only a reference to it.
  */
 export function ImageUploadField({ name, kind, currentUrl, ...aria }: SingleFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
-  const [value, setValue] = useState(""); // "", "remove", "uploading" or "upload:<path>"
+  const [picked, setPicked] = useState<PickedImage | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  // "", "remove", "uploading", "upload:<path>" or "asset:<id>"
+  const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
   const preview = usePreview(file);
   const busy = value === "uploading";
-  const shown = preview ?? (value === "remove" ? null : (currentUrl ?? null));
+  const shown = preview ?? picked?.url ?? (value === "remove" ? null : (currentUrl ?? null));
 
   const choose = async (files: File[]) => {
     const next = files[0];
     if (!next) return;
     setError(null);
+    setPicked(null);
     setFile(next);
     setValue("uploading");
     try {
@@ -96,8 +94,16 @@ export function ImageUploadField({ name, kind, currentUrl, ...aria }: SingleFiel
     }
   };
 
+  const pick = (image: PickedImage) => {
+    setError(null);
+    setFile(null);
+    setPicked(image);
+    setValue(`asset:${image.id}`);
+  };
+
   const remove = () => {
     setFile(null);
+    setPicked(null);
     setError(null);
     setValue(currentUrl ? "remove" : "");
   };
@@ -151,7 +157,16 @@ export function ImageUploadField({ name, kind, currentUrl, ...aria }: SingleFiel
             disabled={busy}
             onClick={() => inputRef.current?.click()}
           >
-            {shown ? "Replace image" : "Choose image"}
+            {shown ? "Upload new image" : "Upload image"}
+          </Button>
+          <Button
+            type="button"
+            size="compact"
+            variant="neutral"
+            disabled={busy}
+            onClick={() => setPickerOpen(true)}
+          >
+            Choose from library
           </Button>
           {shown && (
             <Button type="button" size="compact" variant="ghost" disabled={busy} onClick={remove}>
@@ -163,10 +178,12 @@ export function ImageUploadField({ name, kind, currentUrl, ...aria }: SingleFiel
           {busy
             ? "Uploading…"
             : value === "remove"
-              ? "The image will be removed when you save."
-              : file
-                ? `${file.name} (${formatFileSize(file.size)}) is ready to save.`
-                : "Or drop an image here."}
+              ? "The image will be removed from this record when you save. It stays in the media library."
+              : picked
+                ? `“${picked.name}” from the media library is ready to save.`
+                : file
+                  ? `${file.name} (${formatFileSize(file.size)}) is ready to save. It will be added to the media library.`
+                  : "Or drop an image here."}
         </p>
         {error && (
           <p role="alert" className="text-xs font-medium text-error">
@@ -174,11 +191,18 @@ export function ImageUploadField({ name, kind, currentUrl, ...aria }: SingleFiel
           </p>
         )}
       </div>
+      <MediaPickerDialog
+        open={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+        onSelect={pick}
+        defaultCategory={categoryForKind(kind)}
+        contain={MEDIA_KINDS[kind].preset === "logo"}
+      />
     </div>
   );
 }
 
-interface DocumentFieldProps extends Omit<SingleFieldProps, "currentUrl"> {
+interface DocumentFieldProps extends Omit<SingleFieldProps, "currentUrl" | "kind"> {
   kind: "report";
 }
 
@@ -256,17 +280,19 @@ export function DocumentUploadField({ name, kind, ...aria }: DocumentFieldProps)
 
 interface PhotoEntry {
   key: string;
-  /** Saved photo link, or a local preview of a new one. */
+  /** Saved photo link, a library image's link, or a local preview of a new one. */
   url?: string;
   file?: File;
   upload?: string;
+  /** Media library image id, for photos chosen from the library. */
+  asset?: string;
   uploading?: boolean;
   alt: string;
 }
 
 interface PhotoListFieldProps {
   name: string;
-  kind: MediaKind;
+  kind: ImageKind;
   max: number;
   label: string;
   /** Saved photos in order; the first is the main photo. */
@@ -288,7 +314,10 @@ function PhotoThumb({ entry }: { entry: PhotoEntry }) {
   );
 }
 
-/** An ordered set of photos: add several at once, describe, reorder and remove them. */
+/**
+ * An ordered set of photos: upload several at once or choose from the media library, describe,
+ * reorder and remove them.
+ */
 export function PhotoListField({
   name,
   kind,
@@ -306,6 +335,7 @@ export function PhotoListField({
   );
   const [problem, setProblem] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
+  const [pickerOpen, setPickerOpen] = useState(false);
   const remaining = max - entries.length;
 
   const update = (key: string, change: Partial<PhotoEntry>) =>
@@ -332,6 +362,23 @@ export function PhotoListField({
     }
   };
 
+  const pick = (image: PickedImage) => {
+    setProblem(null);
+    if (entries.length >= max) {
+      setProblem(`You can add up to ${max} photos.`);
+      return;
+    }
+    if (entries.some((e) => e.url === image.url)) {
+      setProblem(`“${image.name}” is already in this list.`);
+      return;
+    }
+    setEntries((list) => [
+      ...list,
+      { key: `asset-${crypto.randomUUID()}`, url: image.url, asset: image.id, alt: "" },
+    ]);
+    setAnnouncement(`“${image.name}” added from the media library.`);
+  };
+
   const move = (index: number, by: -1 | 1) => {
     setEntries((list) => {
       const next = [...list];
@@ -348,7 +395,9 @@ export function PhotoListField({
         ? { uploading: true }
         : e.upload
           ? { upload: e.upload, alt: e.alt }
-          : { url: e.url, alt: e.alt },
+          : e.asset
+            ? { asset: e.asset, alt: e.alt }
+            : { url: e.url, alt: e.alt },
     ),
   );
   const errorId = `${baseId}-error`;
@@ -430,7 +479,9 @@ export function PhotoListField({
                     variant="ghost"
                     onClick={() => {
                       setEntries((list) => list.filter((e) => e.key !== entry.key));
-                      setAnnouncement("Photo removed. It will be deleted when you save.");
+                      setAnnouncement(
+                        "Photo removed from this record. It stays in the media library.",
+                      );
                     }}
                   >
                     Remove
@@ -442,18 +493,39 @@ export function PhotoListField({
         </ol>
       )}
 
-      <Button
-        type="button"
-        size="compact"
-        variant="neutral"
-        id={id}
-        aria-describedby={[hintId, error ? errorId : null].filter(Boolean).join(" ")}
-        aria-invalid={error ? true : undefined}
-        disabled={remaining <= 0}
-        onClick={() => inputRef.current?.click()}
-      >
-        {remaining <= 0 ? `${max} photos added` : entries.length ? "Add more photos" : "Add photos"}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="button"
+          size="compact"
+          variant="neutral"
+          id={id}
+          aria-describedby={[hintId, error ? errorId : null].filter(Boolean).join(" ")}
+          aria-invalid={error ? true : undefined}
+          disabled={remaining <= 0}
+          onClick={() => inputRef.current?.click()}
+        >
+          {remaining <= 0
+            ? `${max} photos added`
+            : entries.length
+              ? "Upload more photos"
+              : "Upload photos"}
+        </Button>
+        <Button
+          type="button"
+          size="compact"
+          variant="neutral"
+          disabled={remaining <= 0}
+          onClick={() => setPickerOpen(true)}
+        >
+          Choose from library
+        </Button>
+      </div>
+      <MediaPickerDialog
+        open={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+        onSelect={pick}
+        defaultCategory={categoryForKind(kind)}
+      />
       <p role="status" className="sr-only">
         {announcement}
       </p>

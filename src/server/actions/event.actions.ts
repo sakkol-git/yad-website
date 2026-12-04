@@ -6,7 +6,6 @@ import { recordAudit } from "../services/audit.service";
 import { CACHE_TAGS } from "@/server/cache-tags";
 import { eventsService } from "../services/events.service";
 import { planImage, saveWithMedia } from "../media/apply";
-import { deleteImages } from "../media/storage";
 import { UserFacingError } from "../errors";
 import { z } from "zod";
 import {
@@ -40,7 +39,8 @@ export const getEvents = createSafeAction(
 export const createEvent = createSafeAction(
   { schema: eventDataSchema, role: "manager" },
   async (parsedData, { sessionClient, adminClient, user }) => {
-    const image = await planImage(adminClient, parsedData.image, null, "event", user!.id);
+    const media = { admin: adminClient, session: sessionClient, userId: user!.id };
+    const image = await planImage(media, parsedData.image, null, "event", parsedData.name);
     const dataToSubmit = {
       name: parsedData.name,
       description: parsedData.description || null,
@@ -71,12 +71,13 @@ export const updateEvent = createSafeAction(
       .eq("id", id)
       .maybeSingle();
     if (!current) throw new UserFacingError("This event no longer exists.");
+    const media = { admin: adminClient, session: sessionClient, userId: user!.id };
     const image = await planImage(
-      adminClient,
+      media,
       parsedData.image,
       current.image_url,
       "event",
-      user!.id,
+      parsedData.name,
     );
     const dataToSubmit = {
       name: parsedData.name,
@@ -99,14 +100,9 @@ export const updateEvent = createSafeAction(
 
 export const deleteEvent = createSafeAction(
   { schema: deleteEventSchema, role: "manager" },
-  async ({ id }, { sessionClient, adminClient }) => {
-    const { data: current } = await adminClient
-      .from("events")
-      .select("image_url")
-      .eq("id", id)
-      .maybeSingle();
+  async ({ id }, { sessionClient }) => {
+    // The image stays in the media library.
     await eventsService.delete(sessionClient, id);
-    await deleteImages(adminClient, [current?.image_url]);
     revalidatePath("/admin/events");
     updateTag(CACHE_TAGS.events);
     updateTag(CACHE_TAGS.impact);

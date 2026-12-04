@@ -538,6 +538,45 @@ export interface Database {
         };
         Relationships: [];
       };
+      media_assets: {
+        Row: {
+          id: string;
+          path: string;
+          name: string;
+          category: string;
+          width: number | null;
+          height: number | null;
+          bytes: number | null;
+          uploaded_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          path: string;
+          name: string;
+          category: string;
+          width?: number | null;
+          height?: number | null;
+          bytes?: number | null;
+          uploaded_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          path?: string;
+          name?: string;
+          category?: string;
+          width?: number | null;
+          height?: number | null;
+          bytes?: number | null;
+          uploaded_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       stripe_webhook_events: {
         Row: { id: string; type: string; processed_at: string };
         Insert: { id: string; type: string; processed_at?: string };

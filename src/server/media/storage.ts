@@ -1,6 +1,12 @@
 import { randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { MEDIA_KINDS, type MediaKind } from "@/shared/constants/media";
+import {
+  MEDIA_KINDS,
+  MEDIA_NAME_MAX,
+  type ImageKind,
+  type MediaCategory,
+  type MediaKind,
+} from "@/shared/constants/media";
 import { logger } from "@/lib/logger";
 import { UserFacingError } from "../errors";
 import { checkPdf, processImage } from "./process";
@@ -59,26 +65,45 @@ async function discardPending(admin: SupabaseClient, path: string) {
   if (error) logger.warn("Could not remove a processed upload", { reason: error.message });
 }
 
-/**
- * Turns a pending image upload into a processed public image; returns its link and size.
- * The pending file is removed either way once it has been read.
- */
-export async function publishImage(
+/** What a new image is called and filed under in the media library. */
+export interface AssetDetails {
+  name: string;
+  category: MediaCategory;
+}
+
+/** Reads and processes a pending image upload, removing the pending copy either way. */
+export async function processPendingImage(
   admin: SupabaseClient,
   pendingPath: string,
-  kind: Exclude<MediaKind, "report">,
+  kind: ImageKind,
   userId: string,
 ) {
   const bytes = await readPendingUpload(admin, pendingPath, kind, userId);
   try {
-    const { buffer, width, height } = await processImage(bytes, MEDIA_KINDS[kind].preset);
-    return { url: await storeImage(admin, kind, buffer), width, height };
+    return await processImage(bytes, MEDIA_KINDS[kind].preset);
   } finally {
     await discardPending(admin, pendingPath);
   }
 }
 
-/** Saves an already-processed image under a new unique name and returns its public link. */
+/**
+ * Turns a pending image upload into a processed public image recorded in the media library;
+ * returns its link, size and library id.
+ */
+export async function publishImage(
+  admin: SupabaseClient,
+  pendingPath: string,
+  kind: ImageKind,
+  userId: string,
+  details: AssetDetails,
+) {
+  const { buffer, width, height } = await processPendingImage(admin, pendingPath, kind, userId);
+  const stored = await storeImage(admin, kind, buffer);
+  const id = await registerAsset(admin, { ...stored, width, height, userId, ...details });
+  return { url: stored.url, path: stored.path, width, height, id };
+}
+
+/** Saves an already-processed image under a new unique name; returns its path and link. */
 export async function storeImage(admin: SupabaseClient, kind: MediaKind, buffer: Buffer) {
   const path = `${kind}/${randomUUID()}.webp`;
   const { error } = await admin.storage.from(MEDIA_BUCKET).upload(path, buffer, {
@@ -91,7 +116,47 @@ export async function storeImage(admin: SupabaseClient, kind: MediaKind, buffer:
     logger.error("Image storage failed", error);
     throw new UserFacingError("The image couldn't be saved. Please try again.");
   }
+  return { path, url: mediaPublicUrl(admin, path), bytes: buffer.byteLength };
+}
+
+/** The public link of a stored image. */
+export function mediaPublicUrl(admin: SupabaseClient, path: string) {
   return admin.storage.from(MEDIA_BUCKET).getPublicUrl(path).data.publicUrl;
+}
+
+/**
+ * Records a stored image in the media library. If that fails the file is removed, so a failed
+ * upload never leaves an unnamed file behind.
+ */
+export async function registerAsset(
+  admin: SupabaseClient,
+  asset: AssetDetails & {
+    path: string;
+    width: number;
+    height: number;
+    bytes: number;
+    userId: string | null;
+  },
+) {
+  const { data, error } = await admin
+    .from("media_assets")
+    .insert({
+      path: asset.path,
+      name: asset.name.trim().slice(0, MEDIA_NAME_MAX) || "Image",
+      category: asset.category,
+      width: asset.width,
+      height: asset.height,
+      bytes: asset.bytes,
+      uploaded_by: asset.userId,
+    })
+    .select("id")
+    .single();
+  if (error || !data) {
+    logger.error("Recording an image in the media library failed", error);
+    await removeStoredFiles(admin, [asset.path]);
+    throw new UserFacingError("The image couldn't be saved. Please try again.");
+  }
+  return data.id as string;
 }
 
 /** Reads a pending PDF upload, checks it really is a PDF, and removes the pending copy. */
@@ -104,13 +169,26 @@ export async function takePendingPdf(admin: SupabaseClient, pendingPath: string,
   }
 }
 
+/** Removes stored files by path. Never throws: a leftover file is found by the clean-up job. */
+export async function removeStoredFiles(admin: SupabaseClient, paths: string[]) {
+  const unique = [...new Set(paths)].filter(Boolean);
+  if (unique.length === 0) return;
+  const { error } = await admin.storage.from(MEDIA_BUCKET).remove(unique);
+  if (error) logger.warn("Could not delete stored images", { count: unique.length });
+}
+
 /**
- * Deletes our stored copies of images that are no longer used. Links to other sites are ignored.
- * Never throws: a leftover file is harmless, a failed save is not.
+ * Removes images created during a save that then failed: their library records and files.
+ * Only for images nothing else can be using yet. Never throws.
  */
-export async function deleteImages(admin: SupabaseClient, urls: (string | null | undefined)[]) {
+export async function discardNewImages(admin: SupabaseClient, urls: (string | null | undefined)[]) {
   const paths = [...new Set(urls.map(mediaPathFromUrl).filter((p): p is string => !!p))];
   if (paths.length === 0) return;
-  const { error } = await admin.storage.from(MEDIA_BUCKET).remove(paths);
-  if (error) logger.warn("Could not delete replaced images", { count: paths.length });
+  const { error } = await admin.from("media_assets").delete().in("path", paths);
+  if (error) {
+    // Keep the files: a library record without its file would show a broken image.
+    logger.warn("Could not remove unsaved images from the library", { count: paths.length });
+    return;
+  }
+  await removeStoredFiles(admin, paths);
 }

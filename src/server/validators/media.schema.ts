@@ -6,6 +6,7 @@ import { z } from "zod";
  *   "remove"              remove it
  *   "uploading"           a file is still being sent (blocks saving)
  *   "upload:<path>"       use this pending upload
+ *   "asset:<id>"          use this media library image
  */
 export const imageChangeField = z
   .string()
@@ -14,7 +15,10 @@ export const imageChangeField = z
   .refine((v) => v !== "uploading", "Wait for the upload to finish.")
   .refine(
     (v) =>
-      v === "" || v === "remove" || /^upload:incoming\/[a-z]+\/[0-9a-f-]+\/[0-9a-f-]+$/.test(v),
+      v === "" ||
+      v === "remove" ||
+      /^upload:incoming\/[a-z]+\/[0-9a-f-]+\/[0-9a-f-]+$/.test(v) ||
+      (v.startsWith("asset:") && ASSET_ID.test(v.slice(6))),
     "Choose the file again.",
   )
   .transform(
@@ -23,10 +27,18 @@ export const imageChangeField = z
         ? { type: "keep" }
         : v === "remove"
           ? { type: "remove" }
-          : { type: "upload", path: v.slice(7) },
+          : v.startsWith("asset:")
+            ? { type: "asset", id: v.slice(6) }
+            : { type: "upload", path: v.slice(7) },
   );
 
-export type ImageChange = { type: "keep" } | { type: "remove" } | { type: "upload"; path: string };
+export type ImageChange =
+  | { type: "keep" }
+  | { type: "remove" }
+  | { type: "upload"; path: string }
+  | { type: "asset"; id: string };
+
+const ASSET_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 const altText = z.string().trim().max(200, "Keep the description under 200 characters").default("");
 
@@ -36,10 +48,14 @@ const photoItem = z.union([
     upload: z.string().regex(/^incoming\/[a-z]+\/[0-9a-f-]+\/[0-9a-f-]+$/),
     alt: altText,
   }),
+  z.object({ asset: z.string().regex(ASSET_ID), alt: altText }),
   z.object({ uploading: z.literal(true) }),
 ]);
 
-export type PhotoItem = { url: string; alt: string } | { upload: string; alt: string };
+export type PhotoItem =
+  | { url: string; alt: string }
+  | { upload: string; alt: string }
+  | { asset: string; alt: string };
 
 /** An ordered photo list sent as JSON in one hidden field; the first is the main photo. */
 export function photoListField(max: number) {

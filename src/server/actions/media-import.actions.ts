@@ -10,7 +10,7 @@ import { toUserMessage } from "../errors";
 import { recordAudit } from "../services/audit.service";
 import { fetchLinkedImage } from "../media/legacy";
 import { processImage } from "../media/process";
-import { mediaPathFromUrl, storeImage } from "../media/storage";
+import { discardNewImages, mediaPathFromUrl, registerAsset, storeImage } from "../media/storage";
 import { readPhotos } from "../validators/media.schema";
 
 export interface LinkedImage {
@@ -127,8 +127,21 @@ export const importLinkedImagesAction = createSafeAction(
         const bytes = await fetchLinkedImage(item.url);
         const kind = KIND[item.area];
         const { buffer, width, height } = await processImage(bytes, MEDIA_KINDS[kind].preset);
-        const url = await storeImage(adminClient, kind, buffer);
-        await replaceLink(adminClient, item, { url, width, height });
+        const stored = await storeImage(adminClient, kind, buffer);
+        await registerAsset(adminClient, {
+          ...stored,
+          width,
+          height,
+          userId: user!.id,
+          name: item.name,
+          category: kind,
+        });
+        try {
+          await replaceLink(adminClient, item, { url: stored.url, width, height });
+        } catch (error) {
+          await discardNewImages(adminClient, [stored.url]);
+          throw error;
+        }
         results.push({ ...item, ok: true, message: "Copied" });
       } catch (error) {
         results.push({
@@ -152,6 +165,7 @@ export const importLinkedImagesAction = createSafeAction(
       updateTag(tag);
     }
     revalidatePath("/admin/media");
+    revalidatePath("/", "layout");
     return results;
   },
 );

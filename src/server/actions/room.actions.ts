@@ -10,8 +10,9 @@ import { UserFacingError } from "../errors";
 
 export const createRoomAction = createSafeAction(
   { schema: roomDataSchema, role: "admin" },
-  async ({ photos, ...data }, { adminClient, user }) => {
-    const photoPlan = await planPhotos(adminClient, photos, [], "room", user!.id);
+  async ({ photos, ...data }, { adminClient, sessionClient, user }) => {
+    const media = { admin: adminClient, session: sessionClient, userId: user!.id };
+    const photoPlan = await planPhotos(media, photos, [], "room", data.name);
     const room = await saveWithMedia([photoPlan], async () => {
       const { data: row, error } = await adminClient
         .from("rooms")
@@ -29,19 +30,20 @@ export const createRoomAction = createSafeAction(
 
 export const updateRoomAction = createSafeAction(
   { schema: updateRoomSchema, role: "admin" },
-  async ({ id, data: { photos, ...data } }, { adminClient, user }) => {
+  async ({ id, data: { photos, ...data } }, { adminClient, sessionClient, user }) => {
     const { data: current } = await adminClient
       .from("rooms")
       .select("photos")
       .eq("id", id)
       .maybeSingle();
     if (!current) throw new UserFacingError("This room no longer exists.");
+    const media = { admin: adminClient, session: sessionClient, userId: user!.id };
     const photoPlan = await planPhotos(
-      adminClient,
+      media,
       photos,
       readPhotos(current.photos),
       "room",
-      user!.id,
+      data.name,
     );
     await saveWithMedia([photoPlan], async () => {
       const { error } = await adminClient

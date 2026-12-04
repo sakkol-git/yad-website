@@ -119,6 +119,54 @@ INSERT INTO t.results VALUES
 ('photos','public view shows photos','rows=1',t.run('anon',NULL,'select photos from public_members where slug=''act''')),
 ('photos','public view hides email','denied',t.run('anon',NULL,'select email from public_members'));
 
+-- Media library
+-- runs a replace, then reads the records in a later statement (which sees the change)
+CREATE FUNCTION t.replace_then(asset uuid, check_q text) RETURNS SETOF int LANGUAGE plpgsql AS $$
+BEGIN
+  PERFORM replace_media_file(asset,'partner/22222222-0000-4000-8000-000000000001.webp',10,20,30);
+  RETURN QUERY EXECUTE check_q;
+END $$;
+GRANT USAGE ON SCHEMA t TO service_role;
+GRANT EXECUTE ON FUNCTION t.replace_then(uuid, text) TO service_role;
+INSERT INTO auth.users(id,email) VALUES ('aaaaaaaa-0000-4000-8000-000000000003','manager@x.co');
+UPDATE user_roles SET role='manager' WHERE user_id='aaaaaaaa-0000-4000-8000-000000000003';
+INSERT INTO storage.objects(bucket_id,name,created_at) VALUES
+  ('media','partner/11111111-0000-4000-8000-000000000001.webp',now() - interval '2 days'),
+  ('media','general/11111111-0000-4000-8000-000000000002.webp',now() - interval '2 days'),
+  ('media','member/11111111-0000-4000-8000-000000000003.webp',now() - interval '2 days'),
+  ('media','event/11111111-0000-4000-8000-000000000004.webp',now() - interval '2 days');
+INSERT INTO media_assets(id,path,name,category) VALUES
+  ('cccccccc-0000-4000-8000-000000000001','partner/11111111-0000-4000-8000-000000000001.webp','Logo','partner'),
+  ('cccccccc-0000-4000-8000-000000000002','general/11111111-0000-4000-8000-000000000002.webp','Spare','general'),
+  ('cccccccc-0000-4000-8000-000000000003','donor/11111111-0000-4000-8000-000000000005.webp','Portrait','donor');
+INSERT INTO partners(name,logo_url) VALUES('Used','https://x.supabase.co/storage/v1/object/public/media/partner/11111111-0000-4000-8000-000000000001.webp');
+INSERT INTO members(first_name,last_name,slug,photos) VALUES('m','photo','mphoto','[{"url":"https://x.supabase.co/storage/v1/object/public/media/partner/11111111-0000-4000-8000-000000000001.webp","alt":"a"}]');
+INSERT INTO events(name,image_url) SELECT 'Ev','https://x.supabase.co/storage/v1/object/public/media/event/11111111-0000-4000-8000-000000000004.webp';
+INSERT INTO t.results VALUES
+('library','admin reads every image','rows=3',t.run('authenticated','aaaaaaaa-0000-4000-8000-000000000001','select * from media_assets')),
+('library','manager does not see donor portraits','rows=2',t.run('authenticated','aaaaaaaa-0000-4000-8000-000000000003','select * from media_assets')),
+('library','non-staff read nothing','rows=0',t.run('authenticated','aaaaaaaa-0000-4000-8000-000000000002','select * from media_assets')),
+('library','anon cannot read the library','denied',t.run('anon',NULL,'select * from media_assets')),
+('library','staff cannot write the library directly','denied',t.run('authenticated','aaaaaaaa-0000-4000-8000-000000000001','insert into media_assets(path,name,category) values(''general/11111111-0000-4000-8000-000000000009.webp'',''x'',''general'')')),
+('library','staff cannot rename directly','rows=0',t.run('authenticated','aaaaaaaa-0000-4000-8000-000000000001','update media_assets set name=''x''')),
+('library','unknown type refused','denied',t.run('service_role',NULL,'insert into media_assets(path,name,category) values(''general/11111111-0000-4000-8000-000000000009.webp'',''x'',''poster'')')),
+('library','core program type allowed','rows=1',t.run('service_role',NULL,'insert into media_assets(path,name,category) values(''library/11111111-0000-4000-8000-000000000009.webp'',''x'',''program-porridge-nutrition'')')),
+('library','center type allowed','rows=1',t.run('service_role',NULL,'insert into media_assets(path,name,category) values(''library/11111111-0000-4000-8000-000000000009.webp'',''x'',''center-ylc-7ng'')')),
+('library','blank name refused','denied',t.run('service_role',NULL,'insert into media_assets(path,name,category) values(''general/11111111-0000-4000-8000-000000000009.webp'','' '',''general'')')),
+('library','usage found in links and photo lists','rows=2',t.run('service_role',NULL,'select * from media_usage(array[''partner/11111111-0000-4000-8000-000000000001.webp''])')),
+('library','staff cannot call usage directly','denied',t.run('authenticated','aaaaaaaa-0000-4000-8000-000000000001','select * from media_usage()')),
+('library','image in use cannot be deleted','denied',t.run('service_role',NULL,'select delete_media_asset(''cccccccc-0000-4000-8000-000000000001'')')),
+('library','unused image can be deleted','rows=1',t.run('service_role',NULL,'select delete_media_asset(''cccccccc-0000-4000-8000-000000000002'')')),
+('library','staff cannot delete through the function','denied',t.run('authenticated','aaaaaaaa-0000-4000-8000-000000000001','select delete_media_asset(''cccccccc-0000-4000-8000-000000000002'')')),
+('library','replace rewrites partner link','rows=1',t.run('service_role',NULL,'select * from t.replace_then(''cccccccc-0000-4000-8000-000000000001'',''select 1 from partners where logo_url like ''''%/media/partner/22222222-0000-4000-8000-000000000001.webp'''''')')),
+('library','replace rewrites photo lists and keeps alt','rows=1',t.run('service_role',NULL,'select * from t.replace_then(''cccccccc-0000-4000-8000-000000000001'',''select 1 from members where slug=''''mphoto'''' and photos->0->>''''alt''''=''''a'''' and (photos->0->>''''width'''')::int=10 and photos->0->>''''url'''' like ''''%22222222-0000-4000-8000-000000000001.webp'''''')')),
+('library','replace moves the library record','rows=1',t.run('service_role',NULL,'select * from t.replace_then(''cccccccc-0000-4000-8000-000000000001'',''select 1 from media_assets where path=''''partner/22222222-0000-4000-8000-000000000001.webp'''' and bytes=30'')')),
+('library','replace refuses a bad path','denied',t.run('service_role',NULL,'select replace_media_file(''cccccccc-0000-4000-8000-000000000001'',''../x'',1,1,1)')),
+('library','staff cannot replace through the function','denied',t.run('authenticated','aaaaaaaa-0000-4000-8000-000000000001','select replace_media_file(''cccccccc-0000-4000-8000-000000000001'',''partner/22222222-0000-4000-8000-000000000001.webp'',1,1,1)')),
+('library','orphans exclude registered and used images','rows=1',t.run('service_role',NULL,'select * from orphan_media() o where o like ''%11111111%''')),
+('library','used unregistered image is never an orphan','rows=0',t.run('service_role',NULL,'select * from orphan_media() o where o like ''event/%''')),
+('library','staff cannot list orphans','denied',t.run('authenticated','aaaaaaaa-0000-4000-8000-000000000001','select * from orphan_media()'));
+
 \pset pager off
 SELECT item, name, expected, got FROM t.results WHERE expected <> got ORDER BY item;
 SELECT count(*) AS checks, count(*) FILTER (WHERE expected <> got) AS failed FROM t.results;
