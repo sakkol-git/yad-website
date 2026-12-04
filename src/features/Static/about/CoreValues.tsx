@@ -5,7 +5,7 @@ import { CORE_VALUES, CORE_VALUES_INTRO } from "@/shared/constants/values";
 import { cn } from "@/shared/lib/utils";
 
 // Letter tiles cycle through the paper tones and tilt alternately, like tiles laid on a table.
-const TILE_STYLES = [
+export const TILE_STYLES = [
   "bg-primary text-on-primary md:-rotate-3",
   "bg-secondary-fixed text-on-secondary-fixed md:rotate-2",
   "bg-tertiary-container text-on-tertiary-container md:-rotate-1",
