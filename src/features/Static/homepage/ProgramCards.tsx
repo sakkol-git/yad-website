@@ -40,7 +40,7 @@ export function ProgramCards() {
             return (
               <li
                 key={program.slug}
-                className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:items-stretch lg:gap-10"
+                className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10"
               >
                 <RevealOnScroll className={cn("lg:col-span-7", flip && "lg:order-last")}>
                   <PhotoPrint
@@ -69,18 +69,24 @@ export function ProgramCards() {
                     tone={tone}
                     tilt={flip ? "left" : "right"}
                     number={program.number}
-                    className="lg:h-full lg:[&>div]:p-10 xl:[&>div]:p-12"
+                    // At least square on desktop: a square spacer shares the grid cell, so longer content grows the card instead of being cut off.
+                    className="lg:grid lg:before:col-start-1 lg:before:row-start-1 lg:before:pb-[100%] lg:before:content-[''] lg:[&>div]:col-start-1 lg:[&>div]:row-start-1 lg:[&>div]:h-auto lg:[&>div]:p-10"
                   >
-                    <div className="mb-5 lg:mb-8">
+                    <div className="mb-5 lg:mb-6">
                       <PaperChip tone={tone}>{program.label}</PaperChip>
                     </div>
-                    <h3 className="mb-4 text-3xl font-medium leading-tight tracking-tight lg:mb-6">
+                    <h3 className="mb-4 text-3xl font-medium leading-tight tracking-tight">
                       {program.title}
                     </h3>
                     <p className={cn("text-base leading-relaxed", PAPER_TONES[tone].muted)}>
                       {program.summary}
                     </p>
-                    <ul className="mt-10 hidden flex-col gap-4 lg:flex">
+                    <ul
+                      className={cn(
+                        "mt-8 hidden gap-3 lg:grid",
+                        program.offers.length > 4 && "grid-cols-2 gap-x-4",
+                      )}
+                    >
                       {program.offers.map((offer) => (
                         <li key={offer.text} className="flex items-start gap-3 text-sm font-medium">
                           <span
@@ -98,19 +104,9 @@ export function ProgramCards() {
                         </li>
                       ))}
                     </ul>
-                    {program.figure && (
-                      <p className="mt-10 hidden items-baseline gap-3 lg:flex">
-                        <span className="font-[family-name:var(--font-playfair-display)] text-4xl italic leading-none">
-                          {program.figure.value}
-                        </span>
-                        <span className={cn("text-sm", PAPER_TONES[tone].muted)}>
-                          {program.figure.unit}
-                        </span>
-                      </p>
-                    )}
                     <Link
                       href={program.href}
-                      className="group/link relative z-10 mt-8 inline-flex min-h-11 w-fit items-center gap-2 text-sm font-bold underline decoration-2 underline-offset-4 lg:mt-auto lg:pt-10"
+                      className="group/link relative z-10 mt-8 inline-flex min-h-11 w-fit items-center gap-2 text-sm font-bold underline decoration-2 underline-offset-4 lg:mt-auto lg:pt-6"
                     >
                       Explore the program<span className="sr-only">: {program.title}</span>
                       <span
