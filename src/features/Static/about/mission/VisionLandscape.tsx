@@ -1,9 +1,11 @@
 import { cn } from "@/shared/lib/utils";
+import { StudentGroup } from "./VisionStudents";
 
 /*
  * A Cambodian sunrise, drawn: a stilt house and sugar palms among rice paddies, a path leading to
- * a city skyline against the rising sun. The path draws itself once on load (not with reduced
- * motion). Decorative: the vision itself is the page's heading.
+ * a city skyline against the rising sun, and students from the provinces walking it, one pushing
+ * a loaded bicycle. The path draws itself once on load (not with reduced motion). Decorative: the
+ * vision itself is the page's heading.
  *
  * The viewBox is wide and is cropped from both sides on narrow screens, so the house, the path
  * and the sun sit in the middle 650 units, which stay visible on a 320px phone.
@@ -171,13 +173,8 @@ export function VisionLandscape({ className }: { className?: string }) {
         mask="url(#vision-path-reveal)"
       />
 
-      {/* Two young people walking it */}
-      <g className="fill-secondary-fixed">
-        <circle cx="664" cy="242" r="5" />
-        <rect x="659" y="249" width="10" height="15" rx="4" />
-        <circle cx="688" cy="240" r="5" />
-        <rect x="683" y="247" width="10" height="15" rx="4" />
-      </g>
+      {/* Young people from the provinces walking it towards the city */}
+      <StudentGroup />
     </svg>
   );
 }
