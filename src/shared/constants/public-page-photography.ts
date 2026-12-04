@@ -152,14 +152,14 @@ const PHOTOS = {
 export const PUBLIC_PAGE_COLLECTIONS = {
   about: {
     title: "Learning, leadership and community",
-    photos: [PHOTOS[145], REMAINING_PROGRAM_PHOTOS.dytp.activities[1], PHOTOS[153]],
+    photos: [PHOTOS[118], REMAINING_PROGRAM_PHOTOS.dytp.activities[1], PHOTOS[153]],
   },
   impact: {
     title: "Our programs in action",
     photos: [PHOTOS[148], PUBLIC_PHOTOS.digitalLesson, NUTRITION_PHOTOS[2]],
   },
   news: { title: "Moments from YAD", photos: [PHOTOS[9], PHOTOS[139], PHOTOS[162]] },
-  events: { title: "Community activities", photos: [PHOTOS[143], PHOTOS[109], PHOTOS[89]] },
+  events: { title: "Community activities", photos: [PHOTOS[139], PHOTOS[109], PHOTOS[89]] },
   involved: {
     title: "Teaching, learning and sharing",
     photos: [PHOTOS[59], NUTRITION_PHOTOS[0], PHOTOS[120]],
@@ -174,7 +174,7 @@ export const PUBLIC_PAGE_COLLECTIONS = {
   },
   partners: {
     title: "Education and community support",
-    photos: [PHOTOS[147], PHOTOS[79], PHOTOS[87]],
+    photos: [PHOTOS[147], PHOTOS[99], PHOTOS[87]],
   },
   donors: {
     title: "Education, meals and community",

@@ -352,27 +352,15 @@ export function ActivityWall({
                 aria-hidden="true"
                 className="absolute -top-2 left-1/2 size-4 -translate-x-1/2 rounded-full bg-coral shadow-sm"
               />
-              {albums ? (
-                <PhotoPrint
-                  {...albums[i].photos[0]}
-                  caption={undefined}
-                  ratio="aspect-[4/3]"
-                  sizes="(min-width: 1024px) 23vw, (min-width: 640px) 45vw, 85vw"
-                  tilt="none"
-                  tape={false}
-                  className="w-full"
-                />
-              ) : (
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "flex size-24 shrink-0 items-center justify-center rounded-full",
-                    tone.badge,
-                  )}
-                >
-                  <span className="material-symbols-outlined text-[56px]!">{offer.icon}</span>
-                </span>
-              )}
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "flex size-24 shrink-0 items-center justify-center rounded-full",
+                  tone.badge,
+                )}
+              >
+                <span className="material-symbols-outlined text-[56px]!">{offer.icon}</span>
+              </span>
               <span className="text-balance text-lg font-medium leading-snug">{offer.text}</span>
               {albums && (
                 <a

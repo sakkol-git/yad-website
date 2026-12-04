@@ -54,7 +54,7 @@ export function PhotoPrint({
         />
       </div>
       {caption && (
-        <figcaption className="px-2 pb-1 pt-3 text-center font-[family-name:var(--font-playfair-display)] text-[clamp(0.9rem,1.4vw,1.15rem)] italic text-on-surface">
+        <figcaption className="px-2 pb-1 pt-3 text-balance text-center font-[family-name:var(--font-playfair-display)] text-[clamp(0.8rem,1.4vw,1.15rem)] italic leading-snug text-on-surface">
           {caption}
         </figcaption>
       )}

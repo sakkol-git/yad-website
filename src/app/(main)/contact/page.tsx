@@ -71,7 +71,7 @@ export default function ContactPage() {
                     <h3 className="kicker-label text-on-surface mb-2">Email</h3>
                     <a
                       href="mailto:jc.acekh@gmail.com"
-                      className="text-sm font-normal text-primary hover:underline"
+                      className="inline-flex min-h-11 items-center text-sm font-normal text-primary hover:underline"
                     >
                       jc.acekh@gmail.com
                     </a>
@@ -89,7 +89,7 @@ export default function ContactPage() {
                     <h3 className="kicker-label text-on-surface mb-2">Phone</h3>
                     <a
                       href="tel:+85599332289"
-                      className="text-sm font-normal text-primary hover:underline"
+                      className="inline-flex min-h-11 items-center text-sm font-normal text-primary hover:underline"
                     >
                       +855 99 332 289
                     </a>

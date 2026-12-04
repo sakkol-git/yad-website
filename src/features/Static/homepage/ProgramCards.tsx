@@ -77,19 +77,42 @@ export function ProgramCards() {
                     <h3 className="mb-4 text-3xl font-medium leading-tight tracking-tight lg:mb-6">
                       {program.title}
                     </h3>
-                    <p
-                      className={cn(
-                        "mb-8 text-base leading-relaxed lg:mb-12",
-                        PAPER_TONES[tone].muted,
-                      )}
-                    >
+                    <p className={cn("text-base leading-relaxed", PAPER_TONES[tone].muted)}>
                       {program.summary}
                     </p>
+                    <ul className="mt-10 hidden flex-col gap-4 lg:flex">
+                      {program.offers.map((offer) => (
+                        <li key={offer.text} className="flex items-start gap-3 text-sm font-medium">
+                          <span
+                            aria-hidden="true"
+                            className={cn(
+                              "flex size-8 shrink-0 items-center justify-center rounded-full",
+                              PAPER_TONES[tone].chip,
+                            )}
+                          >
+                            <span className="material-symbols-outlined text-[18px]!">
+                              {offer.icon}
+                            </span>
+                          </span>
+                          <span className="pt-1.5">{offer.text}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    {program.figure && (
+                      <p className="mt-10 hidden items-baseline gap-3 lg:flex">
+                        <span className="font-[family-name:var(--font-playfair-display)] text-4xl italic leading-none">
+                          {program.figure.value}
+                        </span>
+                        <span className={cn("text-sm", PAPER_TONES[tone].muted)}>
+                          {program.figure.unit}
+                        </span>
+                      </p>
+                    )}
                     <Link
                       href={program.href}
-                      className="group/link relative z-10 inline-flex min-h-11 w-fit items-center gap-2 text-sm font-bold underline decoration-2 underline-offset-4 lg:mt-auto"
+                      className="group/link relative z-10 mt-8 inline-flex min-h-11 w-fit items-center gap-2 text-sm font-bold underline decoration-2 underline-offset-4 lg:mt-auto lg:pt-10"
                     >
-                      Explore {program.title}
+                      Explore the program<span className="sr-only">: {program.title}</span>
                       <span
                         aria-hidden="true"
                         className="material-symbols-outlined text-lg transition-[translate] motion-safe:group-hover/link:translate-x-1"
