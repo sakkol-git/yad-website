@@ -1,7 +1,7 @@
 import { PhotoPrint } from "@/shared/components/editorial";
 import type { ProgramPhoto } from "@/shared/constants/programs";
 
-/** Native disclosure keeps albums keyboard accessible with or without JavaScript. */
+/** Category photos stay visible while below-screen images load lazily. */
 export function PhotoAlbum({
   id,
   title,
@@ -12,13 +12,14 @@ export function PhotoAlbum({
   photos: ProgramPhoto[];
 }) {
   return (
-    <details
+    <section
       id={id}
-      className="group scroll-mt-28 rounded-md border border-outline-variant/40 bg-background p-4 sm:p-5"
+      aria-labelledby={`${id}-heading`}
+      className="scroll-mt-28 rounded-md border border-outline-variant/40 bg-background p-4 sm:p-5"
     >
-      <summary className="min-h-11 cursor-pointer rounded-sm text-lg font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+      <h3 id={`${id}-heading`} className="text-lg font-semibold text-primary">
         {title} <span className="ml-2 text-sm font-normal">({photos.length} photos)</span>
-      </summary>
+      </h3>
       <div className="mt-8 grid items-start gap-8 sm:grid-cols-2 lg:grid-cols-3">
         {photos.map((photo) => (
           <PhotoPrint
@@ -30,6 +31,6 @@ export function PhotoAlbum({
           />
         ))}
       </div>
-    </details>
+    </section>
   );
 }
