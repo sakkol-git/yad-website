@@ -38,7 +38,7 @@ function LoopGraphic() {
           strokeDasharray="2 10"
           strokeLinecap="round"
         />
-        {/* Into education: up the left side */}
+        {/* Access to education: up the left side */}
         <path
           d="M178 362 A 162 162 0 0 1 178 38"
           className="fill-none stroke-primary"
@@ -55,7 +55,7 @@ function LoopGraphic() {
             strokeLinejoin="round"
           />
         </g>
-        {/* Back to communities: down the right side */}
+        {/* Serving our communities: down the right side */}
         <path
           d="M222 38 A 162 162 0 0 1 222 362"
           className="fill-none stroke-secondary-fixed"
@@ -213,11 +213,11 @@ export function MissionLoop() {
         <RevealOnScroll className="mx-auto mb-14 max-w-3xl text-center lg:mb-20">
           <Kicker className="justify-center">Our mission statement</Kicker>
           <Statement id="mission-heading" className="scroll-mt-28">
-            Two commitments that come <Mark accent>full circle</Mark>.
+            Expanding education. Building <Mark accent>community leadership</Mark>.
           </Statement>
           <p className="mt-6 text-lg leading-relaxed text-on-surface-variant">
-            We open the way to education for young people. Then they turn what they learn into
-            leadership that serves communities.
+            YAD expands access to education and develops young leaders through housing, training and
+            service in disadvantaged communities.
           </p>
         </RevealOnScroll>
 

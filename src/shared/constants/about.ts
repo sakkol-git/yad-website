@@ -52,7 +52,7 @@ export const MISSION_PILLARS: MissionPillar[] = [
   {
     id: "access",
     title: "Expanding educational access & innovation",
-    direction: "Into education",
+    direction: "Access to education",
     accent: "forest",
     photo: PUBLIC_PHOTOS.dormitoryTraining,
     commitments: [
@@ -64,7 +64,7 @@ export const MISSION_PILLARS: MissionPillar[] = [
       },
       {
         icon: "volunteer_activism",
-        title: "Fewer barriers",
+        title: "Removing educational barriers",
         text: "Remove educational barriers through targeted support programs and resources.",
         link: { href: "/programs", label: "Our programs" },
       },
@@ -79,7 +79,7 @@ export const MISSION_PILLARS: MissionPillar[] = [
   {
     id: "impact",
     title: "Building community impact & leadership",
-    direction: "Back to communities",
+    direction: "Serving our communities",
     accent: "saffron",
     photo: PUBLIC_PHOTOS.communityLesson,
     commitments: [
@@ -94,7 +94,7 @@ export const MISSION_PILLARS: MissionPillar[] = [
       },
       {
         icon: "payments",
-        title: "Sustainable support",
+        title: "Sustainable financial support",
         text: "Implement sustainable financial support mechanisms for communities in need.",
       },
       {
