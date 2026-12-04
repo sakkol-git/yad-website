@@ -1,23 +1,12 @@
 import Link from "next/link";
 import { MISSION_PHOTOS } from "@/shared/constants/program-photo-stories";
 import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
-import { StaggerGroup } from "@/shared/components/animations/StaggerGroup";
-import {
-  JourneyPath,
-  Kicker,
-  Mark,
-  PaperCard,
-  PhotoPrint,
-  PaperChip,
-  PAPER_TONES,
-} from "@/shared/components/editorial";
-import { CORE_PROGRAMS } from "@/shared/constants/programs";
-import { cn } from "@/shared/lib/utils";
-
+import { Kicker, Mark, PhotoPrint } from "@/shared/components/editorial";
+import { YadJourney } from "./YadJourney";
 
 /**
  * Homepage mission: one oversized statement with hand-drawn marks, the story in two short
- * paragraphs, then the three core initiatives as upright, aligned cards along a dashed path.
+ * paragraphs, then a resident's journey drawn as four scenes: province, YAD, university, community.
  * Server-rendered; the marks draw themselves with CSS scroll-driven animation where supported.
  */
 export function VisionSection() {
@@ -94,57 +83,7 @@ export function VisionSection() {
           ))}
         </div>
 
-        {/* Initiatives */}
-        <div className="mt-20 lg:mt-24">
-          <h3 className="mb-10 text-2xl tracking-tight text-on-surface md:text-3xl">
-            Three core initiatives
-          </h3>
-
-          <div className="relative">
-            <JourneyPath />
-            <StaggerGroup
-              y={32}
-              className="relative grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-6 lg:gap-10"
-            >
-              {CORE_PROGRAMS.map((item) => (
-                <PaperCard
-                  key={item.slug}
-                  tone={item.tone}
-                  tape
-                  number={item.number}
-                  href={item.href}
-                >
-                  <div className="mb-8 flex items-center justify-between gap-4">
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        "flex size-14 items-center justify-center rounded-full",
-                        PAPER_TONES[item.tone].chip,
-                      )}
-                    >
-                      <span className="material-symbols-outlined text-3xl">{item.icon}</span>
-                    </span>
-                    <PaperChip tone={item.tone}>{item.audience}</PaperChip>
-                  </div>
-
-                  <h4 className="mb-10 text-2xl font-medium leading-tight tracking-tight">
-                    {item.title}
-                  </h4>
-
-                  <span className="mt-auto inline-flex items-center gap-2 text-base font-semibold">
-                    Explore {item.short}
-                    <span
-                      aria-hidden="true"
-                      className="material-symbols-outlined text-lg transition-[translate] duration-300 motion-safe:group-hover:translate-x-1"
-                    >
-                      arrow_forward
-                    </span>
-                  </span>
-                </PaperCard>
-              ))}
-            </StaggerGroup>
-          </div>
-        </div>
+        <YadJourney />
       </div>
     </section>
   );

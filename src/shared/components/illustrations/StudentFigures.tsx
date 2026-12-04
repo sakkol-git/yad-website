@@ -24,8 +24,8 @@ type StudentProps = {
   scale?: number;
   look: "boy" | "girl";
   skin: number;
-  /** Tailwind fill class for the backpack. */
-  bag: string;
+  /** Tailwind fill class for the backpack; omit for none. */
+  bag?: string;
   /** Which leg leads: 1 near leg forward, -1 near leg back. */
   stride: 1 | -1;
   arm: Arm;
@@ -90,13 +90,17 @@ export function Student({ x, y, scale = 1, look, skin, bag, stride, arm }: Stude
       )}
 
       {/* Backpack on the back, with its strap over the shoulder */}
-      <rect x="-7.6" y="-38.4" width="5.4" height="11.4" rx="2" className={bag} />
-      <path
-        d="M-2.6 -38 Q0.6 -39.6 1.8 -30.6"
-        className="fill-none stroke-on-surface/60"
-        strokeWidth="0.9"
-        strokeLinecap="round"
-      />
+      {bag && (
+        <>
+          <rect x="-7.6" y="-38.4" width="5.4" height="11.4" rx="2" className={bag} />
+          <path
+            d="M-2.6 -38 Q0.6 -39.6 1.8 -30.6"
+            className="fill-none stroke-on-surface/60"
+            strokeWidth="0.9"
+            strokeLinecap="round"
+          />
+        </>
+      )}
 
       {/* Books held against the chest, under the hand */}
       {arm === "books" && (
