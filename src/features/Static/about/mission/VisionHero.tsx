@@ -5,14 +5,14 @@ import { VisionLandscape } from "./VisionLandscape";
 
 /**
  * Mission & vision opening: the vision across the full width in three lines on desktop, with the
- * drawn sunrise landscape below it. On desktop the section fills the first screen, so the
- * landscape is visible on arrival. Server-rendered and never hidden by an entrance animation.
+ * drawn sunrise landscape below it. The landscape follows the actions with a fixed gap.
+ * Server-rendered and never hidden by an entrance animation.
  */
 export function VisionHero() {
   return (
     <section
       aria-labelledby="vision-heading"
-      className="relative flex flex-col overflow-hidden bg-cream lg:min-h-svh"
+      className="relative flex flex-col overflow-hidden bg-cream"
     >
       <div className="container relative z-10 mx-auto max-w-container-max px-4 pt-28 sm:px-6 lg:px-8">
         <Kicker>Our vision</Kicker>
@@ -45,8 +45,7 @@ export function VisionHero() {
         </div>
       </div>
 
-      {/* mt-auto keeps the landscape at the bottom of the first screen on tall desktops. */}
-      <VisionLandscape className="mt-2 h-[13rem] sm:h-[17rem] lg:mt-auto lg:aspect-[4/1] lg:h-auto" />
+      <VisionLandscape className="mt-4 h-[13rem] sm:mt-6 sm:h-[17rem] lg:aspect-[4/1] lg:h-auto" />
       <KramaBand tone="saffron" />
     </section>
   );
