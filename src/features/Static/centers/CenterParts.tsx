@@ -17,7 +17,7 @@ export function CenterIdCard({ center }: { center: Center }) {
         aria-hidden="true"
         className="absolute -top-4 left-1/2 z-10 h-8 w-16 -translate-x-1/2 rounded-b-md rounded-t-sm bg-on-surface/80"
       />
-      <div className="overflow-hidden rounded-md bg-surface shadow-[0_28px_60px_-28px_rgb(17_20_19/0.6)] md:-rotate-1">
+      <div className="overflow-hidden rounded-md bg-surface shadow-[0_28px_60px_-28px_rgb(17_20_19/0.6)]">
         <div className="krama h-4 [--krama-ink:rgb(15_76_58/0.55)]" aria-hidden="true" />
         <div className="grid gap-0 md:grid-cols-[13rem_1fr]">
           <div
@@ -238,15 +238,7 @@ export function PhotoLine({ photos }: { photos: ProgramPhoto[] }) {
           </svg>
           <ul className="relative grid gap-12 pt-4 md:grid-cols-3 md:gap-8 md:pt-6">
             {slots.map((photo, i) => (
-              <li
-                key={photo?.alt ?? i}
-                className={cn(
-                  "relative",
-                  i === 0 && "md:-rotate-2",
-                  i === 1 && "md:mt-10 md:rotate-1",
-                  i === 2 && "md:rotate-[1.5deg]",
-                )}
-              >
+              <li key={photo?.alt ?? i} className="relative">
                 <span
                   aria-hidden="true"
                   className="absolute -top-4 left-1/2 z-10 h-9 w-4 -translate-x-1/2 rounded-sm bg-coral shadow-sm"

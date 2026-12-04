@@ -4,14 +4,11 @@ import { KramaBand, Kicker, Mark, PaperCard, PAPER_TONES } from "@/shared/compon
 import { PURPOSES } from "@/shared/constants/about";
 import { cn } from "@/shared/lib/utils";
 
-const PILLAR_STYLE = [
-  { tone: "paper", tilt: "left" },
-  { tone: "butter", tilt: "right" },
-  { tone: "sky", tilt: "slight" },
-] as const;
+const PILLAR_STYLE = [{ tone: "paper" }, { tone: "butter" }, { tone: "sky" }] as const;
 
 /**
- * About › Core purpose: the page's one forest block. The three pillars are notes pinned to it.
+ * About › Core purpose: the page's one forest block. The three pillars are upright notes pinned to
+ * it, aligned so they read as a set.
  * Server-rendered, no scroll pinning, so every pillar can be read at once on any screen.
  */
 export function CorePurpose() {
@@ -47,10 +44,8 @@ export function CorePurpose() {
               <PaperCard
                 key={purpose.title}
                 tone={style.tone}
-                tilt={style.tilt}
                 tape
                 number={String(i + 1).padStart(2, "0")}
-                className={cn(i === 1 && "md:mt-12")}
               >
                 <span
                   aria-hidden="true"

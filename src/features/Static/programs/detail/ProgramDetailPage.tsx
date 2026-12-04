@@ -88,7 +88,7 @@ export function ProgramDetailPage({ program }: { program: Program }) {
           </div>
 
           <RevealOnScroll className="lg:col-span-5">
-            <PaperCard tone={program.tone} tilt="slight" tape>
+            <PaperCard tone={program.tone} tape>
               <h3 className="text-2xl font-medium leading-tight tracking-tight">
                 {program.slug === "porridge-nutrition"
                   ? "What the program includes"
@@ -131,14 +131,13 @@ export function ProgramDetailPage({ program }: { program: Program }) {
                 ? NUTRITION_PHOTOS.slice(2, 5)
                 : (photos?.gallery ?? program.gallery)
               ).map((photo, i) => (
-                <RevealOnScroll key={i} delay={i * 0.1} className={cn(i === 1 && "md:mt-16")}>
+                <RevealOnScroll key={i} delay={i * 0.1}>
                   <PhotoPrint
                     src={photo.src}
                     alt={photo.alt}
                     caption={photo.caption}
                     ratio="aspect-[4/3]"
                     sizes="(min-width: 768px) 45vw, 100vw"
-                    tilt={i % 2 === 0 ? "left" : "right"}
                   />
                 </RevealOnScroll>
               ))}

@@ -50,7 +50,7 @@ export function CenterClassroom({ name }: { name: string }) {
       </div>
 
       <div className="mt-14 grid gap-8 md:grid-cols-2">
-        <PaperCard tone="butter" tilt="left" tape>
+        <PaperCard tone="butter" tape>
           <h3 className="text-2xl font-medium leading-tight tracking-tight">
             Food and learning materials
           </h3>
@@ -59,7 +59,7 @@ export function CenterClassroom({ name }: { name: string }) {
             arrives monthly.
           </p>
         </PaperCard>
-        <PaperCard tone="sky" tilt="right" tape>
+        <PaperCard tone="sky" tape>
           <h3 className="text-2xl font-medium leading-tight tracking-tight">
             Meals and community events
           </h3>

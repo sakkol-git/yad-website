@@ -45,7 +45,7 @@ export default function CommunityCentersPage() {
       <section aria-label="Our centers" className="bg-background pb-24 pt-20 lg:pb-32">
         <div className="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <p className="mb-14 text-center text-sm font-semibold text-on-surface-variant">
-            Two centers. Hover over a door, or press “Peek inside”.
+            Two centers. Press “Peek inside” to open a door.
           </p>
           <CenterStreet centers={CENTERS} />
         </div>

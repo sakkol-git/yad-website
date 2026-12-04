@@ -28,6 +28,17 @@ export default function VolunteerPage() {
         title="Volunteer With Us"
         intro="Join us for a life-changing experience in Cambodia. Whether you have two weeks or two months, your time volunteering directly supports our youth empowerment programs."
       />
+      <div className="-mt-4 mb-12 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <Button asChild>
+          <Link href="/get-involved#involvement-form">Send your volunteer interest</Link>
+        </Button>
+        <Link
+          href="/services"
+          className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4"
+        >
+          See homestay rooms and rates
+        </Link>
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 mb-16">
         <div className="lg:col-span-2 rounded-md border border-outline-variant/40 bg-surface p-6 shadow-[0_18px_40px_-24px_rgb(17_20_19/0.25)] sm:p-8">
@@ -105,7 +116,7 @@ export default function VolunteerPage() {
             </div>
 
             <Button variant="primary" className="w-full" asChild>
-              <Link href="/apply">Apply to Volunteer</Link>
+              <Link href="/get-involved#involvement-form">Send your volunteer interest</Link>
             </Button>
             <p className="text-xs text-on-surface-variant text-center mt-3">
               All proceeds go towards funding YAD and helping the youth of Cambodia.

@@ -183,13 +183,12 @@ function LeadershipTree() {
         </div>
       </div>
       <div className="mt-16 grid items-start gap-10 md:grid-cols-2">
-        {REMAINING_PROGRAM_PHOTOS.dytp.activities.map((photo, index) => (
+        {REMAINING_PROGRAM_PHOTOS.dytp.activities.map((photo) => (
           <PhotoPrint
             key={photo.src.src}
             {...photo}
             ratio="aspect-[4/3]"
             sizes="(min-width: 768px) 45vw, 90vw"
-            tilt={index === 0 ? "left" : "right"}
           />
         ))}
       </div>
@@ -279,13 +278,12 @@ function DigitalBridge() {
         </StaggerGroup>
       </div>
       <div className="mt-16 grid items-start gap-10 md:grid-cols-2">
-        {REMAINING_PROGRAM_PHOTOS["digital-literacy"].activities.map((photo, index) => (
+        {REMAINING_PROGRAM_PHOTOS["digital-literacy"].activities.map((photo) => (
           <PhotoPrint
             key={photo.src.src}
             {...photo}
             ratio="aspect-[4/3]"
             sizes="(min-width: 768px) 45vw, 90vw"
-            tilt={index === 0 ? "left" : "right"}
           />
         ))}
       </div>
@@ -316,9 +314,8 @@ const WALL_TONES = [
     badge: "bg-surface-container text-primary",
   },
 ];
-const WALL_TILTS = ["md:-rotate-2", "md:rotate-[1.5deg]", "md:-rotate-1", "md:rotate-[1.5deg]"];
 
-/** A wall of pinned activity notes, one per activity. */
+/** A wall of pinned activity notes, one per activity, upright and aligned so they compare easily. */
 export function ActivityWall({
   kicker,
   heading,
@@ -343,9 +340,8 @@ export function ActivityWall({
             <div
               key={offer.text}
               className={cn(
-                "relative flex min-h-56 flex-col items-center gap-5 rounded-md px-6 pb-7 pt-9 text-center shadow-[0_18px_40px_-20px_rgb(17_20_19/0.45)] transition-[rotate,translate] duration-300 motion-safe:md:hover:-translate-y-1 motion-safe:md:hover:rotate-0",
+                "relative flex min-h-56 flex-col items-center gap-5 rounded-md px-6 pb-7 pt-9 text-center shadow-[0_18px_40px_-20px_rgb(17_20_19/0.45)]",
                 tone.card,
-                WALL_TILTS[i % WALL_TILTS.length],
               )}
             >
               <span
@@ -367,7 +363,7 @@ export function ActivityWall({
                   href={`#community-album-${albums[i].id}`}
                   className="mt-auto inline-flex min-h-11 items-center rounded-sm font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
                 >
-                  View photos
+                  View photos<span className="sr-only">: {offer.text}</span>
                 </a>
               )}
             </div>
@@ -430,13 +426,12 @@ function NutritionSteps() {
       tone="surface"
     >
       <div className="mt-14 grid items-start gap-10 md:grid-cols-2">
-        {NUTRITION_PHOTOS.slice(0, 2).map((photo, index) => (
+        {NUTRITION_PHOTOS.slice(0, 2).map((photo) => (
           <PhotoPrint
             key={photo.src.src}
             {...photo}
             ratio="aspect-[4/3]"
             sizes="(min-width: 768px) 45vw, 90vw"
-            tilt={index === 0 ? "left" : "right"}
           />
         ))}
       </div>

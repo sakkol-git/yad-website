@@ -28,7 +28,7 @@ export const NAV_LINKS: NavLink[] = [
     subLinks: [
       { href: "/programs", label: "Core Programs" },
       { href: "/community-centers", label: "Community Centers" },
-      { href: "/services", label: "Our Services" },
+      { href: "/services", label: "YAD Homestay" },
       { href: "/event", label: "Events" },
     ],
   },

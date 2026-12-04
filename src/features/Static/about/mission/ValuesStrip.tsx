@@ -34,7 +34,7 @@ export function ValuesStrip() {
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "flex size-14 items-center justify-center rounded-md text-3xl font-extrabold shadow-[0_12px_24px_-12px_rgb(17_20_19/0.5)] transition-[rotate,translate] duration-300 sm:size-16 lg:size-20 lg:text-5xl motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:rotate-0",
+                    "flex size-14 items-center justify-center rounded-md text-3xl font-extrabold shadow-[0_12px_24px_-12px_rgb(17_20_19/0.5)] sm:size-16 lg:size-20 lg:text-5xl",
                     TILE_STYLES[i % TILE_STYLES.length],
                   )}
                 >

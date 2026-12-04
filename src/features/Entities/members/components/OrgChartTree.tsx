@@ -16,7 +16,7 @@ export function OrgChartTree({ founder, coFounders }: OrgChartTreeProps) {
       {coFounders.map((member) => (
         <li
           key={member.id}
-          className="w-full max-w-xs md:odd:-rotate-1 md:even:rotate-1 [&>a]:rotate-0"
+          className="w-full max-w-xs"
         >
           <TeamMemberCard headingLevel="h2" {...member} href={`/about/governance/${member.slug}`} />
         </li>

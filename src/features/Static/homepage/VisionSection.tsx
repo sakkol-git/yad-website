@@ -14,16 +14,10 @@ import {
 import { CORE_PROGRAMS } from "@/shared/constants/programs";
 import { cn } from "@/shared/lib/utils";
 
-/** The home page's first look at the programs: a short hook; ProgramCards below tells the story. */
-const TILTS = ["left", "right", "slight"] as const;
-const INITIATIVES = CORE_PROGRAMS.map((program, i) => ({
-  ...program,
-  tilt: TILTS[i % TILTS.length],
-}));
 
 /**
  * Homepage mission: one oversized statement with hand-drawn marks, the story in two short
- * paragraphs, then the three core initiatives as taped cards along a dashed path.
+ * paragraphs, then the three core initiatives as upright, aligned cards along a dashed path.
  * Server-rendered; the marks draw themselves with CSS scroll-driven animation where supported.
  */
 export function VisionSection() {
@@ -90,13 +84,12 @@ export function VisionSection() {
         </div>
 
         <div className="mt-16 grid items-start gap-10 md:grid-cols-2">
-          {MISSION_PHOTOS.map((photo, index) => (
+          {MISSION_PHOTOS.map((photo) => (
             <PhotoPrint
               key={photo.src.src}
               {...photo}
               ratio="aspect-[4/3]"
               sizes="(min-width: 768px) 45vw, 90vw"
-              tilt={index === 0 ? "left" : "right"}
             />
           ))}
         </div>
@@ -113,15 +106,13 @@ export function VisionSection() {
               y={32}
               className="relative grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-6 lg:gap-10"
             >
-              {INITIATIVES.map((item, i) => (
+              {CORE_PROGRAMS.map((item) => (
                 <PaperCard
                   key={item.slug}
                   tone={item.tone}
-                  tilt={item.tilt}
                   tape
                   number={item.number}
                   href={item.href}
-                  className={cn(i === 1 && "lg:mt-10")}
                 >
                   <div className="mb-8 flex items-center justify-between gap-4">
                     <span

@@ -14,7 +14,10 @@ import { HOME_PHOTO_STORIES } from "@/shared/constants/program-photo-pilot";
 import { PROGRAMS } from "@/shared/constants/programs";
 import { cn } from "@/shared/lib/utils";
 
-/** Homepage programs: each one a taped photo print beside its colour card, alternating sides. */
+/**
+ * Homepage programs: each one a taped photo print beside its upright colour card, alternating
+ * sides. Only the lead photo keeps a slight tilt; the supporting pair and the card stay level.
+ */
 export function ProgramCards() {
   return (
     <section aria-labelledby="home-programs" className="bg-background py-24 lg:py-32">
@@ -52,13 +55,12 @@ export function ProgramCards() {
                   />
                   {photos && (
                     <div className="mt-9 grid grid-cols-2 items-start gap-5 sm:gap-8">
-                      {photos.slice(1).map((photo, index) => (
+                      {photos.slice(1).map((photo) => (
                         <PhotoPrint
                           key={photo.src.src}
                           {...photo}
                           ratio="aspect-[4/3]"
                           sizes="(min-width: 1024px) 27vw, 45vw"
-                          tilt={index === 0 ? "left" : "right"}
                         />
                       ))}
                     </div>
@@ -67,7 +69,6 @@ export function ProgramCards() {
                 <RevealOnScroll delay={0.15} className="lg:col-span-5">
                   <PaperCard
                     tone={tone}
-                    tilt={flip ? "left" : "right"}
                     number={program.number}
                     // At least square on desktop: a square spacer shares the grid cell, so longer content grows the card instead of being cut off.
                     className="lg:grid lg:before:col-start-1 lg:before:row-start-1 lg:before:pb-[100%] lg:before:content-[''] lg:[&>div]:col-start-1 lg:[&>div]:row-start-1 lg:[&>div]:h-auto lg:[&>div]:p-10"

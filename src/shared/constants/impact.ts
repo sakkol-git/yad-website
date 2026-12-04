@@ -11,10 +11,10 @@ export const PATHS = [
   {
     tone: "sky" as const,
     icon: "school",
-    title: "Mentor & Teach",
+    title: "Volunteer & Teach",
     description:
       "Share your expertise. We need passionate individuals to lead workshops on sustainability, tech, and leadership.",
-    linkLabel: "Apply to Mentor",
+    linkLabel: "Volunteer with us",
     linkHref: "/get-involved/volunteer",
   },
   {

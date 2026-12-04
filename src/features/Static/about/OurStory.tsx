@@ -38,15 +38,11 @@ const ERAS = [
   },
 ];
 
-const ERA_STYLE = [
-  { tone: "forest", tilt: "left" },
-  { tone: "butter", tilt: "right" },
-  { tone: "sky", tilt: "slight" },
-] as const;
+const ERA_STYLE = [{ tone: "forest" }, { tone: "butter" }, { tone: "sky" }] as const;
 
 /**
  * About › Our story: three eras along a dashed spine that draws itself as the section scrolls
- * (desktop), each era a taped paper card on alternating sides.
+ * (desktop), each era an upright, taped paper card on alternating sides.
  */
 export function OurStory() {
   return (
@@ -99,7 +95,7 @@ export function OurStory() {
                     duration={0.8}
                     className={cn("pl-14 md:pl-0", onLeft ? "md:col-start-1" : "md:col-start-2")}
                   >
-                    <PaperCard tone={style.tone} tilt={style.tilt} tape>
+                    <PaperCard tone={style.tone} tape>
                       <div className="mb-5 flex flex-wrap items-center gap-2">
                         <PaperChip tone={style.tone}>{era.period}</PaperChip>
                         <PaperChip tone={style.tone}>{era.abbr}</PaperChip>

@@ -79,7 +79,7 @@ test("program and involvement anchors reach their sections without tablet overfl
   await page.getByRole("link", { name: "Explore ways to help" }).click();
   await expect(page.locator("#pathways")).toBeInViewport();
   await expect(
-    page.locator("#pathways").getByRole("link").filter({ hasText: "Apply to Mentor" }),
+    page.locator("#pathways").getByRole("link").filter({ hasText: "Volunteer with us" }),
   ).toHaveAttribute("href", "/get-involved/volunteer");
   await expect(
     page.locator("#pathways").getByRole("link").filter({ hasText: "Partner With Us" }),

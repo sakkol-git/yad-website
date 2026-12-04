@@ -47,10 +47,10 @@ export default function Footer({ variant = "full" }: FooterProps) {
     { label: "Our Impact", href: "/impact" },
   ];
   const involved = [
-    { label: "Our Services", href: "/services" },
+    { label: "YAD Homestay", href: "/services" },
     { label: "Events", href: "/event" },
     { label: "Partners", href: "/partner" },
-    { label: "Volunteer", href: "/get-involved" },
+    { label: "Volunteer", href: "/get-involved/volunteer" },
   ];
   const columnHeading = "mb-6 text-xs font-bold uppercase tracking-[0.2em] text-secondary-fixed";
   const footerLink =
@@ -151,7 +151,7 @@ export default function Footer({ variant = "full" }: FooterProps) {
             {/* Contact, as a taped paper note */}
             <div className="lg:col-span-4">
               <h2 className={columnHeading}>Contact Us</h2>
-              <div className="relative rounded-md bg-cream p-6 text-on-surface shadow-[0_18px_40px_-18px_rgb(0_0_0/0.5)] md:-rotate-1">
+              <div className="relative rounded-md bg-cream p-6 text-on-surface shadow-[0_18px_40px_-18px_rgb(0_0_0/0.5)]">
                 <span
                   aria-hidden="true"
                   className="krama absolute -top-3 left-8 h-6 w-20 rotate-2 opacity-90"

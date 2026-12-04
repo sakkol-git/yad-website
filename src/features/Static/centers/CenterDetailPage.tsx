@@ -96,7 +96,7 @@ export function CenterDetailPage({ center }: { center: Center }) {
         <Link
           href={next.href}
           className={cn(
-            "group mx-auto flex max-w-3xl items-center gap-5 rounded-md p-4 pr-8 shadow-[0_18px_40px_-20px_rgb(17_20_19/0.45)] transition-[translate] duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 motion-safe:hover:-translate-y-1",
+            "group mx-auto flex max-w-3xl items-center gap-5 rounded-md p-4 pr-8 shadow-[0_18px_40px_-20px_rgb(17_20_19/0.45)] transition-shadow duration-200 hover:shadow-[0_24px_48px_-20px_rgb(17_20_19/0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4",
             next.tone === "forest"
               ? "bg-primary text-on-primary"
               : "bg-secondary-container text-on-secondary-container",

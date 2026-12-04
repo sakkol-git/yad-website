@@ -102,14 +102,13 @@ function ProgramVisual({ program, flip }: { program: Program; flip: boolean }) {
             alt={photo.alt}
             ratio="aspect-[4/3]"
             sizes="(min-width: 1024px) 45vw, 100vw"
-            tilt="none"
             tape={false}
             className="rounded-sm border-0 p-0 shadow-none sm:p-0"
           />
         </div>
         <div
           aria-hidden="true"
-          className="absolute -bottom-6 -right-3 flex size-28 md:rotate-3 flex-col items-center justify-center rounded-full bg-secondary-container text-center text-on-secondary-container shadow-[0_18px_40px_-20px_rgb(17_20_19/0.45)] sm:size-32"
+          className="absolute -bottom-6 -right-3 flex size-28 flex-col items-center justify-center rounded-full bg-secondary-container text-center text-on-secondary-container shadow-[0_18px_40px_-20px_rgb(17_20_19/0.45)] sm:size-32"
         >
           <span className="text-xs font-bold uppercase tracking-widest">Grades</span>
           <span className="text-3xl font-extrabold tracking-tight">10–12</span>
@@ -132,7 +131,7 @@ function ProgramVisual({ program, flip }: { program: Program; flip: boolean }) {
       {program.figure && (
         <p
           className={cn(
-            "absolute -bottom-6 hidden max-w-[12rem] rounded-md px-5 py-3 shadow-[0_18px_40px_-20px_rgb(17_20_19/0.45)] md:-rotate-2 sm:block",
+            "absolute -bottom-6 hidden max-w-[12rem] rounded-md px-5 py-3 shadow-[0_18px_40px_-20px_rgb(17_20_19/0.45)] sm:block",
             flip ? "left-4" : "right-4",
             program.tone === "paper" ? "bg-primary text-on-primary" : PROGRAM_ACCENT[program.tone],
           )}
@@ -207,7 +206,7 @@ function PorridgeSteps() {
             <span
               aria-hidden="true"
               className={cn(
-                "relative flex size-24 items-center justify-center rounded-full border-4 border-surface shadow-[0_18px_40px_-20px_rgb(17_20_19/0.45)] transition-[translate,rotate] duration-300 motion-safe:group-hover/step:-translate-y-1.5 motion-safe:group-hover/step:rotate-6",
+                "relative flex size-24 items-center justify-center rounded-full border-4 border-surface shadow-[0_18px_40px_-20px_rgb(17_20_19/0.45)]",
                 step.bowl,
               )}
             >

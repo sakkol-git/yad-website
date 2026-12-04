@@ -146,7 +146,7 @@ export function TheoryOfChange() {
 
                   <div
                     aria-hidden="true"
-                    className="relative z-10 flex size-16 shrink-0 items-center justify-center rounded-full border-2 bg-surface shadow-sm transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105 motion-reduce:group-hover:rotate-0 motion-reduce:group-hover:scale-100 motion-reduce:transition-none lg:size-24"
+                    className="relative z-10 flex size-16 shrink-0 items-center justify-center rounded-full border-2 bg-surface shadow-sm lg:size-24"
                     style={{ borderColor: item.accent, color: item.accent }}
                   >
                     <Art />
@@ -154,7 +154,7 @@ export function TheoryOfChange() {
 
                   <div
                     className={cn(
-                      "relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border p-5 shadow-sm transition-[transform,box-shadow] duration-300 group-hover:-translate-y-1 group-hover:shadow-ambient motion-reduce:group-hover:translate-y-0 motion-reduce:transition-none lg:w-full lg:p-6",
+                      "relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border p-5 shadow-sm lg:w-full lg:p-6",
                       isLast
                         ? "border-primary bg-primary text-on-primary"
                         : "border-outline-variant/40 bg-surface text-on-surface",

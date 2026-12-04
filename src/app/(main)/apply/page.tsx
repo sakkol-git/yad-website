@@ -185,7 +185,6 @@ export default function ApplyPage() {
               caption={photo.alt}
               ratio="aspect-[4/3]"
               sizes="(min-width: 768px) 45vw, 90vw"
-              tilt="none"
             />
           ))}
         </div>

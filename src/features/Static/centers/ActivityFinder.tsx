@@ -21,10 +21,8 @@ const GROUPS: { id: ActivityGroup; label: string; icon: string; tone: string }[]
   { id: "care", label: "Care", icon: "favorite", tone: "bg-primary text-on-primary" },
 ];
 
-const TILTS = ["md:-rotate-2", "md:rotate-[1.5deg]", "md:-rotate-1", "md:rotate-[1.5deg]"];
-
 /**
- * The center activities as stickers, with buttons that pick out what children learn, play or
+ * The center activities as upright tiles in a grid, with buttons that pick out what children learn, play or
  * are cared for. Every activity stays on screen; the others fade, so nothing jumps around.
  */
 export function ActivityFinder() {
@@ -55,17 +53,16 @@ export function ActivityFinder() {
       </p>
 
       <ul className="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-        {CENTER_ACTIVITIES.map((activity, i) => {
+        {CENTER_ACTIVITIES.map((activity) => {
           const tone = GROUPS.find((g) => g.id === activity.group)!.tone;
           const dim = group !== null && activity.group !== group;
           return (
             <li
               key={activity.text}
               className={cn(
-                "relative flex aspect-square flex-col items-center justify-center gap-3 rounded-md p-4 text-center shadow-[0_18px_40px_-20px_rgb(17_20_19/0.45)] transition-[opacity,scale,rotate] duration-300 motion-reduce:transition-none sm:p-6",
+                "relative flex aspect-square flex-col items-center justify-center gap-3 rounded-md p-4 text-center shadow-[0_18px_40px_-20px_rgb(17_20_19/0.45)] transition-[opacity,scale] duration-300 motion-reduce:transition-none sm:p-6",
                 tone,
-                TILTS[i % TILTS.length],
-                dim ? "scale-90 opacity-40" : "motion-safe:md:hover:rotate-0",
+                dim && "scale-90 opacity-40",
               )}
             >
               <span

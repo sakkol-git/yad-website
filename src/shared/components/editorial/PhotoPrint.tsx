@@ -4,6 +4,9 @@ import { cn } from "@/shared/lib/utils";
 /**
  * A photograph shown as a printed, taped photo with an optional handwritten-style caption.
  * The image keeps a fixed ratio so uploaded photos of any shape fit.
+ *
+ * Prints are upright by default. Galleries, albums and photo pairs stay upright; pass `tilt` only
+ * for a standalone editorial photo that has room around it.
  */
 export function PhotoPrint({
   src,
@@ -12,7 +15,7 @@ export function PhotoPrint({
   ratio = "aspect-[4/5]",
   sizes,
   preload = false,
-  tilt = "left",
+  tilt = "none",
   tape = true,
   className,
 }: {

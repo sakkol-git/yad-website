@@ -7,12 +7,12 @@ const FIGURES = [
   {
     value: "25",
     label: "first-generation university students",
-    style: "bg-primary text-on-primary md:-rotate-3",
+    style: "bg-primary text-on-primary",
   },
   {
     value: "500+",
     label: "community children",
-    style: "bg-secondary-fixed text-on-secondary-fixed md:mt-16 md:rotate-3",
+    style: "bg-secondary-fixed text-on-secondary-fixed md:mt-16",
   },
 ];
 

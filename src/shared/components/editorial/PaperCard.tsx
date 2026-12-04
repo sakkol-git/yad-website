@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { cn } from "@/shared/lib/utils";
 
 export type PaperTone = "forest" | "butter" | "sky" | "paper";
-export type PaperTilt = "left" | "right" | "slight" | "none";
 
 /** Background and text colours for each paper tone. Text contrast is at least 4.5:1 on each. */
 export const PAPER_TONES: Record<PaperTone, { card: string; muted: string; chip: string }> = {
@@ -29,22 +28,15 @@ export const PAPER_TONES: Record<PaperTone, { card: string; muted: string; chip:
   },
 };
 
-// Tilts apply from tablet width up; on phones cards sit straight so nothing clips.
-const TILTS: Record<PaperTilt, string> = {
-  left: "md:-rotate-2",
-  right: "md:rotate-[1.5deg]",
-  slight: "md:-rotate-1",
-  none: "",
-};
-
 /**
- * A solid-colour paper card, optionally taped and tilted, with a large faded number.
- * With `href` the whole card is one link and straightens and lifts on hover.
- * Do not tilt cards that hold form fields.
+ * A solid-colour paper card, optionally taped, with a large faded number.
+ * Cards stay upright and aligned with the grid so neighbouring cards are easy to compare; tilt
+ * belongs to standalone photographs and decorative artwork, not to cards people choose between.
+ * With `href` the whole card is one link. It stays in place on hover and focus: a deeper shadow
+ * and an outline show that it is the pointer's target.
  */
 export function PaperCard({
   tone = "paper",
-  tilt = "none",
   tape = false,
   number,
   href,
@@ -53,7 +45,6 @@ export function PaperCard({
   children,
 }: {
   tone?: PaperTone;
-  tilt?: PaperTilt;
   tape?: boolean;
   number?: string;
   href?: string;
@@ -82,15 +73,7 @@ export function PaperCard({
   );
 
   return (
-    <Tag
-      className={cn(
-        "group relative",
-        TILTS[tilt],
-        // A linked card straightens when pointed at.
-        href && "transition-[rotate] duration-300 motion-safe:md:hover:rotate-0",
-        className,
-      )}
-    >
+    <Tag className={cn("group relative", className)}>
       {tape && (
         <span
           aria-hidden="true"
@@ -102,7 +85,7 @@ export function PaperCard({
           href={href}
           className={cn(
             surface,
-            "transition-[translate,rotate,box-shadow] duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-background group-hover:shadow-[0_28px_50px_-22px_rgb(17_20_19/0.5)] motion-safe:group-hover:-translate-y-2",
+            "outline-2 outline-offset-4 outline-transparent transition-[box-shadow,outline-color] duration-200 hover:shadow-[0_24px_48px_-20px_rgb(17_20_19/0.55)] hover:outline-primary/40 focus-visible:outline-primary",
           )}
         >
           {body}

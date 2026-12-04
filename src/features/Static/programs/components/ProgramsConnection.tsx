@@ -119,7 +119,7 @@ export function CoreValues() {
                   "bg-secondary-container text-on-secondary-container",
                   "bg-tertiary-container text-on-tertiary-container",
                 ][i % 3] +
-                " flex h-full flex-col rounded-md p-5 shadow-[0_18px_40px_-20px_rgb(17_20_19/0.45)] transition-[rotate] duration-300 md:odd:-rotate-2 md:even:rotate-2 motion-safe:md:hover:rotate-0"
+                " flex h-full flex-col rounded-md p-5 shadow-[0_18px_40px_-20px_rgb(17_20_19/0.45)]"
               }
             >
               <span
@@ -146,7 +146,7 @@ export function ProgramsGetInvolved() {
       className="bg-background px-4 pb-8 sm:px-6 lg:px-8"
     >
       <div className="relative mx-auto grid max-w-5xl gap-6 md:grid-cols-2">
-        <div className="relative rounded-md bg-secondary-container p-8 text-on-secondary-container shadow-[0_18px_40px_-20px_rgb(17_20_19/0.45)] md:-rotate-1 md:p-10">
+        <div className="relative flex flex-col rounded-md bg-secondary-container p-8 text-on-secondary-container shadow-[0_18px_40px_-20px_rgb(17_20_19/0.45)] md:p-10">
           <span
             aria-hidden="true"
             className="krama absolute -top-3 left-1/2 z-10 h-6 w-24 -translate-x-1/2 rotate-2 opacity-90"
@@ -157,22 +157,22 @@ export function ProgramsGetInvolved() {
           >
             Volunteer
           </h2>
-          <p className="mt-4 leading-relaxed">
+          <p className="mb-8 mt-4 leading-relaxed">
             Your volunteering will make a difference in our vulnerable children’s lives. The
             volunteering period can be either short-term or long-term.
           </p>
-          <Button variant="default" size="lg" className="mt-8" asChild>
-            <Link href="/get-involved/volunteer">Volunteer</Link>
+          <Button variant="default" size="lg" className="mt-auto w-fit" asChild>
+            <Link href="/get-involved/volunteer">Volunteer with YAD</Link>
           </Button>
         </div>
-        <div className="relative rounded-md bg-surface p-8 text-on-surface shadow-[0_18px_40px_-20px_rgb(17_20_19/0.45)] md:rotate-1 md:p-10">
+        <div className="relative flex flex-col rounded-md border border-outline-variant/40 bg-surface p-8 text-on-surface shadow-[0_18px_40px_-20px_rgb(17_20_19/0.45)] md:p-10">
           <h2 className="text-3xl font-medium leading-tight tracking-tight">Donate</h2>
-          <p className="mt-4 leading-relaxed text-on-surface-variant">
+          <p className="mb-8 mt-4 leading-relaxed text-on-surface-variant">
             Any size and legal forms of donations will be deeply appreciated and will go directly to
             the people whom your kind support is intended.
           </p>
-          <Button variant="secondary" size="lg" className="mt-8" asChild>
-            <Link href="/donate">Donate</Link>
+          <Button variant="secondary" size="lg" className="mt-auto w-fit" asChild>
+            <Link href="/donate">Make a donation</Link>
           </Button>
         </div>
       </div>

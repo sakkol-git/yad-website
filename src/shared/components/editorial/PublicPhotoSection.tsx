@@ -21,14 +21,13 @@ export function PublicPhotoSection({
           {title}
         </h2>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] items-start gap-8 lg:gap-10">
-          {photos.map((photo, index) => (
+          {photos.map((photo) => (
             <PhotoPrint
               key={photo.src.src}
               {...photo}
               caption={photo.caption ?? photo.alt}
               ratio="aspect-[4/3]"
               sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
-              tilt={photos.length === 1 ? "none" : index % 2 === 0 ? "left" : "right"}
             />
           ))}
         </div>

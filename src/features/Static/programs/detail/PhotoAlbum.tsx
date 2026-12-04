@@ -40,7 +40,6 @@ export function PhotoAlbum({
                   ? "(min-width: 640px) 30vw, 90vw"
                   : "(min-width: 640px) 30vw, 45vw"
             }
-            tilt="none"
             className={
               index === 0 && photos.length % 2 === 1 ? "col-span-2 sm:col-span-1" : undefined
             }

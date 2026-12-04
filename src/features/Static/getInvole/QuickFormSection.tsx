@@ -1,7 +1,7 @@
 "use client";
 
 import { Honeypot } from "@/shared/components/ui/Honeypot";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { FormInput } from "@/shared/components/ui/FormInput";
 import { FormField, FORM_CARD_CLASSES } from "@/shared/components/ui/FormField";
 import { FormTextarea } from "@/shared/components/ui/FormTextarea";
@@ -18,6 +18,15 @@ export function QuickFormSection() {
   const [formState, setFormState] = useState<"idle" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
   const [isPending, startTransition] = useTransition();
+  const confirmation = useRef<HTMLHeadingElement>(null);
+
+  // The confirmation is much shorter than the form it replaces, which would leave a phone
+  // scrolled past it. Bring it into view and move focus to its heading.
+  useEffect(() => {
+    if (formState !== "success") return;
+    confirmation.current?.focus({ preventScroll: true });
+    confirmation.current?.scrollIntoView({ block: "center" });
+  }, [formState]);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -37,9 +46,16 @@ export function QuickFormSection() {
 
   if (formState === "success") {
     return (
-      <section className="py-24 md:py-32 px-6 md:px-12 lg:px-16 bg-background">
+      <section
+        id="involvement-form"
+        className="scroll-mt-24 py-24 md:py-32 px-6 md:px-12 lg:px-16 bg-background"
+      >
         <div className={cn(FORM_CARD_CLASSES, "mx-auto max-w-3xl text-center")}>
-          <h2 className="font-headline-lg text-4xl text-primary mb-6 tracking-tight">
+          <h2
+            ref={confirmation}
+            tabIndex={-1}
+            className="font-headline-lg text-4xl text-primary mb-6 tracking-tight focus:outline-none"
+          >
             Message received
           </h2>
           <p className="font-body-lg text-on-surface-variant mb-10 leading-relaxed">
@@ -54,7 +70,10 @@ export function QuickFormSection() {
   }
 
   return (
-    <section className="py-24 md:py-32 px-6 md:px-12 lg:px-16 bg-background">
+    <section
+      id="involvement-form"
+      className="scroll-mt-24 py-24 md:py-32 px-6 md:px-12 lg:px-16 bg-background"
+    >
       <RevealOnScroll className="max-w-4xl mx-auto">
         <div className="mb-16">
           <Kicker>Take action</Kicker>

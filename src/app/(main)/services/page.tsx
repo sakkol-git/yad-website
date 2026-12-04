@@ -12,6 +12,30 @@ export const metadata: Metadata = {
   alternates: { canonical: "/services" },
 };
 
+const ROOM_TYPES = [
+  {
+    name: "Single Rooms",
+    icon: "bed",
+    tone: "butter",
+    rate: "$7 a night with a fan, $9 with air‑con",
+    wide: false,
+  },
+  {
+    name: "Double Rooms",
+    icon: "king_bed",
+    tone: "sky",
+    rate: "$10 a night with a fan, $12 with air‑con",
+    wide: false,
+  },
+  {
+    name: "Group & Dormitory",
+    icon: "bed",
+    tone: "forest",
+    rate: "$6 per person a night, for groups of 5 or more",
+    wide: true,
+  },
+] as const;
+
 export default function ServicesPage() {
   const origin = getSiteUrl();
   return (
@@ -60,26 +84,24 @@ export default function ServicesPage() {
             </ul>
           </div>
 
-          <div className="grid h-fit grid-cols-1 gap-6 sm:grid-cols-2">
-            <PaperCard tone="butter" tape>
-              <span aria-hidden="true" className="material-symbols-outlined mb-6 text-4xl">
-                bed
-              </span>
-              <h3 className="text-2xl font-semibold tracking-tight">Single Rooms</h3>
-            </PaperCard>
-            <PaperCard tone="sky">
-              <span aria-hidden="true" className="material-symbols-outlined mb-6 text-4xl">
-                king_bed
-              </span>
-              <h3 className="text-2xl font-semibold tracking-tight">Double Rooms</h3>
-            </PaperCard>
-            <PaperCard tone="forest" className="sm:col-span-2">
-              <span aria-hidden="true" className="material-symbols-outlined mb-6 text-4xl">
-                bed
-              </span>
-              <h3 className="text-2xl font-semibold tracking-tight">Group &amp; Dormitory</h3>
-            </PaperCard>
-          </div>
+          {/* Room types at a glance: the same nightly rates as the table below, side by side. */}
+          <ul aria-label="Room types" className="grid h-fit grid-cols-1 gap-6 sm:grid-cols-2">
+            {ROOM_TYPES.map((room) => (
+              <PaperCard
+                key={room.name}
+                as="li"
+                tone={room.tone}
+                tape={room.tone === "butter"}
+                className={room.wide ? "sm:col-span-2" : undefined}
+              >
+                <span aria-hidden="true" className="material-symbols-outlined mb-6 text-4xl">
+                  {room.icon}
+                </span>
+                <h3 className="text-2xl font-semibold tracking-tight">{room.name}</h3>
+                <p className="mt-3 text-base leading-relaxed">{room.rate}</p>
+              </PaperCard>
+            ))}
+          </ul>
         </div>
 
         {/* Pricing Tables */}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { submitBookingInquiryAction } from "@/server/actions/booking.actions";
 import { MAX_GUESTS } from "@/server/validators/booking.schema";
 import { Button } from "@/shared/components/ui/Button";
@@ -17,6 +17,15 @@ export function BookingSection() {
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const [checkIn, setCheckIn] = useState("");
+  const confirmation = useRef<HTMLParagraphElement>(null);
+
+  // The confirmation is much shorter than the form it replaces, which would leave a phone
+  // scrolled past it. Bring it into view and move focus to it.
+  useEffect(() => {
+    if (!sent) return;
+    confirmation.current?.focus({ preventScroll: true });
+    confirmation.current?.scrollIntoView({ block: "center" });
+  }, [sent]);
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     // Not `action={...}`: that would clear the fields when the request fails.
@@ -57,7 +66,12 @@ export function BookingSection() {
       </p>
 
       {sent ? (
-        <p role="status" className="rounded-md border border-outline-variant/50 bg-surface p-8">
+        <p
+          ref={confirmation}
+          role="status"
+          tabIndex={-1}
+          className="rounded-md border border-outline-variant/50 bg-surface p-8 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+        >
           Thank you. We received your request and will email you.
         </p>
       ) : (

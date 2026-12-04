@@ -43,7 +43,6 @@ export function MemberProfile({ member }: MemberProfileProps) {
             src={member.image}
             sizes="(max-width: 768px) 100vw, 410px"
             preload
-            tilt="none"
             ratio="aspect-square md:aspect-auto md:min-h-64 md:flex-1"
             className="mx-auto flex w-full max-w-sm flex-col md:col-span-5 md:max-w-none md:self-stretch [&_img]:object-top"
           />
