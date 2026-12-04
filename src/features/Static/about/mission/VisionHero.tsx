@@ -46,7 +46,7 @@ export function VisionHero() {
       </div>
 
       {/* mt-auto keeps the landscape at the bottom of the first screen on tall desktops. */}
-      <VisionLandscape className="mt-2 h-[13rem] sm:h-[17rem] lg:mt-auto lg:h-[min(20rem,38svh)]" />
+      <VisionLandscape className="mt-2 h-[13rem] sm:h-[17rem] lg:mt-auto lg:aspect-[4/1] lg:h-auto" />
       <KramaBand tone="saffron" />
     </section>
   );
