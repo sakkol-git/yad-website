@@ -45,7 +45,7 @@ export function VisionHero() {
         </div>
       </div>
 
-      <VisionLandscape className="mt-4 h-[13rem] sm:mt-6 sm:h-[17rem] lg:aspect-[4/1] lg:h-auto" />
+      <VisionLandscape className="mt-2 h-[13rem] sm:mt-3 sm:h-[17rem] lg:aspect-[4/1] lg:h-auto" />
       <KramaBand tone="saffron" />
     </section>
   );
