@@ -8,6 +8,7 @@ import {
   ProgramsGetInvolved,
   ServiceLearning,
 } from "@/features/Static/programs/components/ProgramsConnection";
+import { REMAINING_PROGRAM_PHOTOS } from "@/shared/constants/program-photo-stories";
 import { NUTRITION_PHOTOS } from "@/shared/constants/program-photo-pilot";
 import { PhotoAlbum } from "./PhotoAlbum";
 import { ProgramSpecial } from "./ProgramSpecials";
@@ -18,6 +19,10 @@ import { ProgramSpecial } from "./ProgramSpecials";
  * and the next program.
  */
 export function ProgramDetailPage({ program }: { program: Program }) {
+  const photos =
+    program.slug === "dytp" || program.slug === "digital-literacy"
+      ? REMAINING_PROGRAM_PHOTOS[program.slug]
+      : undefined;
   const index = PROGRAMS.indexOf(program);
   const next = PROGRAMS[(index + 1) % PROGRAMS.length];
   const [before, marked, after] = program.titleParts;
@@ -41,7 +46,7 @@ export function ProgramDetailPage({ program }: { program: Program }) {
           </>
         }
         intro={program.summary}
-        image={program.photo}
+        image={photos?.hero ?? program.photo}
       >
         <Link
           href="/programs"
@@ -124,7 +129,7 @@ export function ProgramDetailPage({ program }: { program: Program }) {
             <div className="mt-10 grid gap-10 md:grid-cols-2 md:gap-12">
               {(program.slug === "porridge-nutrition"
                 ? NUTRITION_PHOTOS.slice(2, 5)
-                : program.gallery
+                : (photos?.gallery ?? program.gallery)
               ).map((photo, i) => (
                 <RevealOnScroll key={i} delay={i * 0.1} className={cn(i === 1 && "md:mt-16")}>
                   <PhotoPrint
@@ -138,6 +143,15 @@ export function ProgramDetailPage({ program }: { program: Program }) {
                 </RevealOnScroll>
               ))}
             </div>
+            {photos && (
+              <div className="mt-12">
+                <PhotoAlbum
+                  id={`${program.slug}-album`}
+                  title={`More moments from ${program.short}`}
+                  photos={photos.album}
+                />
+              </div>
+            )}
             {program.slug === "porridge-nutrition" && (
               <div className="mt-12">
                 <PhotoAlbum

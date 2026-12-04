@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { StaggerGroup } from "@/shared/components/animations/StaggerGroup";
 import { Kicker, Mark, Statement, PhotoPrint } from "@/shared/components/editorial";
+import { REMAINING_PROGRAM_PHOTOS } from "@/shared/constants/program-photo-stories";
 import { COMMUNITY_ALBUMS, NUTRITION_PHOTOS } from "@/shared/constants/program-photo-pilot";
 import { PhotoAlbum } from "./PhotoAlbum";
 import type { Program, ProgramItem } from "@/shared/constants/programs";
@@ -181,6 +182,17 @@ function LeadershipTree() {
           </ul>
         </div>
       </div>
+      <div className="mt-16 grid items-start gap-10 md:grid-cols-2">
+        {REMAINING_PROGRAM_PHOTOS.dytp.activities.map((photo, index) => (
+          <PhotoPrint
+            key={photo.src.src}
+            {...photo}
+            ratio="aspect-[4/3]"
+            sizes="(min-width: 768px) 45vw, 90vw"
+            tilt={index === 0 ? "left" : "right"}
+          />
+        ))}
+      </div>
     </SpecialSection>
   );
 }
@@ -265,6 +277,17 @@ function DigitalBridge() {
             </div>
           ))}
         </StaggerGroup>
+      </div>
+      <div className="mt-16 grid items-start gap-10 md:grid-cols-2">
+        {REMAINING_PROGRAM_PHOTOS["digital-literacy"].activities.map((photo, index) => (
+          <PhotoPrint
+            key={photo.src.src}
+            {...photo}
+            ratio="aspect-[4/3]"
+            sizes="(min-width: 768px) 45vw, 90vw"
+            tilt={index === 0 ? "left" : "right"}
+          />
+        ))}
       </div>
     </SpecialSection>
   );

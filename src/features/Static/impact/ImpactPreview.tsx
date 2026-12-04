@@ -9,8 +9,8 @@ export function ImpactPreview() {
       <div className="container mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
         <RevealOnScroll className="lg:col-span-7">
           <PhotoPrint
-            src={PUBLIC_PHOTOS.digitalClassroom.src}
-            alt={PUBLIC_PHOTOS.digitalClassroom.alt}
+            src={PUBLIC_PHOTOS.digitalPractice.src}
+            alt={PUBLIC_PHOTOS.digitalPractice.alt}
             ratio="aspect-[4/3]"
             sizes="(min-width: 1024px) 56vw, 100vw"
             tilt="left"

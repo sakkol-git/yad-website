@@ -9,6 +9,7 @@ import {
   PhotoPrint,
   Statement,
 } from "@/shared/components/editorial";
+import { REMAINING_HOME_PHOTOS } from "@/shared/constants/program-photo-stories";
 import { HOME_PHOTO_STORIES } from "@/shared/constants/program-photo-pilot";
 import { PROGRAMS } from "@/shared/constants/programs";
 import { cn } from "@/shared/lib/utils";
@@ -32,7 +33,7 @@ export function ProgramCards() {
 
         <ul className="flex flex-col gap-20 lg:gap-28">
           {PROGRAMS.map((program, i) => {
-            const photos = HOME_PHOTO_STORIES[program.slug];
+            const photos = HOME_PHOTO_STORIES[program.slug] ?? REMAINING_HOME_PHOTOS[program.slug];
             const cover = photos?.[0] ?? program.photo;
             const tone = program.tone;
             const flip = i % 2 !== 0;

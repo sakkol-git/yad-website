@@ -1,6 +1,6 @@
 # Program photo pilot
 
-Local preview for owner review. Homepage program cards and the Community Education and Porridge & Nutrition detail pages only.
+Stages 1 and 2 approved and pushed as 46e5742. Homepage program cards and the Community Education and Porridge & Nutrition detail pages only.
 
 ## Selection
 
@@ -17,7 +17,7 @@ All captions describe visible content. Folder membership supplies the program co
 ## Review before release
 
 - Owner to confirm photo permissions and captions for the selected placements.
-- Owner to review mobile and desktop layouts before push.
+- Mobile and desktop pilot approved by the owner.
 - Unknown center identities, dates and participant names stay unset.
 - Bundled exports are snapshots of library assets. Album management in the staff portal is a later stage.
 
@@ -25,4 +25,4 @@ All captions describe visible content. Folder membership supplies the program co
 
 Production build, type checking, lint and all 199 unit tests passed. The existing browser suite passed 74 checks and skipped 17 staff checks. The pilot was exercised at 375px and 1440px on all three routes, including opening every album, keyboard closing and loaded-image checks. Additional 320px checks found no horizontal overflow. A closed community album deferred its image requests. All 36 exports match their recorded SHA-256 hashes. Local provider fixtures return empty records, so the preview does not reproduce live member or event data.
 
-Preview awaits owner review before pushing. Center attribution, dates and public-use permissions remain pending.
+Pilot review completed and push authorized by the owner. Center attribution, dates and public-use permissions remain pending.

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
 import { Kicker, PAPER_TONES, PhotoPrint } from "@/shared/components/editorial";
 import type { MaterialIcon } from "@/shared/constants/material-icons";
+import { PROGRAM_OVERVIEW_PHOTOS } from "@/shared/constants/program-photo-stories";
 import type { Program } from "@/shared/constants/programs";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/components/ui/Button";
@@ -75,10 +76,11 @@ export function ProgramBlock({ program, flip }: { program: Program; flip: boolea
 /** The photo, dressed differently for each program. */
 function ProgramVisual({ program, flip }: { program: Program; flip: boolean }) {
   const tilt = flip ? "right" : "left";
+  const photo = PROGRAM_OVERVIEW_PHOTOS[program.slug];
   const print = (
     <PhotoPrint
-      src={program.photo.src}
-      alt={program.photo.alt}
+      src={photo.src}
+      alt={photo.alt}
       ratio="aspect-[4/3]"
       sizes="(min-width: 1024px) 45vw, 100vw"
       tilt={tilt}
@@ -96,8 +98,8 @@ function ProgramVisual({ program, flip }: { program: Program; flip: boolean }) {
             <span className="size-2.5 rounded-full bg-primary-fixed" />
           </div>
           <PhotoPrint
-            src={program.photo.src}
-            alt={program.photo.alt}
+            src={photo.src}
+            alt={photo.alt}
             ratio="aspect-[4/3]"
             sizes="(min-width: 1024px) 45vw, 100vw"
             tilt="none"

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MISSION_PHOTOS } from "@/shared/constants/program-photo-stories";
 import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
 import { StaggerGroup } from "@/shared/components/animations/StaggerGroup";
 import {
@@ -6,6 +7,7 @@ import {
   Kicker,
   Mark,
   PaperCard,
+  PhotoPrint,
   PaperChip,
   PAPER_TONES,
 } from "@/shared/components/editorial";
@@ -85,6 +87,18 @@ export function VisionSection() {
               </span>
             </Link>
           </RevealOnScroll>
+        </div>
+
+        <div className="mt-16 grid items-start gap-10 md:grid-cols-2">
+          {MISSION_PHOTOS.map((photo, index) => (
+            <PhotoPrint
+              key={photo.src.src}
+              {...photo}
+              ratio="aspect-[4/3]"
+              sizes="(min-width: 768px) 45vw, 90vw"
+              tilt={index === 0 ? "left" : "right"}
+            />
+          ))}
         </div>
 
         {/* Initiatives */}
