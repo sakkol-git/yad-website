@@ -18,6 +18,14 @@ import { ProgramSpecial } from "./ProgramSpecials";
  * the section that is special to this program, photos, how the programs connect, ways to help
  * and the next program.
  */
+
+/**
+ * The nutrition page's photos in one two-column grid, an even six so every row is full. The first
+ * two photos appear in the storyboard above; "preparing vegetables" (index 5) is left out because
+ * it repeats the storyboard's preparing photo and the portioning photo below.
+ */
+const NUTRITION_GALLERY = [2, 3, 4, 6, 7, 8].map((i) => NUTRITION_PHOTOS[i]);
+
 export function ProgramDetailPage({ program }: { program: Program }) {
   const photos =
     program.slug === "dytp" || program.slug === "digital-literacy"
@@ -128,10 +136,10 @@ export function ProgramDetailPage({ program }: { program: Program }) {
             </h2>
             <div className="mt-10 grid gap-10 md:grid-cols-2 md:gap-12">
               {(program.slug === "porridge-nutrition"
-                ? NUTRITION_PHOTOS.slice(2, 5)
+                ? NUTRITION_GALLERY
                 : (photos?.gallery ?? program.gallery)
               ).map((photo, i) => (
-                <RevealOnScroll key={i} delay={i * 0.1}>
+                <RevealOnScroll key={i} delay={(i % 2) * 0.1}>
                   <PhotoPrint
                     src={photo.src}
                     alt={photo.alt}
@@ -148,15 +156,6 @@ export function ProgramDetailPage({ program }: { program: Program }) {
                   id={`${program.slug}-album`}
                   title={`More moments from ${program.short}`}
                   photos={photos.album}
-                />
-              </div>
-            )}
-            {program.slug === "porridge-nutrition" && (
-              <div className="mt-12">
-                <PhotoAlbum
-                  id="nutrition-album"
-                  title="More moments from the nutrition program"
-                  photos={NUTRITION_PHOTOS.slice(5)}
                 />
               </div>
             )}
