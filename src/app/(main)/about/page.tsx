@@ -1,3 +1,4 @@
+import { PublicPhotoSection } from "@/shared/components/editorial/PublicPhotoSection";
 import type { Metadata } from "next";
 import { BreadcrumbSchema } from "@/shared/components/seo/BreadcrumbSchema";
 import { AboutHero } from "@/features/Static/about/AboutHero";
@@ -30,6 +31,7 @@ export default function AboutPage() {
       <AboutHero />
       <OurStory />
       <CorePurpose />
+      <PublicPhotoSection collection="about" />
       <CoreValues />
       <TheoryOfChange />
     </main>

@@ -1,3 +1,5 @@
+import { PUBLIC_PAGE_HEROES } from "@/shared/constants/public-page-photography";
+import { PublicPhotoSection } from "@/shared/components/editorial/PublicPhotoSection";
 import { getDonors } from "@/server/public-data";
 import { Button } from "@/shared/components/ui/Button";
 import Link from "next/link";
@@ -5,7 +7,6 @@ import { SafeImage } from "@/shared/components/ui/SafeImage";
 import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
 import { StaggerGroup } from "@/shared/components/animations/StaggerGroup";
 import { Mark, PageHero, PaperCard, PaperChip, Statement } from "@/shared/components/editorial";
-import heroImg from "../../../../public/assets/images/yad-5.webp";
 
 export const metadata = {
   title: "Our Donors - YAD Cambodia",
@@ -27,7 +28,7 @@ export default async function DonorsShowcasePage() {
           </>
         }
         intro="We extend our deepest gratitude to the generous individuals, families, and organizations who believe in our mission and make our work in Cambodia possible."
-        image={{ src: heroImg, alt: "Cambodian students and supporters" }}
+        image={PUBLIC_PAGE_HEROES.donors}
       >
         <Button size="lg" asChild>
           <Link href="/donate">Become a Donor</Link>
@@ -146,6 +147,7 @@ export default async function DonorsShowcasePage() {
           </PaperCard>
         </StaggerGroup>
       </RevealOnScroll>
+      <PublicPhotoSection collection="donors" />
     </main>
   );
 }

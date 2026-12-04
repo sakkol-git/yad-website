@@ -1,3 +1,4 @@
+import { PublicPhotoSection } from "@/shared/components/editorial/PublicPhotoSection";
 import { partnerType, partnerWebsite } from "@/shared/constants/partners";
 import { PartnerHero } from "@/features/Entities/partners/components/PartnerHero";
 import { PartnerGrid } from "@/features/Entities/partners/components/PartnerGrid";
@@ -26,6 +27,7 @@ export default async function PartnerPage() {
     <main className="flex-grow">
       <PartnerHero />
       <PartnerGrid partners={partners} />
+      <PublicPhotoSection collection="partners" />
       <PartnerCTA />
     </main>
   );

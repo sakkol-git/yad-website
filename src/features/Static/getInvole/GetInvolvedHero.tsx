@@ -1,6 +1,6 @@
+import { PUBLIC_PAGE_HEROES } from "@/shared/constants/public-page-photography";
 import Link from "next/link";
 import { Mark, PageHero } from "@/shared/components/editorial";
-import photo from "../../../../public/assets/images/yad-7.webp";
 export function GetInvolvedHero() {
   return (
     <PageHero
@@ -11,7 +11,7 @@ export function GetInvolvedHero() {
         </>
       }
       intro="Volunteer your time, partner with a program or help fund education and housing for young people in Cambodia."
-      image={{ src: photo, alt: "Volunteers engaged in community work" }}
+      image={PUBLIC_PAGE_HEROES.involved}
     >
       <Link
         href="#pathways"

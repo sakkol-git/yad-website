@@ -1,5 +1,5 @@
+import { PUBLIC_PAGE_HEROES } from "@/shared/constants/public-page-photography";
 import { Mark, PageHero } from "@/shared/components/editorial";
-import heroImg from "../../../../../public/assets/images/yad-7.webp";
 
 export function PartnerHero() {
   return (
@@ -11,7 +11,7 @@ export function PartnerHero() {
         </>
       }
       intro="We collaborate with visionary organizations globally and locally to amplify our impact across Cambodia. Together, we are building sustainable futures for young changemakers."
-      image={{ src: heroImg, alt: "Partner collaborations and community impact" }}
+      image={PUBLIC_PAGE_HEROES.partners}
     />
   );
 }

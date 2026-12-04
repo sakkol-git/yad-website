@@ -10,7 +10,7 @@ The overview uses a different cover from each homepage card and detail hero. Bot
 
 Photo captions describe visible activities. Dates, center attribution, participant identities and participant ages are unconfirmed. Folder category supplies program context without asserting that the photographed learners are grades 10–12. No bedroom photo was identified in this collection. Individual public-use consent is not established by the import manifest and remains an owner record. The owner approved publishing the pilot and continuing this stage.
 
-The exports are bundled snapshots. Staff-managed public albums are stage 4.
+The exports are bundled snapshots. Staff-managed public album assignments remain a separate follow-up.
 
 ## Verification
 

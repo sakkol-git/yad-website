@@ -18,7 +18,7 @@ export function PhotoAlbum({
       className="scroll-mt-28 rounded-md border border-outline-variant/40 bg-background p-4 sm:p-5"
     >
       <h3 id={`${id}-heading`} className="text-lg font-semibold text-primary">
-        {title} <span className="ml-2 text-sm font-normal">({photos.length} photos)</span>
+        {title}
       </h3>
       <div className="mt-8 grid items-start gap-8 sm:grid-cols-2 lg:grid-cols-3">
         {photos.map((photo) => (

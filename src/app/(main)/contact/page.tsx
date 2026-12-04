@@ -1,3 +1,4 @@
+import { PublicPhotoSection } from "@/shared/components/editorial/PublicPhotoSection";
 import type { Metadata } from "next";
 import { BreadcrumbSchema } from "@/shared/components/seo/BreadcrumbSchema";
 import { CalmHeading } from "@/shared/components/editorial";
@@ -122,6 +123,7 @@ export default function ContactPage() {
           </div>
         </div>
       </div>
+      <PublicPhotoSection collection="contact" />
     </main>
   );
 }

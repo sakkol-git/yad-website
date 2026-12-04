@@ -1,3 +1,4 @@
+import { PublicPhotoSection } from "@/shared/components/editorial/PublicPhotoSection";
 import type { Metadata } from "next";
 import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
 import { Kicker, Mark, PageHero, PaperCard } from "@/shared/components/editorial";
@@ -40,6 +41,7 @@ export default function AlumniTeamPage() {
           </PaperCard>
         </RevealOnScroll>
       </div>
+      <PublicPhotoSection collection="alumni" />
     </main>
   );
 }

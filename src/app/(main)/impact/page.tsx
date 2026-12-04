@@ -1,3 +1,4 @@
+import { PublicPhotoSection } from "@/shared/components/editorial/PublicPhotoSection";
 import { ImpactOverview } from "@/features/Static/impact/ImpactOverview";
 import { MeasurableImpactSection } from "@/features/Static/homepage/MeasurableImpactSection";
 import type { Metadata } from "next";
@@ -27,6 +28,7 @@ export default function ImpactPage() {
       <BreadcrumbSchema items={breadcrumbs} />
       <ImpactHero />
       <MeasurableImpactSection />
+      <PublicPhotoSection collection="impact" />
       <ImpactOverview />
     </main>
   );

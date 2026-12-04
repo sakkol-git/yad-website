@@ -1,3 +1,4 @@
+import { PublicPhotoSection } from "@/shared/components/editorial/PublicPhotoSection";
 import { CambodiaImpactMap } from "@/features/Static/impact/CambodiaImpactMap/CambodiaImpactMap";
 import { Mark, PageHero } from "@/shared/components/editorial";
 import type { Metadata } from "next";
@@ -35,6 +36,7 @@ export default function NewsPage() {
       />
       <div className="container mx-auto max-w-container-max px-4 pt-16 sm:px-6 lg:px-8 lg:pt-24">
         <CommunityUpdates headingLevel="h2" />
+        <PublicPhotoSection collection="news" />
         <CambodiaImpactMap />
         <div className="mt-12 flex flex-wrap gap-6 border-t border-outline-variant/40 pt-8">
           <Link

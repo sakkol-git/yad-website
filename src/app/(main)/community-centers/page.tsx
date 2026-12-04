@@ -1,3 +1,4 @@
+import { PublicPhotoSection } from "@/shared/components/editorial/PublicPhotoSection";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ActivityFinder } from "@/features/Static/centers/ActivityFinder";
@@ -73,6 +74,7 @@ export default function CommunityCentersPage() {
         </div>
       </section>
 
+      <PublicPhotoSection collection="centers" />
       <LearnTeachLoop />
 
       <div className="bg-background pt-24 lg:pt-32">

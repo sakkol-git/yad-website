@@ -1,3 +1,4 @@
+import { PublicPhotoSection } from "@/shared/components/editorial/PublicPhotoSection";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { CalmHeading } from "@/shared/components/editorial";
@@ -45,6 +46,7 @@ export default function DonatePage() {
             Save QR image
           </a>
         </div>
+        <PublicPhotoSection collection="donate" />
       </main>
       <Footer />
     </>

@@ -1,3 +1,4 @@
+import { PublicPhotoSection } from "@/shared/components/editorial/PublicPhotoSection";
 import type { Metadata } from "next";
 import { BreadcrumbSchema } from "@/shared/components/seo/BreadcrumbSchema";
 import { Button } from "@/shared/components/ui/Button";
@@ -112,6 +113,7 @@ export default function VolunteerPage() {
           </div>
         </div>
       </div>
+      <PublicPhotoSection collection="volunteer" />
     </main>
   );
 }

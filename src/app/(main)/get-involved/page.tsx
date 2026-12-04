@@ -1,3 +1,4 @@
+import { PublicPhotoSection } from "@/shared/components/editorial/PublicPhotoSection";
 import type { Metadata } from "next";
 import { GetInvolvedHero } from "@/features/Static/getInvole/GetInvolvedHero";
 import { ImpactPaths } from "@/features/Static/impact/ImpactPaths";
@@ -14,6 +15,7 @@ export default function GetInvolvedPage() {
     <main>
       <GetInvolvedHero />
       <ImpactPaths />
+      <PublicPhotoSection collection="involved" />
       <QuickFormSection />
     </main>
   );

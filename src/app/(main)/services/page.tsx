@@ -1,3 +1,4 @@
+import { PublicPhotoSection } from "@/shared/components/editorial/PublicPhotoSection";
 import type { Metadata } from "next";
 import { BreadcrumbSchema } from "@/shared/components/seo/BreadcrumbSchema";
 import { Kicker, PaperCard, Statement } from "@/shared/components/editorial";
@@ -155,6 +156,7 @@ export default function ServicesPage() {
         </PaperCard>
       </section>
       <BookingSection />
+      <PublicPhotoSection collection="services" />
     </main>
   );
 }

@@ -1,3 +1,4 @@
+import { PublicPhotoSection } from "@/shared/components/editorial/PublicPhotoSection";
 import type { Metadata } from "next";
 import { BreadcrumbSchema } from "@/shared/components/seo/BreadcrumbSchema";
 import { RadicalTransparency } from "@/features/Static/impact/RadicalTransparency";
@@ -38,6 +39,7 @@ export default async function RadicalTransparencyPage() {
     <main className="flex-grow bg-background">
       <BreadcrumbSchema items={breadcrumbs} />
       <RadicalTransparency reports={reports} />
+      <PublicPhotoSection collection="reports" />
     </main>
   );
 }

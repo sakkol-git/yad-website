@@ -1,3 +1,4 @@
+import { PublicPhotoSection } from "@/shared/components/editorial/PublicPhotoSection";
 import Link from "next/link";
 import { Kicker, KramaBand, Mark, Statement } from "@/shared/components/editorial";
 import { BreadcrumbSchema } from "@/shared/components/seo/BreadcrumbSchema";
@@ -79,6 +80,10 @@ export function CenterDetailPage({ center }: { center: Center }) {
       <CenterClassroom name={center.name} />
 
       <PhotoLine photos={center.gallery} />
+
+      <PublicPhotoSection
+        collection={center.slug === "ponlok-tompeang" ? "ptcActivities" : "ylcActivities"}
+      />
 
       <LearnTeachLoop />
 

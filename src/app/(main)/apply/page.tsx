@@ -1,5 +1,8 @@
 "use client";
 
+import { PhotoPrint } from "@/shared/components/editorial/PhotoPrint";
+import { PUBLIC_PHOTOS } from "@/shared/constants/public-photos";
+
 import { CalmHeading } from "@/shared/components/editorial";
 import { FormField, FORM_CARD_CLASSES } from "@/shared/components/ui/FormField";
 import { FormInput } from "@/shared/components/ui/FormInput";
@@ -168,6 +171,23 @@ export default function ApplyPage() {
               {isSubmitting ? "Submitting..." : "Submit application"}
             </Button>
           </form>
+        </div>
+      </section>
+      <section aria-labelledby="application-community" className="mx-auto max-w-3xl pb-12">
+        <h2 id="application-community" className="mb-10 text-3xl font-medium text-primary">
+          Learning and training at YAD
+        </h2>
+        <div className="grid items-start gap-10 md:grid-cols-2">
+          {[PUBLIC_PHOTOS.dormitoryTraining, PUBLIC_PHOTOS.dormitoryCelebration].map((photo) => (
+            <PhotoPrint
+              key={photo.src.src}
+              {...photo}
+              caption={photo.alt}
+              ratio="aspect-[4/3]"
+              sizes="(min-width: 768px) 45vw, 90vw"
+              tilt="none"
+            />
+          ))}
         </div>
       </section>
     </main>

@@ -1,6 +1,6 @@
+import { PUBLIC_PAGE_HEROES } from "@/shared/constants/public-page-photography";
 import { Button } from "@/shared/components/ui/Button";
 import { Mark, PageHero } from "@/shared/components/editorial";
-import heroImg from "../../../../public/assets/images/yad-1.webp";
 
 export function ServicesHero() {
   return (
@@ -12,7 +12,7 @@ export function ServicesHero() {
         </>
       }
       intro="Stay at the YAD Homestay in Phnom Penh. Explore room options, share Khmer meals and request your preferred dates."
-      image={{ src: heroImg, alt: "Group gathered on a stage" }}
+      image={PUBLIC_PAGE_HEROES.services}
     >
       <Button size="lg" asChild>
         <a href="#booking-section">Request a stay</a>

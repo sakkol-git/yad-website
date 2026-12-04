@@ -1,3 +1,4 @@
+import { PublicPhotoSection } from "@/shared/components/editorial/PublicPhotoSection";
 import { materialIcon } from "@/shared/constants/material-icons";
 import { EventHero } from "@/features/Entities/events/components/EventHero";
 import { EventGrid } from "@/features/Entities/events/components/EventGrid";
@@ -36,6 +37,7 @@ export default async function EventPage() {
       <div className="container mx-auto max-w-container-max px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <EventGrid events={events} />
       </div>
+      <PublicPhotoSection collection="events" />
       <EventCTA />
     </main>
   );

@@ -1,7 +1,7 @@
+import { PUBLIC_PAGE_HEROES } from "@/shared/constants/public-page-photography";
 import Link from "next/link";
 import { Button } from "@/shared/components/ui/Button";
 import { Mark, PageHero } from "@/shared/components/editorial";
-import heroImg from "../../../../public/assets/images/yad-4.webp";
 
 export function AboutHero() {
   return (
@@ -22,11 +22,7 @@ export function AboutHero() {
           housing, training, and work experience to disadvantaged youth.
         </p>
       }
-      image={{
-        src: heroImg,
-        alt: "Cambodian youth engaging in educational activities",
-        caption: "Learning together",
-      }}
+      image={PUBLIC_PAGE_HEROES.about}
     >
       <Button asChild>
         <Link href="/programs">Our programs</Link>
