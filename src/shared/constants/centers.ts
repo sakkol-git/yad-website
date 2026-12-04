@@ -1,6 +1,7 @@
+import { PUBLIC_PHOTOS } from "./public-photos";
 import type { PaperTone } from "@/shared/components/editorial";
 import type { MaterialIcon } from "./material-icons";
-import { PROGRAM_PHOTOS, type ProgramItem, type ProgramPhoto } from "./programs";
+import type { ProgramItem, ProgramPhoto } from "./programs";
 
 /**
  * YAD's community centers. The two center names come from the project owner, and the details
@@ -34,18 +35,10 @@ export interface Center {
   /** What is known to happen there; empty until confirmed. */
   highlights: ProgramItem[];
   facts: CenterFact[];
-  /** Temporary general YAD photos, not photos of this center. */
+  /** Community-program photo; individual center attribution is not supplied by the source. */
   photo: ProgramPhoto;
-  /** Photos for the page; empty shows "photo coming soon" frames. */
   gallery: ProgramPhoto[];
 }
-
-/** Temporary general YAD photos, not photos of either center. */
-const SHARED_PHOTOS = [
-  PROGRAM_PHOTOS.handsInCircle,
-  PROGRAM_PHOTOS.childrenTogether,
-  PROGRAM_PHOTOS.supplies,
-];
 
 /** What both centers show until each has its own details. */
 function sharedDetails(name: string) {
@@ -75,7 +68,6 @@ function sharedDetails(name: string) {
       { icon: "schedule", label: "Class days and times" },
       { icon: "diversity_3", label: "Children at the center" },
     ],
-    gallery: SHARED_PHOTOS,
   } satisfies Partial<Center>;
 }
 
@@ -90,7 +82,12 @@ export const CENTERS: Center[] = [
     short: "PTC",
     tone: "forest",
     ...sharedDetails("Ponlok Tompeang Center"),
-    photo: PROGRAM_PHOTOS.handsInCircle,
+    photo: PUBLIC_PHOTOS.communityLesson,
+    gallery: [
+      PUBLIC_PHOTOS.communityTeaching,
+      PUBLIC_PHOTOS.communityArt,
+      PUBLIC_PHOTOS.nutritionChildren,
+    ],
   },
   {
     slug: "ylc-7ng",
@@ -102,7 +99,12 @@ export const CENTERS: Center[] = [
     short: "YLC",
     tone: "butter",
     ...sharedDetails("YLC New Center (7NG)"),
-    photo: PROGRAM_PHOTOS.childrenTogether,
+    photo: PUBLIC_PHOTOS.communityWorkshop,
+    gallery: [
+      PUBLIC_PHOTOS.communityDrawing,
+      PUBLIC_PHOTOS.communityComputerLesson,
+      PUBLIC_PHOTOS.communityDiscussion,
+    ],
   },
 ];
 

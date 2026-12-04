@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Mark, PageHero } from "@/shared/components/editorial";
-import { PROGRAM_PHOTOS, PROGRAMS } from "@/shared/constants/programs";
+import { PROGRAMS } from "@/shared/constants/programs";
+import { PUBLIC_PHOTOS } from "@/shared/constants/public-photos";
 import { Button } from "@/shared/components/ui/Button";
 
 /** /programs opening: the brochure's tagline, its vision and a shortcut to each program. */
@@ -14,7 +15,7 @@ export function ProgramsHero() {
         </>
       }
       intro="To transform and empower youth to become future leaders who drive positive change in society."
-      image={PROGRAM_PHOTOS.childrenTogether}
+      image={PUBLIC_PHOTOS.dormitoryWorkshop}
     >
       <nav aria-label="Programs on this page" className="w-full">
         <ul className="flex flex-wrap gap-2">

@@ -1,10 +1,7 @@
 import type { StaticImageData } from "next/image";
 import type { PaperTone } from "@/shared/components/editorial";
 import type { MaterialIcon } from "./material-icons";
-import certificates from "../../../public/assets/images/yad-4.webp";
-import handsInCircle from "../../../public/assets/images/yad-2.webp";
-import supplies from "../../../public/assets/images/yad-5.webp";
-import childrenTogether from "../../../public/assets/images/yad-6.webp";
+import { PUBLIC_PHOTOS } from "./public-photos";
 
 /**
  * YAD's programs, worded from the official brochures (docs/documents/CORE.md). The homepage,
@@ -15,30 +12,6 @@ export interface ProgramPhoto {
   src: StaticImageData;
   alt: string;
 }
-
-/**
- * Temporary photos until YAD supplies 4–6 per program. They are general YAD photos, not photos
- * of the program they appear beside, so their descriptions say only what is visible.
- * Replace them here; every page picks them up.
- */
-export const PROGRAM_PHOTOS = {
-  certificates: {
-    src: certificates,
-    alt: "Young people smiling with certificates, balloons and heart-shaped hand gestures",
-  },
-  handsInCircle: {
-    src: handsInCircle,
-    alt: "Children and a volunteer join hands in the middle of a circle, seen from above",
-  },
-  supplies: {
-    src: supplies,
-    alt: "Two young women and a man laughing beside a boy who holds a bag of supplies",
-  },
-  childrenTogether: {
-    src: childrenTogether,
-    alt: "Children and young adults standing side by side, smiling at the camera",
-  },
-} satisfies Record<string, ProgramPhoto>;
 
 export type ProgramSlug =
   | "dytp"
@@ -109,8 +82,8 @@ export const PROGRAMS: Program[] = [
       unit: "university students",
       label: "first-generation university students in safe housing, as described in YAD’s brochure",
     },
-    photo: PROGRAM_PHOTOS.certificates,
-    gallery: [PROGRAM_PHOTOS.childrenTogether, PROGRAM_PHOTOS.handsInCircle],
+    photo: PUBLIC_PHOTOS.dormitoryGroup,
+    gallery: [PUBLIC_PHOTOS.dormitoryTraining, PUBLIC_PHOTOS.dormitoryCelebration],
   },
   {
     slug: "digital-literacy",
@@ -135,8 +108,8 @@ export const PROGRAMS: Program[] = [
       { icon: "groups", text: "Leadership and soft/life skills training" },
       { icon: "handshake", text: "Mentorship" },
     ],
-    photo: PROGRAM_PHOTOS.certificates,
-    gallery: [PROGRAM_PHOTOS.handsInCircle, PROGRAM_PHOTOS.childrenTogether],
+    photo: PUBLIC_PHOTOS.digitalClassroom,
+    gallery: [PUBLIC_PHOTOS.digitalLesson, PUBLIC_PHOTOS.digitalPractice],
   },
   {
     slug: "community-education",
@@ -171,8 +144,8 @@ export const PROGRAMS: Program[] = [
       label:
         "children in poor slum communities with educational opportunities, as described in YAD’s brochure",
     },
-    photo: PROGRAM_PHOTOS.handsInCircle,
-    gallery: [PROGRAM_PHOTOS.childrenTogether, PROGRAM_PHOTOS.supplies],
+    photo: PUBLIC_PHOTOS.communityLesson,
+    gallery: [PUBLIC_PHOTOS.communityArt, PUBLIC_PHOTOS.communityComputers],
   },
   {
     slug: "porridge-nutrition",
@@ -204,8 +177,8 @@ export const PROGRAMS: Program[] = [
       label:
         "community children at each porridge meal, once or twice monthly, as described in YAD’s brochure",
     },
-    photo: PROGRAM_PHOTOS.supplies,
-    gallery: [PROGRAM_PHOTOS.handsInCircle, PROGRAM_PHOTOS.childrenTogether],
+    photo: PUBLIC_PHOTOS.nutritionMeal,
+    gallery: [PUBLIC_PHOTOS.nutritionPreparation, PUBLIC_PHOTOS.nutritionVolunteers],
   },
 ];
 

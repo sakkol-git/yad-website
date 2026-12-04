@@ -1,14 +1,16 @@
 import { RevealOnScroll } from "@/shared/components/animations/RevealOnScroll";
 import { Kicker, Mark, PaperChip, PhotoPrint, Statement } from "@/shared/components/editorial";
 
+import { PUBLIC_PHOTOS } from "@/shared/constants/public-photos";
+
 export function ImpactPreview() {
   return (
     <section aria-labelledby="impact-action" className="bg-background py-24 lg:py-28">
       <div className="container mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
         <RevealOnScroll className="lg:col-span-7">
           <PhotoPrint
-            src="/assets/images/yad-6.webp"
-            alt="Cambodian youth collaborating"
+            src={PUBLIC_PHOTOS.digitalClassroom.src}
+            alt={PUBLIC_PHOTOS.digitalClassroom.alt}
             ratio="aspect-[4/3]"
             sizes="(min-width: 1024px) 56vw, 100vw"
             tilt="left"
