@@ -26,7 +26,7 @@ export function VisionHero() {
           </Mark>{" "}
           who drive positive change in society.
         </h1>
-        <div className="mt-6 flex flex-col gap-6 lg:mt-8 lg:flex-row lg:items-center lg:gap-10">
+        <div className="mt-6 flex flex-col gap-6 lg:mt-8">
           <p className="max-w-xl text-base leading-relaxed text-on-surface-variant md:text-lg">
             Everything YAD does, from dormitory housing and education to skills training and
             community service, works toward this vision.
