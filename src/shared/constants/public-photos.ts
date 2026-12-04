@@ -22,63 +22,78 @@ import communityWorkshop from "../../../public/assets/images/library/community-w
 export const PUBLIC_PHOTOS = {
   dormitoryGroup: {
     src: dormitoryGroup,
-    alt: "Young people posing together in a room lined with bookshelves",
+    alt: "Our residents gathered with volunteers in the YAD library",
   },
   dormitoryCelebration: {
     src: dormitoryCelebration,
-    alt: "Young people holding certificates and gifts together",
+    alt: "Our residents and volunteers celebrating with certificates and gifts",
   },
   dormitoryTraining: {
     src: dormitoryTraining,
-    alt: "Participants attending a presentation in a shared learning space",
+    alt: "Our residents following a mentor's presentation during a YAD training session",
   },
-  dormitoryWorkshop: { src: dormitoryWorkshop, alt: "A group taking part in an indoor workshop" },
+  dormitoryWorkshop: {
+    src: dormitoryWorkshop,
+    alt: "Our residents taking part in a group workshop at YAD",
+  },
   digitalClassroom: {
     src: digitalClassroom,
-    alt: "Students using laptops together in a classroom",
+    alt: "Children from the slum community practising computer skills together",
   },
   digitalLesson: {
     src: digitalLesson,
-    alt: "Students working on laptops around a classroom table",
+    alt: "Children from the slum community practising computer skills at classroom laptops",
   },
   digitalPractice: {
     src: digitalPractice,
-    alt: "Children practicing on laptops with an instructor nearby",
+    alt: "Children from the slum community working at laptops during computer class",
   },
-  nutritionMeal: { src: nutritionMeal, alt: "Children eating a meal at a classroom table" },
-  nutritionChildren: { src: nutritionChildren, alt: "Two children eating porridge together" },
+  nutritionMeal: {
+    src: nutritionMeal,
+    alt: "A child from the slum community enjoying a meal at the library table",
+  },
+  nutritionChildren: {
+    src: nutritionChildren,
+    alt: "Two children from the slum community enjoying porridge together",
+  },
   nutritionPreparation: {
     src: nutritionPreparation,
-    alt: "Volunteers preparing and serving food outdoors",
+    alt: "Our residents and volunteers preparing ingredients for community meals",
   },
   nutritionVolunteers: {
     src: nutritionVolunteers,
-    alt: "Volunteers standing together beside a large cooking pot",
+    alt: "Our residents sharing a meal beside the outdoor cooking pot",
   },
   communityLesson: {
     src: communityLesson,
-    alt: "Children attending a lesson with a teacher at a whiteboard",
+    alt: "Our resident teaching community children at the whiteboard",
   },
   communityTeaching: {
     src: communityTeaching,
-    alt: "A teacher working with children at a classroom table",
+    alt: "A volunteer helping community children with a classroom lesson",
   },
   communityDiscussion: {
     src: communityDiscussion,
-    alt: "A teacher leading a small classroom lesson",
+    alt: "Our resident and a volunteer leading a lesson for community children",
   },
   communityComputers: {
     src: communityComputers,
-    alt: "Children and teachers working with computers beside bookshelves",
+    alt: "Community children practising computer skills in the YAD library",
   },
   communityComputerLesson: {
     src: communityComputerLesson,
-    alt: "Students using computers around a shared table",
+    alt: "Community children practising computer skills beside the YAD library shelves",
   },
-  communityArt: { src: communityArt, alt: "Children drawing at a table during an art class" },
-  communityDrawing: { src: communityDrawing, alt: "Children concentrating on their drawings" },
+  communityArt: {
+    src: communityArt,
+    alt: "Children from the slum community drawing together in the library",
+  },
+  communityDrawing: {
+    src: communityDrawing,
+    alt: "Community children concentrating on their drawings during art class",
+  },
   communityWorkshop: {
     src: communityWorkshop,
-    alt: "A volunteer supporting children during an art activity",
+    alt: "Our resident guiding community children through a table activity",
   },
 };

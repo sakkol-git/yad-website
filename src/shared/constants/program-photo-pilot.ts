@@ -39,210 +39,211 @@ import type { ProgramPhoto, ProgramSlug } from "./programs";
 export const FOOD_PHOTOS: ProgramPhoto[] = [
   {
     src: food1,
-    alt: "Community members gathered around bags of donated food",
-    caption: "Community members gathered around bags of donated food",
+    alt: "Our residents and volunteers preparing donated food supplies for community families",
+    caption: "Our residents and volunteers preparing donated food supplies for community families",
   },
   {
     src: food2,
-    alt: "Community members gathered beside supplies",
-    caption: "Community members gathered beside supplies",
+    alt: "Our residents helping deliver donated supplies in the slum community",
+    caption: "Our residents helping deliver donated supplies in the slum community",
   },
   {
     src: food3,
-    alt: "An adult arranging large sacks of supplies",
-    caption: "An adult arranging large sacks of supplies",
+    alt: "A volunteer and a community child unloading sacks of donated food",
+    caption: "A volunteer and a community child unloading sacks of donated food",
   },
 ];
 
 export const ENGLISH_PHOTOS: ProgramPhoto[] = [
   {
     src: english1,
-    alt: "An instructor standing beside a classroom table",
-    caption: "An instructor standing beside a classroom table",
+    alt: "Our resident leading an English activity with community children",
+    caption: "Our resident leading an English activity with community children",
   },
   {
     src: english2,
-    alt: "Learners following a lesson at long tables",
-    caption: "Learners following a lesson at long tables",
+    alt: "Volunteers helping community children practise English around a classroom table",
+    caption: "Volunteers helping community children practise English around a classroom table",
   },
   {
     src: english3,
-    alt: "A learner working beside a classroom bookshelf",
-    caption: "A learner working beside a classroom bookshelf",
+    alt: "A community child reading aloud to classmates in the YAD library",
+    caption: "A community child reading aloud to classmates in the YAD library",
   },
 ];
 
 export const COMPUTING_PHOTOS: ProgramPhoto[] = [
   {
     src: computing1,
-    alt: "Children using desktop computers in a classroom",
-    caption: "Children using desktop computers in a classroom",
+    alt: "Community children practising computer skills beside the library shelves",
+    caption: "Community children practising computer skills beside the library shelves",
   },
   {
     src: computing2,
-    alt: "Children practising at laptops around a table",
-    caption: "Children practising at laptops around a table",
+    alt: "Children from the slum community working at laptops during computer class",
+    caption: "Children from the slum community working at laptops during computer class",
   },
   {
     src: computing3,
-    alt: "A learner working on a laptop",
-    caption: "A learner working on a laptop",
+    alt: "A community child practising a computer exercise on a laptop",
+    caption: "A community child practising a computer exercise on a laptop",
   },
 ];
 
 export const LIBRARY_PHOTOS: ProgramPhoto[] = [
   {
     src: library1,
-    alt: "A group visiting an indoor exhibition",
-    caption: "A group visiting an indoor exhibition",
+    alt: "Our residents exploring an exhibition together during an educational visit",
+    caption: "Our residents exploring an exhibition together during an educational visit",
   },
   {
     src: library2,
-    alt: "A group standing together during an outdoor visit",
-    caption: "A group standing together during an outdoor visit",
+    alt: "Our residents gathered for a photograph during a group visit",
+    caption: "Our residents gathered for a photograph during a group visit",
   },
   {
     src: library3,
-    alt: "A child working on a worksheet beside library shelves",
-    caption: "A child working on a worksheet beside library shelves",
+    alt: "Two community children reading a book together",
+    caption: "Two community children reading a book together",
   },
 ];
 
 export const ART_PHOTOS: ProgramPhoto[] = [
   {
     src: art1,
-    alt: "Children making crafts around a library table",
-    caption: "Children making crafts around a library table",
+    alt: "Community children making paper crafts around the YAD library table",
+    caption: "Community children making paper crafts around the YAD library table",
   },
   {
     src: art2,
-    alt: "Children drawing together at a classroom table",
-    caption: "Children drawing together at a classroom table",
+    alt: "Community children sharing ideas as they draw together",
+    caption: "Community children sharing ideas as they draw together",
   },
   {
     src: art3,
-    alt: "Colourful craft materials spread across a table",
-    caption: "Colourful craft materials spread across a table",
+    alt: "Community children drawing and making paper crafts at a shared table",
+    caption: "Community children drawing and making paper crafts at a shared table",
   },
 ];
 
 export const HEALTH_PHOTOS: ProgramPhoto[] = [
   {
     src: health1,
-    alt: "Children and adults collecting litter outdoors",
-    caption: "Children and adults collecting litter outdoors",
+    alt: "Our residents and community children collecting litter to care for their neighbourhood",
+    caption:
+      "Our residents and community children collecting litter to care for their neighbourhood",
   },
   {
     src: health2,
-    alt: "Volunteers preparing food at a table",
-    caption: "Volunteers preparing food at a table",
+    alt: "Our residents and a volunteer preparing food to share",
+    caption: "Our residents and a volunteer preparing food to share",
   },
   {
     src: health3,
-    alt: "Adults preparing dishes around a table",
-    caption: "Adults preparing dishes around a table",
+    alt: "Our residents preparing dishes together for a shared meal",
+    caption: "Our residents preparing dishes together for a shared meal",
   },
 ];
 
 export const FAMILIES_PHOTOS: ProgramPhoto[] = [
   {
     src: families1,
-    alt: "Adults taking part in a group discussion",
-    caption: "Adults taking part in a group discussion",
+    alt: "Community parents taking part in a discussion at YAD",
+    caption: "Community parents taking part in a discussion at YAD",
   },
   {
     src: families2,
-    alt: "A small group walking through a neighbourhood",
-    caption: "A small group walking through a neighbourhood",
+    alt: "Our residents and volunteers visiting the slum community",
+    caption: "Our residents and volunteers visiting the slum community",
   },
   {
     src: families3,
-    alt: "An adult speaking to a group seated in a classroom",
-    caption: "An adult speaking to a group seated in a classroom",
+    alt: "Our resident speaking with community parents during a learning session",
+    caption: "Our resident speaking with community parents during a learning session",
   },
 ];
 
 export const SPORT_PHOTOS: ProgramPhoto[] = [
   {
     src: sport1,
-    alt: "Players taking part in a football match",
-    caption: "Players taking part in a football match",
+    alt: "Our residents playing football together",
+    caption: "Our residents playing football together",
   },
   {
     src: sport2,
-    alt: "A team gathered in a huddle on an indoor court",
-    caption: "A team gathered in a huddle on an indoor court",
+    alt: "Our residents joining a team huddle on the indoor court",
+    caption: "Our residents joining a team huddle on the indoor court",
   },
   {
     src: sport3,
-    alt: "Players posing together on an indoor court",
-    caption: "Players posing together on an indoor court",
+    alt: "Our residents and volunteers gathered on the indoor court after playing together",
+    caption: "Our residents and volunteers gathered on the indoor court after playing together",
   },
 ];
 
 export const NUTRITION_PHOTOS: ProgramPhoto[] = [
   {
     src: nutrition1,
-    alt: "Volunteers preparing ingredients together outdoors",
-    caption: "Volunteers preparing ingredients together outdoors",
+    alt: "Our residents and volunteers preparing ingredients for community meals",
+    caption: "Our residents and volunteers preparing ingredients for community meals",
   },
   {
     src: nutrition2,
-    alt: "An adult pouring drinks for children",
-    caption: "An adult pouring drinks for children",
+    alt: "Our resident pouring drinks for children during a community meal",
+    caption: "Our resident pouring drinks for children during a community meal",
   },
   {
     src: nutrition3,
-    alt: "Children eating together at a table",
-    caption: "Children eating together at a table",
+    alt: "Two children from the slum community enjoying porridge together",
+    caption: "Two children from the slum community enjoying porridge together",
   },
   {
     src: nutrition4,
-    alt: "Adults sharing a meal outdoors",
-    caption: "Adults sharing a meal outdoors",
+    alt: "Our residents sharing a meal beside the outdoor cooking pot",
+    caption: "Our residents sharing a meal beside the outdoor cooking pot",
   },
   {
     src: nutrition5,
-    alt: "Children sharing a meal around a blue table",
-    caption: "Children sharing a meal around a blue table",
+    alt: "Children from the slum community sharing a meal around a blue table",
+    caption: "Children from the slum community sharing a meal around a blue table",
   },
   {
     src: nutrition6,
-    alt: "Volunteers working around large cooking pots",
-    caption: "Volunteers working around large cooking pots",
+    alt: "Our residents and volunteers preparing vegetables for community meals",
+    caption: "Our residents and volunteers preparing vegetables for community meals",
   },
   {
     src: nutrition7,
-    alt: "Volunteers preparing ingredients beside a cooking pot",
-    caption: "Volunteers preparing ingredients beside a cooking pot",
+    alt: "Volunteers stirring a pot of porridge for community children",
+    caption: "Volunteers stirring a pot of porridge for community children",
   },
   {
     src: nutrition8,
-    alt: "Volunteers preparing food in a kitchen",
-    caption: "Volunteers preparing food in a kitchen",
+    alt: "Our residents portioning vegetables and ingredients for community meals",
+    caption: "Our residents portioning vegetables and ingredients for community meals",
   },
   {
     src: nutrition9,
-    alt: "Children and adults gathered outdoors",
-    caption: "Children and adults gathered outdoors",
+    alt: "Our residents, volunteers and community children gathered outdoors",
+    caption: "Our residents, volunteers and community children gathered outdoors",
   },
 ];
 
 export const HOME_PHOTOS: ProgramPhoto[] = [
   {
     src: home1,
-    alt: "Children working together around a library table",
-    caption: "Children working together around a library table",
+    alt: "Community children working together on a learning activity in the YAD library",
+    caption: "Community children working together on a learning activity in the YAD library",
   },
   {
     src: home2,
-    alt: "Young football players standing together on a pitch",
-    caption: "Young football players standing together on a pitch",
+    alt: "Our residents lining up for a team photograph on the football pitch",
+    caption: "Our residents lining up for a team photograph on the football pitch",
   },
   {
     src: home3,
-    alt: "Children reading together beside library shelves",
-    caption: "Children reading together beside library shelves",
+    alt: "Children from the slum community reading together in the YAD library",
+    caption: "Children from the slum community reading together in the YAD library",
   },
 ];
 
