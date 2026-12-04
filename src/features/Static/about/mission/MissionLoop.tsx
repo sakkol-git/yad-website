@@ -38,70 +38,30 @@ function LoopGraphic() {
           strokeDasharray="2 10"
           strokeLinecap="round"
         />
-        {/* Access to education: up the left side */}
+        {/* One full ring: access to education up the left half, serving communities down the right.
+            The halves meet under the top and bottom badges. */}
         <path
-          d="M178 362 A 162 162 0 0 1 178 38"
+          d="M200 362 A 162 162 0 0 1 200 38"
           className="fill-none stroke-primary"
           strokeWidth="16"
-          strokeLinecap="round"
         />
-        <g>
-          <circle cx="38" cy="200" r="20" className="fill-cream stroke-primary" strokeWidth="5" />
-          <path
-            d="M38 210 V190 M30 197 L38 189 L46 197"
-            className="fill-none stroke-primary"
-            strokeWidth="4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </g>
-        {/* Serving our communities: down the right side */}
         <path
-          d="M222 38 A 162 162 0 0 1 222 362"
+          d="M200 38 A 162 162 0 0 1 200 362"
           className="fill-none stroke-secondary-fixed"
           strokeWidth="16"
-          strokeLinecap="round"
         />
-        <g>
-          <circle
-            cx="362"
-            cy="200"
-            r="20"
-            className="fill-cream stroke-secondary-fixed"
-            strokeWidth="5"
-          />
-          <path
-            d="M362 190 V210 M354 203 L362 211 L370 203"
-            className="fill-none stroke-on-secondary-fixed"
-            strokeWidth="4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </g>
       </svg>
 
-      {/* Stations at the top and bottom of the loop */}
-      <span className="absolute left-1/2 top-[1.5%] flex -translate-x-1/2 flex-col items-center gap-1">
-        <span
-          aria-hidden="true"
-          className="flex size-14 items-center justify-center rounded-full border-4 border-cream bg-surface-container-lowest text-primary shadow-md"
-        >
-          <span className="material-symbols-outlined text-[28px]!">school</span>
-        </span>
-        <span className="text-[0.7rem] font-bold uppercase tracking-[0.14em] text-primary">
-          Education
-        </span>
+      {/* Four badges centred on the ring (radius 162 of 400, so 9.5% in from each edge) */}
+      <LoopBadge icon="school" position="left-1/2 top-[9.5%]" tone="text-primary" />
+      <LoopBadge icon="diversity_3" position="left-1/2 top-[90.5%]" tone="text-secondary-text" />
+      <LoopBadge icon="arrow_upward" position="left-[9.5%] top-1/2" tone="text-primary" />
+      <LoopBadge icon="arrow_downward" position="left-[90.5%] top-1/2" tone="text-secondary-text" />
+      <span className="absolute left-1/2 top-[calc(9.5%+2.25rem)] -translate-x-1/2 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-primary">
+        Education
       </span>
-      <span className="absolute bottom-[1.5%] left-1/2 flex -translate-x-1/2 flex-col-reverse items-center gap-1">
-        <span
-          aria-hidden="true"
-          className="flex size-14 items-center justify-center rounded-full border-4 border-cream bg-surface-container-lowest text-secondary-text shadow-md"
-        >
-          <span className="material-symbols-outlined text-[28px]!">diversity_3</span>
-        </span>
-        <span className="text-[0.7rem] font-bold uppercase tracking-[0.14em] text-secondary-text">
-          Communities
-        </span>
+      <span className="absolute bottom-[calc(9.5%+2.25rem)] left-1/2 -translate-x-1/2 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-secondary-text">
+        Communities
       </span>
 
       {/* Centre: the vision the loop serves */}
@@ -117,6 +77,22 @@ function LoopGraphic() {
         </span>
       </figcaption>
     </figure>
+  );
+}
+
+/** A white badge sitting on the ring, centred on the point given by `position`. */
+function LoopBadge({ icon, position, tone }: { icon: string; position: string; tone: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "absolute flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-4 border-cream bg-surface-container-lowest shadow-md",
+        position,
+        tone,
+      )}
+    >
+      <span className="material-symbols-outlined text-[28px]!">{icon}</span>
+    </span>
   );
 }
 
