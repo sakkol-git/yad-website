@@ -1,12 +1,12 @@
 import Link from "next/link";
-import styles from "./VisionHero.module.css";
 import { Kicker, KramaBand, Mark } from "@/shared/components/editorial";
 import { Button } from "@/shared/components/ui/Button";
 import { VisionLandscape } from "./VisionLandscape";
 
 /**
  * Mission & vision opening: the vision across the full width in three lines on desktop, with the
- * drawn sunrise landscape below it. The landscape follows the actions with a fixed gap.
+ * drawn sunrise landscape below it. On wide screens, the landscape
+ * overlaps the empty sky below the copy to bring the sunrise closer to the actions.
  * Server-rendered and never hidden by an entrance animation.
  */
 export function VisionHero() {
@@ -15,11 +15,11 @@ export function VisionHero() {
       aria-labelledby="vision-heading"
       className="relative flex flex-col overflow-hidden bg-cream"
     >
-      <div className={`container relative z-10 mx-auto max-w-container-max px-4 pt-28 sm:px-6 lg:px-8 ${styles.content}`}>
-        <Kicker className={styles.kicker}>Our vision</Kicker>
+      <div className="container relative z-10 mx-auto max-w-container-max px-4 pt-28 sm:px-6 lg:px-8">
+        <Kicker>Our vision</Kicker>
         <h1
           id="vision-heading"
-          className={`max-w-[24ch] text-balance text-[2.25rem] font-extrabold leading-[1.04] tracking-tighter text-primary sm:text-5xl lg:max-w-[34ch] lg:text-[3.25rem] xl:text-[3.75rem] ${styles.heading}`}
+          className="max-w-[24ch] text-balance text-[2.25rem] font-extrabold leading-[1.04] tracking-tighter text-primary sm:text-5xl lg:max-w-[34ch] lg:text-[3.25rem] xl:text-[3.75rem]"
         >
           To transform and empower youth to become{" "}
           <Mark accent className="font-extrabold">
@@ -27,7 +27,7 @@ export function VisionHero() {
           </Mark>{" "}
           who drive positive change in society.
         </h1>
-        <div className={`mt-6 flex flex-col gap-6 lg:mt-8 ${styles.description}`}>
+        <div className="mt-6 flex flex-col gap-6 lg:mt-8">
           <p className="max-w-xl text-base leading-relaxed text-on-surface-variant md:text-lg">
             Everything YAD does, from dormitory housing and education to skills training and
             community service, works toward this vision.
@@ -46,7 +46,7 @@ export function VisionHero() {
         </div>
       </div>
 
-      <VisionLandscape className="mt-2 h-[13rem] sm:mt-3 sm:h-[17rem] lg:aspect-[4/1] lg:h-auto" />
+      <VisionLandscape className="mt-2 h-[13rem] sm:mt-3 sm:h-[17rem] lg:aspect-[4/1] lg:h-auto xl:-mt-16" />
       <KramaBand tone="saffron" />
     </section>
   );
