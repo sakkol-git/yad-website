@@ -28,10 +28,10 @@ export function AboutHero() {
         <Link href="/programs">Our programs</Link>
       </Button>
       <Link
-        href="/get-involved"
+        href="/about/mission-vision"
         className="inline-flex min-h-11 items-center text-primary underline underline-offset-4"
       >
-        Get involved
+        Our mission &amp; vision
       </Link>
     </PageHero>
   );

@@ -217,6 +217,7 @@ export const PUBLIC_PAGE_COLLECTIONS = {
 };
 
 export const PUBLIC_PAGE_HEROES = {
+  mission: PHOTOS[115],
   about: PHOTOS[145],
   services: REMAINING_PROGRAM_PHOTOS.dytp.hero,
   impact: PHOTOS[149],

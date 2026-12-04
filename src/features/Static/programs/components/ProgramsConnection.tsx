@@ -21,7 +21,7 @@ export function ServiceLearning({ kicker = "How the programs connect" }: { kicke
       />
       <div className="container relative mx-auto max-w-container-max px-4 sm:px-6 lg:px-8">
         <Kicker tone="light">{kicker}</Kicker>
-        <Statement id="service-learning" className="max-w-4xl text-on-primary">
+        <Statement id="service-learning" className="max-w-4xl scroll-mt-28 text-on-primary">
           Our unique{" "}
           <Mark variant="scribble" accent>
             service-learning

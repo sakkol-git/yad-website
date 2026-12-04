@@ -7,6 +7,7 @@ export const NAV_LINKS: NavLink[] = [
     label: "About Us",
     subLinks: [
       { href: "/about", label: "Our Story" },
+      { href: "/about/mission-vision", label: "Mission & Vision" },
       { href: "/about/governance", label: "Leadership & Governance" },
       { href: "/about/team/resident", label: "Residents" },
       { href: "/about/team/alumni", label: "Alumni" },

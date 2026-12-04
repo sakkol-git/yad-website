@@ -19,8 +19,9 @@ const TILE_STYLES = [
 export function CoreValues() {
   return (
     <section
+      id="core-values"
       aria-labelledby="core-values-heading"
-      className="relative bg-background py-24 lg:py-32"
+      className="relative scroll-mt-24 bg-background py-24 lg:py-32"
     >
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-16 grid grid-cols-1 gap-10 lg:mb-20 lg:grid-cols-12 lg:items-end">
