@@ -40,7 +40,7 @@ export function ProgramCards() {
             return (
               <li
                 key={program.slug}
-                className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10"
+                className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:items-stretch lg:gap-10"
               >
                 <RevealOnScroll className={cn("lg:col-span-7", flip && "lg:order-last")}>
                   <PhotoPrint
@@ -65,19 +65,29 @@ export function ProgramCards() {
                   )}
                 </RevealOnScroll>
                 <RevealOnScroll delay={0.15} className="lg:col-span-5">
-                  <PaperCard tone={tone} tilt={flip ? "left" : "right"} number={program.number}>
-                    <div className="mb-5">
+                  <PaperCard
+                    tone={tone}
+                    tilt={flip ? "left" : "right"}
+                    number={program.number}
+                    className="lg:h-full lg:[&>div]:p-10 xl:[&>div]:p-12"
+                  >
+                    <div className="mb-5 lg:mb-8">
                       <PaperChip tone={tone}>{program.label}</PaperChip>
                     </div>
-                    <h3 className="mb-4 text-3xl font-medium leading-tight tracking-tight">
+                    <h3 className="mb-4 text-3xl font-medium leading-tight tracking-tight lg:mb-6">
                       {program.title}
                     </h3>
-                    <p className={cn("mb-8 text-base leading-relaxed", PAPER_TONES[tone].muted)}>
+                    <p
+                      className={cn(
+                        "mb-8 text-base leading-relaxed lg:mb-12",
+                        PAPER_TONES[tone].muted,
+                      )}
+                    >
                       {program.summary}
                     </p>
                     <Link
                       href={program.href}
-                      className="group/link relative z-10 inline-flex min-h-11 w-fit items-center gap-2 text-sm font-bold underline decoration-2 underline-offset-4"
+                      className="group/link relative z-10 inline-flex min-h-11 w-fit items-center gap-2 text-sm font-bold underline decoration-2 underline-offset-4 lg:mt-auto"
                     >
                       Explore {program.title}
                       <span
