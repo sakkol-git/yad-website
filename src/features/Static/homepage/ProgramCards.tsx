@@ -9,6 +9,7 @@ import {
   PhotoPrint,
   Statement,
 } from "@/shared/components/editorial";
+import { HOME_PHOTO_STORIES } from "@/shared/constants/program-photo-pilot";
 import { PROGRAMS } from "@/shared/constants/programs";
 import { cn } from "@/shared/lib/utils";
 
@@ -31,6 +32,8 @@ export function ProgramCards() {
 
         <ul className="flex flex-col gap-20 lg:gap-28">
           {PROGRAMS.map((program, i) => {
+            const photos = HOME_PHOTO_STORIES[program.slug];
+            const cover = photos?.[0] ?? program.photo;
             const tone = program.tone;
             const flip = i % 2 !== 0;
             return (
@@ -40,12 +43,25 @@ export function ProgramCards() {
               >
                 <RevealOnScroll className={cn("lg:col-span-7", flip && "lg:order-last")}>
                   <PhotoPrint
-                    src={program.photo.src}
-                    alt={program.photo.alt}
+                    src={cover.src}
+                    alt={cover.alt}
                     ratio="aspect-[3/2]"
                     sizes="(min-width: 1024px) 56vw, 100vw"
                     tilt={flip ? "right" : "left"}
                   />
+                  {photos && (
+                    <div className="mt-9 grid grid-cols-2 items-start gap-5 sm:gap-8">
+                      {photos.slice(1).map((photo, index) => (
+                        <PhotoPrint
+                          key={photo.src.src}
+                          {...photo}
+                          ratio="aspect-[4/3]"
+                          sizes="(min-width: 1024px) 27vw, 45vw"
+                          tilt={index === 0 ? "left" : "right"}
+                        />
+                      ))}
+                    </div>
+                  )}
                 </RevealOnScroll>
                 <RevealOnScroll delay={0.15} className="lg:col-span-5">
                   <PaperCard tone={tone} tilt={flip ? "left" : "right"} number={program.number}>

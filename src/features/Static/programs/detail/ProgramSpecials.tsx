@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { StaggerGroup } from "@/shared/components/animations/StaggerGroup";
-import { Kicker, Mark, Statement } from "@/shared/components/editorial";
+import { Kicker, Mark, Statement, PhotoPrint } from "@/shared/components/editorial";
+import { COMMUNITY_ALBUMS, NUTRITION_PHOTOS } from "@/shared/constants/program-photo-pilot";
+import { PhotoAlbum } from "./PhotoAlbum";
 import type { Program, ProgramItem } from "@/shared/constants/programs";
 import { cn } from "@/shared/lib/utils";
 
@@ -22,6 +24,7 @@ export function ProgramSpecial({ program }: { program: Program }) {
             </>
           }
           items={program.offers}
+          albums={COMMUNITY_ALBUMS}
           footer={
             <p className="mt-12">
               <Link
@@ -299,12 +302,14 @@ export function ActivityWall({
   intro,
   items,
   footer,
+  albums,
 }: {
   kicker: string;
   heading: ReactNode;
   intro?: string;
   items: ProgramItem[];
   footer?: ReactNode;
+  albums?: typeof COMMUNITY_ALBUMS;
 }) {
   return (
     <SpecialSection id="activity-wall" kicker={kicker} heading={heading} intro={intro}>
@@ -324,20 +329,52 @@ export function ActivityWall({
                 aria-hidden="true"
                 className="absolute -top-2 left-1/2 size-4 -translate-x-1/2 rounded-full bg-coral shadow-sm"
               />
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "flex size-24 shrink-0 items-center justify-center rounded-full",
-                  tone.badge,
-                )}
-              >
-                <span className="material-symbols-outlined text-[56px]!">{offer.icon}</span>
-              </span>
+              {albums ? (
+                <PhotoPrint
+                  {...albums[i].photos[0]}
+                  caption={undefined}
+                  ratio="aspect-[4/3]"
+                  sizes="(min-width: 1024px) 23vw, (min-width: 640px) 45vw, 85vw"
+                  tilt="none"
+                  tape={false}
+                  className="w-full"
+                />
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "flex size-24 shrink-0 items-center justify-center rounded-full",
+                    tone.badge,
+                  )}
+                >
+                  <span className="material-symbols-outlined text-[56px]!">{offer.icon}</span>
+                </span>
+              )}
               <span className="text-balance text-lg font-medium leading-snug">{offer.text}</span>
+              {albums && (
+                <a
+                  href={`#community-album-${albums[i].id}`}
+                  className="mt-auto inline-flex min-h-11 items-center rounded-sm font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
+                >
+                  View photos
+                </a>
+              )}
             </div>
           );
         })}
       </StaggerGroup>
+      {albums && (
+        <div className="mt-16 space-y-5">
+          {albums.map((album) => (
+            <PhotoAlbum
+              key={album.id}
+              id={`community-album-${album.id}`}
+              title={album.title}
+              photos={album.photos}
+            />
+          ))}
+        </div>
+      )}
       {footer}
     </SpecialSection>
   );
@@ -381,6 +418,17 @@ function NutritionSteps() {
       }
       tone="surface"
     >
+      <div className="mt-14 grid items-start gap-10 md:grid-cols-2">
+        {NUTRITION_PHOTOS.slice(0, 2).map((photo, index) => (
+          <PhotoPrint
+            key={photo.src.src}
+            {...photo}
+            ratio="aspect-[4/3]"
+            sizes="(min-width: 768px) 45vw, 90vw"
+            tilt={index === 0 ? "left" : "right"}
+          />
+        ))}
+      </div>
       <ol className="relative mt-16 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {NUTRITION_STEPS.map((step, i) => (
           <li

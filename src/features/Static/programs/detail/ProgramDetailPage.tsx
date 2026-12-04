@@ -8,6 +8,8 @@ import {
   ProgramsGetInvolved,
   ServiceLearning,
 } from "@/features/Static/programs/components/ProgramsConnection";
+import { NUTRITION_PHOTOS } from "@/shared/constants/program-photo-pilot";
+import { PhotoAlbum } from "./PhotoAlbum";
 import { ProgramSpecial } from "./ProgramSpecials";
 
 /**
@@ -112,27 +114,42 @@ export function ProgramDetailPage({ program }: { program: Program }) {
       <ProgramSpecial program={program} />
 
       {/* Photos */}
-      <section aria-labelledby="program-photos" className="bg-background py-24 lg:py-32">
-        <div className="container mx-auto max-w-container-max px-4 sm:px-6 lg:px-8">
-          <Kicker>Moments from YAD</Kicker>
-          <h2 id="program-photos" className="sr-only">
-            Photos
-          </h2>
-          <div className="mt-10 grid gap-10 md:grid-cols-2 md:gap-12">
-            {program.gallery.map((photo, i) => (
-              <RevealOnScroll key={i} delay={i * 0.1} className={cn(i === 1 && "md:mt-16")}>
-                <PhotoPrint
-                  src={photo.src}
-                  alt={photo.alt}
-                  ratio="aspect-[4/3]"
-                  sizes="(min-width: 768px) 45vw, 100vw"
-                  tilt={i % 2 === 0 ? "left" : "right"}
+      {program.slug !== "community-education" && (
+        <section aria-labelledby="program-photos" className="bg-background py-24 lg:py-32">
+          <div className="container mx-auto max-w-container-max px-4 sm:px-6 lg:px-8">
+            <Kicker>Moments from YAD</Kicker>
+            <h2 id="program-photos" className="sr-only">
+              Photos
+            </h2>
+            <div className="mt-10 grid gap-10 md:grid-cols-2 md:gap-12">
+              {(program.slug === "porridge-nutrition"
+                ? NUTRITION_PHOTOS.slice(2, 5)
+                : program.gallery
+              ).map((photo, i) => (
+                <RevealOnScroll key={i} delay={i * 0.1} className={cn(i === 1 && "md:mt-16")}>
+                  <PhotoPrint
+                    src={photo.src}
+                    alt={photo.alt}
+                    caption={photo.caption}
+                    ratio="aspect-[4/3]"
+                    sizes="(min-width: 768px) 45vw, 100vw"
+                    tilt={i % 2 === 0 ? "left" : "right"}
+                  />
+                </RevealOnScroll>
+              ))}
+            </div>
+            {program.slug === "porridge-nutrition" && (
+              <div className="mt-12">
+                <PhotoAlbum
+                  id="nutrition-album"
+                  title="More moments from the nutrition program"
+                  photos={NUTRITION_PHOTOS.slice(5)}
                 />
-              </RevealOnScroll>
-            ))}
+              </div>
+            )}
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <ServiceLearning />
 

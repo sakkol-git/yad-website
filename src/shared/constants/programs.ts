@@ -11,6 +11,7 @@ import { PUBLIC_PHOTOS } from "./public-photos";
 export interface ProgramPhoto {
   src: StaticImageData;
   alt: string;
+  caption?: string;
 }
 
 export type ProgramSlug =
